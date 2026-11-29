@@ -393,10 +393,18 @@ def main(argv):
     crit = cfg["kryteria"]
     today = dt.date.today().isoformat()
     import chmura
+    if "--chmura" in argv:             # laptop domowy / Mac: klucze z pliku .env (GitHub Actions ma je w otoczeniu)
+        chmura.zaladuj_env()
     w_chmurze = chmura.wlaczona()
     if w_chmurze:
         chmura.pobierz_stan()          # baza i pliki z poprzedniego uruchomienia (Supabase Storage)
     con = connect()
+    if w_chmurze and "--pomin-jesli-zrobione" in argv:
+        # zapasowy przebieg w GitHub Actions: jeśli laptop domowy już dziś pobrał wszystko (razem z trojmiasto.pl) – nic nie rób
+        done = [json.loads(e or "[]") for (e,) in con.execute("SELECT errors FROM runs WHERE date=?", (today,))]
+        if any(not any("trojmiasto" in x for x in errs) for errs in done):
+            print("Dzisiejsze pobranie już było (laptop domowy) – pomijam.")
+            return 0
     only_report = "--tylko-raport" in argv
     errors = []
     # prawdziwe dojścia piesze (OpenStreetMap) – zapamiętywane; limit nowych tras na jedno uruchomienie

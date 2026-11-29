@@ -1,10 +1,11 @@
 name: Codzienne pobieranie ofert
 
 on:
-  # GitHub uruchamia crony w UTC i potrafi się spóźnić nawet o kilka godzin – dla mieszkań to nie problem.
-  # 6:00 UTC = 7:00 zimą / 8:00 latem w Polsce.
+  # Główne pobieranie robi laptop domowy (docs/LAPTOP.md) – tylko z domowego internetu działa trojmiasto.pl.
+  # Ten cron to zapas: jeśli laptop dziś już pobrał dane, przebieg kończy się od razu (--pomin-jesli-zrobione).
+  # GitHub liczy crony w UTC i potrafi się spóźnić o kilka godzin. 8:00 UTC = 9:00 zimą / 10:00 latem.
   schedule:
-    - cron: "0 6 * * *"
+    - cron: "0 8 * * *"
   workflow_dispatch:
     inputs:
       tylko_raport:
@@ -40,7 +41,9 @@ jobs:
         with:
           python-version: "3.12"
       - name: Pobierz oferty i zbuduj raport
-        run: python -I app/monitor.py --bez-powiadomien ${{ inputs.tylko_raport && '--tylko-raport' || '' }}
+        run: python -I app/monitor.py --bez-powiadomien ${{ inputs.tylko_raport && '--tylko-raport' || '' }} ${{ github.event_name == 'schedule' && '--pomin-jesli-zrobione' || '' }}
+      - name: Strona (sama powłoka z logowaniem – dane pobiera po zalogowaniu)
+        run: python -I -c "import os,sys; sys.path.insert(0,'app'); import dashboard; dashboard.write_web('web/index.html', os.environ['SUPABASE_URL'], os.environ['SUPABASE_PUBLISHABLE_KEY'])"
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

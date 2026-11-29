@@ -25,14 +25,18 @@ STAN = [("db/mieszkania.db", "mieszkania.db"), ("db/poi_osm.json", "poi_osm.json
         ("db/oceny_claude.json", "oceny_claude.json"), ("db/zmiany.md", "zmiany.md")]
 
 
-def _env():
-    """Zmienne z otoczenia albo z pliku .env w katalogu projektu (lokalnie)."""
+def zaladuj_env():
+    """Dopisuje do otoczenia zmienne z pliku .env w katalogu projektu (laptop domowy / Mac); otoczenie ma pierwszeństwo."""
     p = os.path.join(ROOT, ".env")
     if os.path.exists(p):
         for line in open(p, encoding="utf-8"):
             if "=" in line and not line.lstrip().startswith("#"):
                 k, v = line.strip().split("=", 1)
-                os.environ.setdefault(k, v.strip().strip('"'))
+                os.environ.setdefault(k.strip(), v.strip().strip('"'))
+
+
+def _env():
+    zaladuj_env()
     url, key = os.environ.get("SUPABASE_URL", "").rstrip("/"), os.environ.get("SUPABASE_SECRET_KEY", "")
     if not url or not key:
         raise SystemExit("Brak SUPABASE_URL / SUPABASE_SECRET_KEY")

@@ -1,0 +1,103 @@
+# Mieszkania Gdańsk
+
+Prywatny monitor ofert mieszkań w Gdańsku. Raz dziennie zbiera oferty od deweloperów i z rynku wtórnego,
+liczy koszt całkowity, ratę kredytu i ocenę 0–100, i pokazuje wszystko w raporcie z logowaniem
+(telefon i komputer). Właściciel szuka mieszkania do kupna razem z partnerką; oboje mają dostęp do raportu.
+
+**Raport:** https://michalszuryga.github.io/MieszkaniaGdansk/ (logowanie kodem z e-maila).
+
+## Jak to działa
+
+```
+laptop domowy 24/7 (główne pobieranie, ok. 7:00)        GitHub Actions (zapas, ok. 9:00/10:00)
+   python3 -I app/monitor.py --chmura                     python -I app/monitor.py --pomin-jesli-zrobione
+          │   pobiera stan z Supabase Storage, zbiera oferty, liczy oceny, odsyła stan   │
+          └──────────────────────────────┬──────────────────────────────────────────────┘
+                                         ▼
+                    Supabase (projekt „mieszkania-gdansk”)
+                      Storage, bucket „mieszkania” (prywatny):
+                        db/mieszkania.db      – baza SQLite (oferty, historia cen, trasy piesze)
+                        db/poi_osm.json       – punkty OpenStreetMap do „życia okolicy”
+                        db/oceny_claude.json  – oceny opisów ogłoszeń (agent AI)
+                        db/do_oceny.json      – kandydaci do oceny przez agenta
+                        db/zmiany.md          – dziennik zmian
+                        web/raport.json       – dane raportu (czytają tylko zalogowani członkowie)
+                      Tabele: mieszkania_members (kto ma dostęp), mieszkania_stan (ulubione, notatki, 👎…)
+                                         ▲
+              GitHub Pages: sama strona z logowaniem (bez danych); po zalogowaniu pobiera web/raport.json
+```
+
+- **trojmiasto.pl blokuje serwery (GitHub i inne centra danych)** – dlatego główne pobieranie robi laptop
+  w domu (zwykły domowy internet, jak przeglądarka użytkownika). Blokady nie obchodzimy (patrz AGENTS.md).
+- GitHub Actions uruchamia się codziennie jako zapas: jeśli laptop dziś już pobrał wszystko, kończy od razu.
+  Gdy laptop nie działał, GitHub pobiera wszystko poza trojmiasto.pl.
+- Jeden przebieg trwa kilka minut. Dwa przebiegi nie mogą iść jednocześnie (obie maszyny nadpisują ten sam
+  plik bazy) – dlatego godziny są rozstawione.
+
+## Źródła danych
+
+| Źródło | Co daje | Uwagi |
+|---|---|---|
+| deweloperuch.pl | lokale deweloperów z historią cen | `app/zrodlo_deweloperuch.py` |
+| strony deweloperów + dane.gov.pl | inwestycje spoza deweloperucha (Quercus, Linea, Puenta Morena, K48, Madalińskiego…) | `app/zrodla_inne.py`; API Allcon zablokowane w robots.txt – nie używać |
+| Otodom | rynek wtórny | dane z `__NEXT_DATA__` na stronach ogłoszeń |
+| trojmiasto.pl | rynek wtórny (sporo ofert prywatnych, często tylko tam) | **tylko z domowego internetu** |
+| OpenStreetMap | przystanki, trasy piesze (routing.openstreetmap.de), Nominatim, Overpass | z pamięcią w bazie, z limitem zapytań |
+
+Duplikaty tego samego mieszkania z kilku portali są łączone w jedną ofertę (`rynek_wtorny.build_view`).
+
+## Pliki
+
+| Plik | Rola |
+|---|---|
+| `app/monitor.py` | punkt wejścia: pobieranie, zapis, raport, powiadomienia/mail |
+| `app/rynek_wtorny.py` | Otodom + trojmiasto.pl, łączenie duplikatów, statystyki przebiegu |
+| `app/ocena.py` | ocena 0–100 (cena, dojazd, wielkość, wiek, dodatki, okolica), koszt całkowity, rata |
+| `app/zycie.py` | „życie okolicy” z OpenStreetMap (sypialnia / spokojnie / żywo / tętniąco) |
+| `app/dashboard.py` | raport HTML (`write` – plik lokalny, `write_web` – strona z logowaniem Supabase) |
+| `app/chmura.py` | wymiana plików z Supabase Storage (sama biblioteka standardowa) |
+| `app/config.json` | **kryteria użytkownika** (metraż, piętro, budżet, zł/m², kredyt, mediany dzielnic) |
+| `app/przystanki.json`, `app/pokoje.json` | przystanki tramwaj/SKM/PKM (też planowane), dane pomocnicze |
+| `db/supabase.sql` | tabele, uprawnienia (RLS) i bucket w Supabase |
+| `.github/workflows/pobieranie.yml` | zapasowe pobieranie + publikacja strony |
+| `docs/LAPTOP.md` | **konfiguracja laptopa domowego** (instrukcja dla agenta na tamtej maszynie) |
+
+Wymagania: Python 3.9+ (tylko biblioteka standardowa, uruchamiać z `-I`), `curl`, internet. Bez `pip install`.
+
+## Uruchamianie
+
+```bash
+python3 -I app/monitor.py --chmura                 # pełny przebieg ze stanem w Supabase (laptop domowy)
+python3 -I app/monitor.py --chmura --tylko-raport  # bez pobierania: przelicz raport (np. po nowych ocenach)
+python3 -I app/monitor.py                          # tryb lokalny (bez Supabase): dane/mieszkania.db, dane/raport.html
+python3 -I app/chmura.py pobierz db/mieszkania.db /tmp/kopia.db   # kopia bazy z chmury do podglądu
+```
+
+`--chmura` czyta klucze z pliku `.env` (nie trafia do repo):
+
+```
+SUPABASE_URL=https://<projekt>.supabase.co
+SUPABASE_SECRET_KEY=sb_secret_...
+SUPABASE_PUBLISHABLE_KEY=sb_publishable_...   # opcjonalnie
+SMTP_USER=...@gmail.com                       # opcjonalnie: mail z nowymi ofertami
+SMTP_PASSWORD=...                             # hasło aplikacji Gmaila
+SUMMARY_TO=...                                # adres odbiorcy
+```
+
+## Raport (strona)
+
+- Logowanie kodem z maila (Supabase Auth, rejestracja wyłączona). Dostęp: konta w Authentication → Users
+  **i** wpis w `mieszkania_members` (patrz koniec `db/supabase.sql`).
+- Wspólne dla pary: ulubione (`fav`, `favInv`), notatki (`invNote`), 👎 (`dislike`), ukryte (`wtHidden`).
+  Prywatne dla osoby: co przejrzała (`seen`, `lastVisit`), ustawienia kredytu. Zakładka i suwaki – w przeglądarce.
+- Zapis wspólnych map scala zmiany drugiej osoby (3-stronnie), więc równoległa edycja nic nie gubi.
+- Oferty **nie znikają same** z panelu nowości – zostają, dopóki ktoś nie kliknie „✓ przejrzane”.
+
+## Konfiguracja od zera
+
+1. Supabase: nowy projekt → SQL Editor → `db/supabase.sql`; Authentication: wyłączyć rejestrację, własny SMTP
+   (Gmail, hasło aplikacji), szablon „Magic Link” z `{{ .Token }}`; dodać użytkowników i wpisać ich do
+   `mieszkania_members`.
+2. GitHub → Settings → Secrets: `SUPABASE_SECRET_KEY`, `SMTP_USER`, `SMTP_PASSWORD`;
+   Variables: `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUMMARY_TO`; Pages → Source: GitHub Actions.
+3. Laptop domowy: `docs/LAPTOP.md`.
