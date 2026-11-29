@@ -1,9 +1,8 @@
--- Mieszkania Gdańsk – tabele i uprawnienia w Supabase (ten sam projekt co JOffers).
+-- Mieszkania Gdańsk – tabele i uprawnienia w Supabase (osobny projekt).
 -- Uruchom w Supabase → SQL Editor. Można uruchamiać wielokrotnie.
 --
 -- Strona (przeglądarka) używa klucza publicznego; dostęp pilnuje RLS poniżej.
 -- Skrypt w GitHub Actions używa klucza sekretnego (omija RLS).
--- Nic tu nie dotyka tabel JOffers; członkostwo jest osobne (mieszkania_members).
 
 -- Kto może oglądać raport
 create table if not exists public.mieszkania_members (
@@ -56,13 +55,8 @@ drop policy if exists mieszkania_web_read on storage.objects;
 create policy mieszkania_web_read on storage.objects for select to authenticated
   using (bucket_id = 'mieszkania' and name like 'web/%' and public.is_mieszkania_member());
 
--- Członkowie: Ty (konto z JOffers) …
-insert into public.mieszkania_members (user_id)
-values ('ab1ec11f-d243-401a-a480-fd028a0c6463')
-on conflict do nothing;
-
--- … i dziewczyna: najpierw Authentication → Users → Add user → „Send invitation” na jej e-mail,
--- potem odkomentuj i uruchom (wpisz jej adres):
+-- Członkowie: najpierw dodaj osoby w Authentication → Users → Add user → Create new user
+-- (zaznacz „Auto Confirm User”), potem uruchom osobno, z prawdziwymi adresami:
 -- insert into public.mieszkania_members (user_id)
--- select id from auth.users where email = 'JEJ_EMAIL@example.com'
+-- select id from auth.users where email in ('TWOJ@example.com', 'JEJ@example.com')
 -- on conflict do nothing;
