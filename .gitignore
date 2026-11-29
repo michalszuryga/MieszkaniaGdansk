@@ -1,0 +1,11 @@
+# dane (baza, raport, logi) żyją w Supabase Storage, nie w repo
+dane/
+web/
+*.bak*
+__pycache__/
+.DS_Store
+.env
+ulubione-*.md
+*.command
+app/przystanki.json.bak-*
+Mieszkania - ulubione.html

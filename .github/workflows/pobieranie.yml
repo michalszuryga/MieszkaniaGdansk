@@ -1,0 +1,57 @@
+name: Codzienne pobieranie ofert
+
+on:
+  # GitHub uruchamia crony w UTC i potrafi się spóźnić nawet o kilka godzin – dla mieszkań to nie problem.
+  # 6:00 UTC = 7:00 zimą / 8:00 latem w Polsce.
+  schedule:
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+    inputs:
+      tylko_raport:
+        description: "Tylko odśwież raport (bez pobierania ofert), np. po nowych ocenach Claude"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pobieranie
+  cancel-in-progress: false
+
+jobs:
+  pobierz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      TZ: Europe/Warsaw
+      SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+      SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+      SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+      SMTP_USER: ${{ secrets.SMTP_USER }}
+      SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+      SUMMARY_TO: ${{ vars.SUMMARY_TO }}
+      APP_URL: https://michalszuryga.github.io/MieszkaniaGdansk/
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Pobierz oferty i zbuduj raport
+        run: python -I app/monitor.py --bez-powiadomien ${{ inputs.tylko_raport && '--tylko-raport' || '' }}
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web
+
+  strona:
+    needs: pobierz
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,411 @@
+{
+  "kryteria": {
+    "metraz_min": 38,
+    "metraz_max": 200,
+    "pietro_min": 1,
+    "limit_zl_m2": 17000,
+    "obserwuj_do_zl_m2": 18500,
+    "cena_max": 800000,
+    "obserwuj_do_ceny": 850000
+  },
+  "kryteria_inwestycyjne": {
+    "metraz_min": 35,
+    "metraz_max": 200,
+    "pietro_min": 1,
+    "limit_zl_m2": 17000,
+    "obserwuj_do_zl_m2": 18500,
+    "cena_max": 800000,
+    "obserwuj_do_ceny": 850000,
+    "limit_netto": true
+  },
+  "typy": {
+    "Sky Point": "inwestycyjny",
+    "Remedium": "inwestycyjny",
+    "Murapol Stoczniova bud. 2": "inwestycyjny",
+    "Murapol Stoczniova bud. 3": "inwestycyjny"
+  },
+  "powiadomienia": true,
+  "udogodnienia": {
+    "GreenLine": {
+      "silownia": true,
+      "opis": "siłownia na parterze, strefa mindfulness, coworking"
+    },
+    "Quercus bud. C": {
+      "silownia": true,
+      "opis": "sala fitness z szatniami i prysznicami (tylko dla mieszkańców), siłownia plenerowa"
+    },
+    "Osiedle Platynowe": {
+      "silownia": true,
+      "opis": "sala fitness na osiedlu; miejsca na jacuzzi i pergole na tarasach górnych pięter"
+    },
+    "Kusocińskiego bud. B": {
+      "silownia": true,
+      "opis": "„Balance room” z lustrami i taśmami (bez sprzętu), sala spotkań"
+    },
+    "Madalińskiego": {
+      "silownia": false,
+      "opis": "zielony dach dostępny dla mieszkańców"
+    },
+    "Zaspa Wysoko": {
+      "silownia": false,
+      "opis": "hole wejściowe z recepcją"
+    },
+    "Linea bud. A": {
+      "silownia": false,
+      "opis": "teren przy potoku z paleniskami i hamakami"
+    },
+    "Mäki Apartamenty": {
+      "silownia": false,
+      "opis": "ogród społeczny, miejsce do ćwiczeń na zewnątrz (bez sprzętu)"
+    },
+    "Rakoczego 17": {
+      "silownia": false,
+      "opis": "zielone patio, półki wymiany sąsiedzkiej, rowerownia"
+    },
+    "Zamojska Vita": {
+      "silownia": false,
+      "opis": "pawilon ogrodowy, dziedziniec z leżakami"
+    },
+    "Puenta Morena": {
+      "silownia": false,
+      "opis": "strefa rekreacyjna, miejsce do treningu psów"
+    },
+    "Dualis": {
+      "silownia": false,
+      "opis": "siłownia plenerowa (wg rynekpierwotny.pl, do potwierdzenia)"
+    },
+    "Dualis II": {
+      "silownia": false,
+      "opis": "siłownia plenerowa (wg rynekpierwotny.pl, do potwierdzenia)"
+    },
+    "Srebrniki VII": {
+      "silownia": false,
+      "opis": "siłownia plenerowa (wg rynekpierwotny.pl), boisko wielofunkcyjne"
+    }
+  },
+  "strony_deweloperow": {
+    "GreenLine": "https://domesta.com.pl/gdansk/greenline",
+    "Osiedle Warszawska II": "https://www.eurostyl.com.pl/pl-pl/trojmiasto/lista-inwestycji/osiedle-warszawska",
+    "Osiedle Warszawska III": "https://www.eurostyl.com.pl/pl-pl/trojmiasto/lista-inwestycji/osiedle-warszawska",
+    "Osiedle Warszawska IV": "https://www.eurostyl.com.pl/pl-pl/trojmiasto/lista-inwestycji/osiedle-warszawska",
+    "Dualis": "https://budros.pl/mieszkania/dualis-mieszkania/",
+    "Dualis II": "https://budros.pl/mieszkania/dualis-mieszkania/",
+    "Rakoczego 17": "https://www.yit.pl/gdansk/rakoczego-17",
+    "Kusocińskiego bud. B": "https://kusocinskiego.pl/",
+    "Srebrniki VII": "https://pbgorski.pl/inwestycja/osiedle-srebrniki/",
+    "3 lipy": "https://3lipy.pl/",
+    "Zamojska Vita": "https://www.develia.pl/pl/mieszkania/gdansk/zamojska-vita/",
+    "Wzgórze Oruni": "https://wzgorzeoruni.pl/",
+    "Mäki Apartamenty": "https://www.yit.pl/gdansk/maki-apartamenty",
+    "Park Migowo": "https://www.parkmigowo.pl/",
+    "Zaspa Wysoko": "https://zaspawysoko.pl/",
+    "Żywiecka Vita": "https://www.develia.pl/pl/mieszkania/gdansk/zywiecka-vita/",
+    "Osiedle Platynowe": "https://budlex.pl/gdansk/platynowe",
+    "Skandinavia": "https://jhmdevelopment.pl/skandinavia/",
+    "Sky Point": "https://www.robyg.pl/gdansk/inwestycje/sky-point",
+    "Remedium": "https://www.domesta.com.pl/remedium/apartamenty-inwestycyjne-gdansk",
+    "Lawendowe Wzgórza C12": "https://robyg.pl/gdansk/inwestycje/lawendowe-wzgorza",
+    "Osiedle Pastelowe IV": "https://dekpoldeweloper.pl/portfolio/osiedle-pastelowe/",
+    "Osiedle Pastelowe V": "https://dekpoldeweloper.pl/portfolio/osiedle-pastelowe/",
+    "Osiedle Pastelowe VI": "https://dekpoldeweloper.pl/portfolio/osiedle-pastelowe/"
+  },
+  "deweloperuch": {
+    "GreenLine": "domesta/greenline-gdansk",
+    "Osiedle Warszawska II": "euro-styl/osiedle-warszawska-etap-ii",
+    "Osiedle Warszawska III": "euro-styl/osiedle-warszawska-etap-iii-gdansk",
+    "Osiedle Warszawska IV": "euro-styl/osiedle-warszawska-etap-iv-gdansk",
+    "Dualis": "pbm-i-r-budros/dualis-gdansk",
+    "Dualis II": "pbm-i-r-budros/dualis-ii-gdansk",
+    "Rakoczego 17": "yit-development/rakoczego-17-gdansk",
+    "Kusocińskiego bud. B": "unidevelopment/kusocinskiego-budynek-b",
+    "Srebrniki VII": "pb-gorski/osiedle-srebrniki-vii",
+    "3 lipy": "tree-development-group/3-lipy",
+    "Zamojska Vita": "develia/zamojska-vita-gdansk",
+    "Wzgórze Oruni": "atal/wzgorze-oruni-gdansk",
+    "Mäki Apartamenty": "yit-development/mki-apartamenty-gdansk",
+    "Skandinavia": "jhm-development/skandinavia",
+    "Park Migowo": "inpro/park-migowo-gdansk",
+    "Zaspa Wysoko": "spravia/zaspa-wysoko-gdansk",
+    "Żywiecka Vita": "develia/zywiecka-vita-gdansk",
+    "Osiedle Platynowe": "budlex/osiedle-platynowe-gdansk",
+    "Sky Point": "robyg/sky-point-apartamenty-inwestycyjne-gdansk",
+    "Remedium": "domesta/remedium",
+    "Lawendowe Wzgórza C12": "robyg/lawendowe-wzgorza-bud-c12-gdansk",
+    "Osiedle Pastelowe IV": "dekpol-deweloper/osiedle-pastelowe-etap-iv",
+    "Osiedle Pastelowe V": "dekpol-deweloper/osiedle-pastelowe-etap-v-gdansk",
+    "Osiedle Pastelowe VI": "dekpol-deweloper/osiedle-pastelowe-vi-etap-gdansk"
+  },
+  "rynek_wtorny": {
+    "wlaczony": true,
+    "cena_max": 800000,
+    "obserwuj_do_ceny": 850000,
+    "metraz_min": 38,
+    "pietro_min": 1,
+    "rok_min": 2000,
+    "limit_zl_m2": 17000,
+    "obserwuj_do_zl_m2": 18500,
+    "otodom_strony_max": 6,
+    "trojmiasto_strony_max": 10,
+    "szczegoly_max_dziennie": 400,
+    "powiadom_od_oceny": 65,
+    "claude_top_n": 5,
+    "obserwowane": [
+      "https://www.otodom.pl/pl/oferta/2-pokoje-najtaniej-blisko-uczelnie-skm-morze-ID4Dmra"
+    ]
+  },
+  "mediany_dzielnic": {
+    "_gdansk": 13453,
+    "_zrodlo": "deweloperuch.pl, mediana transakcji z rynku wtórnego, II kw. 2026",
+    "Jasień": 13436,
+    "Śródmieście": 17673,
+    "Ujeścisko - Łostowice": 12241,
+    "Orunia Górna - Gdańsk Południe": 12940,
+    "Piecki-Migowo": 13953,
+    "Przymorze Wielkie": 13947,
+    "Wrzeszcz Górny": 14318,
+    "Wrzeszcz Dolny": 12844,
+    "Wrzeszcz": 13500,
+    "Chełm": 12157,
+    "Przymorze Małe": 13761,
+    "Letnica": 18644,
+    "Brzeźno": 14872,
+    "Siedlce": 12605,
+    "Osowa": 12649,
+    "Żabianka-Wejhera-Jelitkowo-Tysiąclecia": 14967,
+    "Oliwa": 13865,
+    "Zaspa-Młyniec": 13301,
+    "Zaspa-Rozstaje": 15993,
+    "Orunia - Święty Wojciech - Lipce": 10511,
+    "Orunia-Św. Wojciech-Lipce": 10511,
+    "Stogi": 10858,
+    "Nowy Port": 12097,
+    "Kokoszki": 12269,
+    "Suchanino": 12580,
+    "Strzyża": 15201,
+    "Młyniska": 15614,
+    "Aniołki": 12138,
+    "Brętowo": 11750,
+    "Matarnia": 12999,
+    "Przeróbka": 9841,
+    "Morena": 13953,
+    "Piecki": 13953,
+    "Migowo": 13953,
+    "Ujeścisko": 12241,
+    "Łostowice": 12241,
+    "Zakoniczyn": 12241,
+    "Orunia Górna": 12940,
+    "Gdańsk Południe": 12940,
+    "Maćkowy": 12940,
+    "Przymorze": 13900,
+    "Zaspa": 13900,
+    "Żabianka": 14967,
+    "Jelitkowo": 14967,
+    "Orunia": 10511,
+    "Dolne Miasto": 17673,
+    "Stare Miasto": 17673,
+    "Młode Miasto": 15614
+  },
+  "inwestycje_info": {
+    "GreenLine": {
+      "lat": 54.362633,
+      "lon": 18.573857,
+      "dzielnica": "Piecki-Migowo",
+      "oddanie": "2027-12-15"
+    },
+    "Osiedle Warszawska II": {
+      "lat": 54.333262,
+      "lon": 18.580235,
+      "dzielnica": "Ujeścisko-Łostowice",
+      "oddanie": "2027-09-30"
+    },
+    "Osiedle Warszawska III": {
+      "lat": 54.333292,
+      "lon": 18.580378,
+      "dzielnica": "Ujeścisko-Łostowice",
+      "oddanie": "2027-06-30"
+    },
+    "Osiedle Warszawska IV": {
+      "lat": 54.332733,
+      "lon": 18.58128,
+      "dzielnica": "Ujeścisko-Łostowice",
+      "oddanie": "2027-11-15"
+    },
+    "Dualis": {
+      "lat": 54.305579,
+      "lon": 18.599409,
+      "dzielnica": "Orunia Górna - Gdańsk Południe",
+      "oddanie": "2026-12-31"
+    },
+    "Dualis II": {
+      "lat": 54.3056,
+      "lon": 18.599392,
+      "dzielnica": "Orunia Górna - Gdańsk Południe",
+      "oddanie": "2027-12-31"
+    },
+    "Rakoczego 17": {
+      "lat": 54.35803,
+      "lon": 18.585362,
+      "dzielnica": "Piecki-Migowo",
+      "oddanie": "2027-02-28"
+    },
+    "Kusocińskiego bud. B": {
+      "lat": 54.356325,
+      "lon": 18.57537,
+      "dzielnica": "Piecki-Migowo",
+      "oddanie": "2027-12-31"
+    },
+    "Srebrniki VII": {
+      "lat": 54.365645,
+      "lon": 18.582073,
+      "dzielnica": "Wrzeszcz Górny",
+      "oddanie": "2025-07-11"
+    },
+    "3 lipy": {
+      "lat": 54.355573,
+      "lon": 18.5943,
+      "dzielnica": "Suchanino",
+      "oddanie": "2026-06-30"
+    },
+    "Zamojska Vita": {
+      "lat": 54.325103,
+      "lon": 18.593669,
+      "dzielnica": "Ujeścisko-Łostowice",
+      "oddanie": "2028-12-31"
+    },
+    "Wzgórze Oruni": {
+      "lat": 54.327331,
+      "lon": 18.627523,
+      "dzielnica": "Orunia-Św. Wojciech-Lipce",
+      "oddanie": "2028-06-15"
+    },
+    "Mäki Apartamenty": {
+      "lat": 54.364951,
+      "lon": 18.580951,
+      "dzielnica": "Wrzeszcz Górny",
+      "oddanie": "2028-03-31"
+    },
+    "Skandinavia": {
+      "lat": 54.308304,
+      "lon": 18.585987,
+      "dzielnica": "Orunia Górna - Gdańsk Południe",
+      "oddanie": "2022-09-30"
+    },
+    "Park Migowo": {
+      "lat": 54.353115,
+      "lon": 18.574717,
+      "dzielnica": "Piecki-Migowo",
+      "oddanie": "2027-10-30"
+    },
+    "Zaspa Wysoko": {
+      "lat": 54.389581,
+      "lon": 18.595947,
+      "dzielnica": "Zaspa-Młyniec",
+      "oddanie": "2028-10-30"
+    },
+    "Żywiecka Vita": {
+      "lat": 54.385742,
+      "lon": 18.62396,
+      "dzielnica": "Wrzeszcz",
+      "oddanie": "2028-06-30"
+    },
+    "Quercus bud. C": {
+      "lat": 54.310832,
+      "lon": 18.591348,
+      "dzielnica": "Ujeścisko-Łostowice",
+      "oddanie": "2028-03-31"
+    },
+    "Linea bud. A": {
+      "lat": 54.344557,
+      "lon": 18.569954,
+      "dzielnica": "Jasień",
+      "oddanie": "2027-02-28"
+    },
+    "Puenta Morena": {
+      "lat": 54.347052,
+      "lon": 18.567399,
+      "dzielnica": "Piecki-Migowo",
+      "oddanie": "2027-12-31"
+    },
+    "K48": {
+      "lat": 54.405218,
+      "lon": 18.60067,
+      "dzielnica": "Przymorze Wielkie",
+      "oddanie": "2026-12-31"
+    },
+    "Madalińskiego": {
+      "lat": 54.330088,
+      "lon": 18.616912,
+      "dzielnica": "Orunia-Św. Wojciech-Lipce",
+      "oddanie": "2027-09-30"
+    },
+    "Sky Point": {
+      "lat": 54.395998,
+      "lon": 18.580648,
+      "dzielnica": "Oliwa",
+      "oddanie": "2028-07-31"
+    },
+    "Lawendowe Wzgórza C12": {
+      "lat": 54.330089,
+      "lon": 18.568676,
+      "dzielnica": "Jasień",
+      "oddanie": "2027-09-30"
+    },
+    "Osiedle Platynowe": {
+      "lat": 54.326032,
+      "lon": 18.61434,
+      "dzielnica": "Orunia Górna - Gdańsk Południe",
+      "oddanie": "2027-05-31"
+    },
+    "Murapol Stoczniova bud. 2": {
+      "lat": 54.369813,
+      "lon": 18.638578,
+      "dzielnica": "Młyniska",
+      "oddanie": "2028-09-30"
+    },
+    "Murapol Stoczniova bud. 3": {
+      "lat": 54.369813,
+      "lon": 18.638578,
+      "dzielnica": "Młyniska",
+      "oddanie": "2026-12-31"
+    },
+    "Remedium": {
+      "lat": 54.367978,
+      "lon": 18.628256,
+      "dzielnica": "Aniołki",
+      "oddanie": "2025-06-30"
+    },
+    "CG01": {
+      "lat": 54.357472,
+      "lon": 18.616417,
+      "dzielnica": "Suchanino",
+      "oddanie": "2028-09-30"
+    },
+    "Osiedle Pastelowe IV": {
+      "lat": 54.310707,
+      "lon": 18.608995,
+      "dzielnica": "Orunia Górna - Gdańsk Południe",
+      "oddanie": "2027-03-31"
+    },
+    "Osiedle Pastelowe V": {
+      "lat": 54.310707,
+      "lon": 18.608995,
+      "dzielnica": "Orunia Górna - Gdańsk Południe",
+      "oddanie": "2027-09-30"
+    },
+    "Osiedle Pastelowe VI": {
+      "lat": 54.310707,
+      "lon": 18.608995,
+      "dzielnica": "Orunia Górna - Gdańsk Południe",
+      "oddanie": "2028-03-31"
+    }
+  },
+  "kredyt": {
+    "wklad_wlasny": 200000,
+    "lata": 25,
+    "oprocentowanie_proc": 5.35,
+    "pcc_wtorny_proc": 2.0,
+    "prowizja_biura_proc": 2.0,
+    "wykonczenie_zl_m2": 1600,
+    "_uwaga": "oprocentowanie ~POLSTR 3,55% + marża 1,8% (XI 2026); prowizja biura doliczana, gdy sprzedawca to biuro; wykończenie dla stanu deweloperskiego"
+  }
+}

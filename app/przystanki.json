@@ -1,0 +1,1676 @@
+[
+ {
+  "nazwa": "Sopot",
+  "typ": "kolej",
+  "lat": 54.440057,
+  "lon": 18.562314
+ },
+ {
+  "nazwa": "Miszewskiego 02",
+  "typ": "tramwaj",
+  "lat": 54.375784,
+  "lon": 18.615153
+ },
+ {
+  "nazwa": "Klonowa",
+  "typ": "tramwaj",
+  "lat": 54.379882,
+  "lon": 18.603033
+ },
+ {
+  "nazwa": "Galeria Bałtycka 02",
+  "typ": "tramwaj",
+  "lat": 54.382072,
+  "lon": 18.598962
+ },
+ {
+  "nazwa": "Wojska Polskiego 02",
+  "typ": "tramwaj",
+  "lat": 54.387047,
+  "lon": 18.590776
+ },
+ {
+  "nazwa": "Oliwa 02",
+  "typ": "tramwaj",
+  "lat": 54.409919,
+  "lon": 18.565921
+ },
+ {
+  "nazwa": "Obrońców Westerplatte 01",
+  "typ": "tramwaj",
+  "lat": 54.408375,
+  "lon": 18.562981
+ },
+ {
+  "nazwa": "Oliwa 01",
+  "typ": "tramwaj",
+  "lat": 54.410012,
+  "lon": 18.5671
+ },
+ {
+  "nazwa": "Derdowskiego 01",
+  "typ": "tramwaj",
+  "lat": 54.405069,
+  "lon": 18.563912
+ },
+ {
+  "nazwa": "Tetmajera 01",
+  "typ": "tramwaj",
+  "lat": 54.402702,
+  "lon": 18.56568
+ },
+ {
+  "nazwa": "Bażyńskiego 01",
+  "typ": "tramwaj",
+  "lat": 54.398847,
+  "lon": 18.568606
+ },
+ {
+  "nazwa": "Uniwersytet Gdański 01",
+  "typ": "tramwaj",
+  "lat": 54.395804,
+  "lon": 18.571641
+ },
+ {
+  "nazwa": "Strzyża PKM 01",
+  "typ": "tramwaj",
+  "lat": 54.391381,
+  "lon": 18.577423
+ },
+ {
+  "nazwa": "Wilka-Krzyżanowskiego 02",
+  "typ": "tramwaj",
+  "lat": 54.388233,
+  "lon": 18.581885
+ },
+ {
+  "nazwa": "Zamenhofa 02",
+  "typ": "tramwaj",
+  "lat": 54.386912,
+  "lon": 18.585508
+ },
+ {
+  "nazwa": "Gdańsk Stocznia",
+  "typ": "kolej",
+  "lat": 54.364636,
+  "lon": 18.641785
+ },
+ {
+  "nazwa": "Strzyża PKM 03",
+  "typ": "tramwaj",
+  "lat": 54.391094,
+  "lon": 18.578158
+ },
+ {
+  "nazwa": "Brama Oliwska",
+  "typ": "tramwaj",
+  "lat": 54.362066,
+  "lon": 18.641553
+ },
+ {
+  "nazwa": "Gdańsk Politechnika",
+  "typ": "kolej",
+  "lat": 54.37419,
+  "lon": 18.627408
+ },
+ {
+  "nazwa": "Akademia Muzyczna",
+  "typ": "tramwaj",
+  "lat": 54.344615,
+  "lon": 18.664192
+ },
+ {
+  "nazwa": "Brama Żuławska",
+  "typ": "tramwaj",
+  "lat": 54.347666,
+  "lon": 18.669352
+ },
+ {
+  "nazwa": "Brama Wyżynna 02",
+  "typ": "tramwaj",
+  "lat": 54.350401,
+  "lon": 18.64603
+ },
+ {
+  "nazwa": "Okopowa",
+  "typ": "tramwaj",
+  "lat": 54.34757,
+  "lon": 18.646309
+ },
+ {
+  "nazwa": "Żabi Kruk",
+  "typ": "tramwaj",
+  "lat": 54.346599,
+  "lon": 18.65153
+ },
+ {
+  "nazwa": "Chmielna 01",
+  "typ": "tramwaj",
+  "lat": 54.345463,
+  "lon": 18.657076
+ },
+ {
+  "nazwa": "Plac Solidarności 02",
+  "typ": "tramwaj",
+  "lat": 54.360301,
+  "lon": 18.647949
+ },
+ {
+  "nazwa": "Hucisko",
+  "typ": "tramwaj",
+  "lat": 54.351887,
+  "lon": 18.644998
+ },
+ {
+  "nazwa": "Dworzec PKS",
+  "typ": "tramwaj",
+  "lat": 54.356974,
+  "lon": 18.643433
+ },
+ {
+  "nazwa": "Mazurska",
+  "typ": "tramwaj",
+  "lat": 54.408479,
+  "lon": 18.632036
+ },
+ {
+  "nazwa": "Subisława 02",
+  "typ": "tramwaj",
+  "lat": 54.416718,
+  "lon": 18.573259
+ },
+ {
+  "nazwa": "Jelitkowo",
+  "typ": "tramwaj",
+  "lat": 54.423235,
+  "lon": 18.592683
+ },
+ {
+  "nazwa": "Chodowieckiego",
+  "typ": "tramwaj",
+  "lat": 54.363991,
+  "lon": 18.638344
+ },
+ {
+  "nazwa": "Głęboka 01",
+  "typ": "tramwaj",
+  "lat": 54.352089,
+  "lon": 18.671431
+ },
+ {
+  "nazwa": "Wczasy 01",
+  "typ": "tramwaj",
+  "lat": 54.409111,
+  "lon": 18.628074
+ },
+ {
+  "nazwa": "Reja",
+  "typ": "tramwaj",
+  "lat": 54.37918,
+  "lon": 18.62245
+ },
+ {
+  "nazwa": "Mickiewicza 02",
+  "typ": "tramwaj",
+  "lat": 54.382716,
+  "lon": 18.621837
+ },
+ {
+  "nazwa": "Kościuszki",
+  "typ": "tramwaj",
+  "lat": 54.388335,
+  "lon": 18.622435
+ },
+ {
+  "nazwa": "Wyspiańskiego",
+  "typ": "tramwaj",
+  "lat": 54.376329,
+  "lon": 18.623569
+ },
+ {
+  "nazwa": "Politechnika SKM 02",
+  "typ": "tramwaj",
+  "lat": 54.375392,
+  "lon": 18.626695
+ },
+ {
+  "nazwa": "Jana Pawła II 02",
+  "typ": "tramwaj",
+  "lat": 54.39432,
+  "lon": 18.602031
+ },
+ {
+  "nazwa": "Politechnika",
+  "typ": "tramwaj",
+  "lat": 54.374024,
+  "lon": 18.621412
+ },
+ {
+  "nazwa": "Zaspa 04",
+  "typ": "tramwaj",
+  "lat": 54.399209,
+  "lon": 18.595055
+ },
+ {
+  "nazwa": "Bajana 02",
+  "typ": "tramwaj",
+  "lat": 54.389686,
+  "lon": 18.608453
+ },
+ {
+  "nazwa": "Żwirki i Wigury 01",
+  "typ": "tramwaj",
+  "lat": 54.392114,
+  "lon": 18.605804
+ },
+ {
+  "nazwa": "Plac Komorowskiego 01",
+  "typ": "tramwaj",
+  "lat": 54.38375,
+  "lon": 18.614411
+ },
+ {
+  "nazwa": "Swojska 02",
+  "typ": "tramwaj",
+  "lat": 54.378745,
+  "lon": 18.63316
+ },
+ {
+  "nazwa": "Śnieżna 02",
+  "typ": "tramwaj",
+  "lat": 54.392257,
+  "lon": 18.657685
+ },
+ {
+  "nazwa": "Marynarki Polskiej 01",
+  "typ": "tramwaj",
+  "lat": 54.398582,
+  "lon": 18.666565
+ },
+ {
+  "nazwa": "Stocznia SKM",
+  "typ": "tramwaj",
+  "lat": 54.364582,
+  "lon": 18.642742
+ },
+ {
+  "nazwa": "Powstańców Warszawskich",
+  "typ": "tramwaj",
+  "lat": 54.351097,
+  "lon": 18.636092
+ },
+ {
+  "nazwa": "Opera Bałtycka",
+  "typ": "tramwaj",
+  "lat": 54.372071,
+  "lon": 18.624709
+ },
+ {
+  "nazwa": "Opacka",
+  "typ": "tramwaj",
+  "lat": 54.413665,
+  "lon": 18.565573
+ },
+ {
+  "nazwa": "Opacka",
+  "typ": "tramwaj",
+  "lat": 54.413974,
+  "lon": 18.56577
+ },
+ {
+  "nazwa": "Jaśkowa Dolina 01",
+  "typ": "tramwaj",
+  "lat": 54.378454,
+  "lon": 18.606352
+ },
+ {
+  "nazwa": "Dworzec Główny",
+  "typ": "tramwaj",
+  "lat": 54.355169,
+  "lon": 18.645539
+ },
+ {
+  "nazwa": "Dworzec Główny",
+  "typ": "tramwaj",
+  "lat": 54.355151,
+  "lon": 18.645471
+ },
+ {
+  "nazwa": "Hucisko",
+  "typ": "tramwaj",
+  "lat": 54.351849,
+  "lon": 18.645579
+ },
+ {
+  "nazwa": "Łostowice Świętokrzyska 01",
+  "typ": "tramwaj",
+  "lat": 54.32248,
+  "lon": 18.605771
+ },
+ {
+  "nazwa": "Gdańsk Stadion Expo",
+  "typ": "kolej",
+  "lat": 54.387496,
+  "lon": 18.633156
+ },
+ {
+  "nazwa": "Uniwersytet Medyczny 02",
+  "typ": "tramwaj",
+  "lat": 54.366559,
+  "lon": 18.634023
+ },
+ {
+  "nazwa": "Traugutta",
+  "typ": "tramwaj",
+  "lat": 54.369104,
+  "lon": 18.629726
+ },
+ {
+  "nazwa": "Gdańsk Lipce",
+  "typ": "kolej",
+  "lat": 54.301469,
+  "lon": 18.63591
+ },
+ {
+  "nazwa": "Gdańsk Orunia",
+  "typ": "kolej",
+  "lat": 54.324252,
+  "lon": 18.634476
+ },
+ {
+  "nazwa": "Gdańsk Żabianka-AWFiS",
+  "typ": "kolej",
+  "lat": 54.420767,
+  "lon": 18.568488
+ },
+ {
+  "nazwa": "Piekarnicza",
+  "typ": "tramwaj",
+  "lat": 54.351388,
+  "lon": 18.592353
+ },
+ {
+  "nazwa": "Węzeł Kliniczna",
+  "typ": "tramwaj",
+  "lat": 54.376421,
+  "lon": 18.630581
+ },
+ {
+  "nazwa": "Mostostal",
+  "typ": "tramwaj",
+  "lat": 54.385616,
+  "lon": 18.644497
+ },
+ {
+  "nazwa": "Węzeł Kliniczna",
+  "typ": "tramwaj",
+  "lat": 54.376846,
+  "lon": 18.632246
+ },
+ {
+  "nazwa": "Wyspiańskiego",
+  "typ": "tramwaj",
+  "lat": 54.376683,
+  "lon": 18.623479
+ },
+ {
+  "nazwa": "Politechnika SKM 01",
+  "typ": "tramwaj",
+  "lat": 54.375384,
+  "lon": 18.626303
+ },
+ {
+  "nazwa": "Zaspa 02",
+  "typ": "tramwaj",
+  "lat": 54.399176,
+  "lon": 18.594965
+ },
+ {
+  "nazwa": "Zaspa 01",
+  "typ": "tramwaj",
+  "lat": 54.399559,
+  "lon": 18.594685
+ },
+ {
+  "nazwa": "Zaspa 03",
+  "typ": "tramwaj",
+  "lat": 54.399881,
+  "lon": 18.595569
+ },
+ {
+  "nazwa": "Brama Oliwska",
+  "typ": "tramwaj",
+  "lat": 54.362089,
+  "lon": 18.641592
+ },
+ {
+  "nazwa": "Chodowieckiego",
+  "typ": "tramwaj",
+  "lat": 54.364008,
+  "lon": 18.638391
+ },
+ {
+  "nazwa": "Dworzec PKS",
+  "typ": "tramwaj",
+  "lat": 54.356608,
+  "lon": 18.643364
+ },
+ {
+  "nazwa": "Klonowa",
+  "typ": "tramwaj",
+  "lat": 54.379904,
+  "lon": 18.603073
+ },
+ {
+  "nazwa": "Miszewskiego 01",
+  "typ": "tramwaj",
+  "lat": 54.375809,
+  "lon": 18.615246
+ },
+ {
+  "nazwa": "Traugutta",
+  "typ": "tramwaj",
+  "lat": 54.36912,
+  "lon": 18.629761
+ },
+ {
+  "nazwa": "Uniwersytet Medyczny 01",
+  "typ": "tramwaj",
+  "lat": 54.366829,
+  "lon": 18.633631
+ },
+ {
+  "nazwa": "Wojska Polskiego 01",
+  "typ": "tramwaj",
+  "lat": 54.387058,
+  "lon": 18.590202
+ },
+ {
+  "nazwa": "Wilka-Krzyżanowskiego 01",
+  "typ": "tramwaj",
+  "lat": 54.388497,
+  "lon": 18.581564
+ },
+ {
+  "nazwa": "Zamenhofa 01",
+  "typ": "tramwaj",
+  "lat": 54.386923,
+  "lon": 18.584916
+ },
+ {
+  "nazwa": "Galeria Bałtycka 01",
+  "typ": "tramwaj",
+  "lat": 54.382351,
+  "lon": 18.598513
+ },
+ {
+  "nazwa": "Strzyża PKM 02",
+  "typ": "tramwaj",
+  "lat": 54.391116,
+  "lon": 18.577721
+ },
+ {
+  "nazwa": "Bażyńskiego 02",
+  "typ": "tramwaj",
+  "lat": 54.399385,
+  "lon": 18.568084
+ },
+ {
+  "nazwa": "Derdowskiego 02",
+  "typ": "tramwaj",
+  "lat": 54.405583,
+  "lon": 18.563626
+ },
+ {
+  "nazwa": "Obrońców Westerplatte 02",
+  "typ": "tramwaj",
+  "lat": 54.408279,
+  "lon": 18.56295
+ },
+ {
+  "nazwa": "Tetmajera 02",
+  "typ": "tramwaj",
+  "lat": 54.402699,
+  "lon": 18.565617
+ },
+ {
+  "nazwa": "Uniwersytet Gdański 02",
+  "typ": "tramwaj",
+  "lat": 54.395616,
+  "lon": 18.571776
+ },
+ {
+  "nazwa": "Akademia Muzyczna",
+  "typ": "tramwaj",
+  "lat": 54.344673,
+  "lon": 18.66466
+ },
+ {
+  "nazwa": "Brama Wyżynna 01",
+  "typ": "tramwaj",
+  "lat": 54.350815,
+  "lon": 18.646244
+ },
+ {
+  "nazwa": "Brama Żuławska",
+  "typ": "tramwaj",
+  "lat": 54.34786,
+  "lon": 18.66949
+ },
+ {
+  "nazwa": "Chmielna 02",
+  "typ": "tramwaj",
+  "lat": 54.345345,
+  "lon": 18.657595
+ },
+ {
+  "nazwa": "Głęboka 02",
+  "typ": "tramwaj",
+  "lat": 54.352304,
+  "lon": 18.67175
+ },
+ {
+  "nazwa": "Okopowa",
+  "typ": "tramwaj",
+  "lat": 54.347509,
+  "lon": 18.646808
+ },
+ {
+  "nazwa": "Żabi Kruk",
+  "typ": "tramwaj",
+  "lat": 54.346433,
+  "lon": 18.652
+ },
+ {
+  "nazwa": "Plac Solidarności 01",
+  "typ": "tramwaj",
+  "lat": 54.360653,
+  "lon": 18.64763
+ },
+ {
+  "nazwa": "Stocznia SKM",
+  "typ": "tramwaj",
+  "lat": 54.364277,
+  "lon": 18.643155
+ },
+ {
+  "nazwa": "Powstańców Warszawskich",
+  "typ": "tramwaj",
+  "lat": 54.351107,
+  "lon": 18.636588
+ },
+ {
+  "nazwa": "Twarda",
+  "typ": "tramwaj",
+  "lat": 54.374306,
+  "lon": 18.631128
+ },
+ {
+  "nazwa": "Subisława 01",
+  "typ": "tramwaj",
+  "lat": 54.416861,
+  "lon": 18.573768
+ },
+ {
+  "nazwa": "Pomorska 01",
+  "typ": "tramwaj",
+  "lat": 54.41961,
+  "lon": 18.584119
+ },
+ {
+  "nazwa": "Jana Pawła II 01",
+  "typ": "tramwaj",
+  "lat": 54.394654,
+  "lon": 18.601561
+ },
+ {
+  "nazwa": "Cebertowicza",
+  "typ": "tramwaj",
+  "lat": 54.338448,
+  "lon": 18.60504
+ },
+ {
+  "nazwa": "Cebertowicza",
+  "typ": "tramwaj",
+  "lat": 54.338398,
+  "lon": 18.605527
+ },
+ {
+  "nazwa": "Wilanowska",
+  "typ": "tramwaj",
+  "lat": 54.336423,
+  "lon": 18.598928
+ },
+ {
+  "nazwa": "Przemyska 02",
+  "typ": "tramwaj",
+  "lat": 54.333119,
+  "lon": 18.596373
+ },
+ {
+  "nazwa": "Płocka",
+  "typ": "tramwaj",
+  "lat": 54.328841,
+  "lon": 18.598887
+ },
+ {
+  "nazwa": "Sikorskiego",
+  "typ": "tramwaj",
+  "lat": 54.338508,
+  "lon": 18.618484
+ },
+ {
+  "nazwa": "Płocka",
+  "typ": "tramwaj",
+  "lat": 54.329085,
+  "lon": 18.598686
+ },
+ {
+  "nazwa": "Przemyska 01",
+  "typ": "tramwaj",
+  "lat": 54.33346,
+  "lon": 18.59641
+ },
+ {
+  "nazwa": "Śródmieście SKM",
+  "typ": "tramwaj",
+  "lat": 54.347796,
+  "lon": 18.643575
+ },
+ {
+  "nazwa": "Pohulanka",
+  "typ": "tramwaj",
+  "lat": 54.34866,
+  "lon": 18.637038
+ },
+ {
+  "nazwa": "Pohulanka",
+  "typ": "tramwaj",
+  "lat": 54.348657,
+  "lon": 18.636514
+ },
+ {
+  "nazwa": "Oliwa 03",
+  "typ": "tramwaj",
+  "lat": 54.409636,
+  "lon": 18.567151
+ },
+ {
+  "nazwa": "Politechnika",
+  "typ": "tramwaj",
+  "lat": 54.374024,
+  "lon": 18.621483
+ },
+ {
+  "nazwa": "Węzeł Groddecka",
+  "typ": "tramwaj",
+  "lat": 54.349049,
+  "lon": 18.642126
+ },
+ {
+  "nazwa": "Opera Bałtycka",
+  "typ": "tramwaj",
+  "lat": 54.372091,
+  "lon": 18.624742
+ },
+ {
+  "nazwa": "Opera Bałtycka",
+  "typ": "tramwaj",
+  "lat": 54.372131,
+  "lon": 18.624808
+ },
+ {
+  "nazwa": "Reja",
+  "typ": "tramwaj",
+  "lat": 54.378857,
+  "lon": 18.622521
+ },
+ {
+  "nazwa": "Sopot Wyścigi",
+  "typ": "kolej",
+  "lat": 54.431289,
+  "lon": 18.565235
+ },
+ {
+  "nazwa": "Gdańsk Zaspa",
+  "typ": "kolej",
+  "lat": 54.389773,
+  "lon": 18.591526
+ },
+ {
+  "nazwa": "Polsat Plus Arena Gdańsk",
+  "typ": "tramwaj",
+  "lat": 54.38707,
+  "lon": 18.648133
+ },
+ {
+  "nazwa": "Żaglowa - AmberExpo",
+  "typ": "tramwaj",
+  "lat": 54.382356,
+  "lon": 18.638419
+ },
+ {
+  "nazwa": "Łostowice Świętokrzyska 02",
+  "typ": "tramwaj",
+  "lat": 54.323144,
+  "lon": 18.606643
+ },
+ {
+  "nazwa": "Krasickiego 02",
+  "typ": "tramwaj",
+  "lat": 54.406173,
+  "lon": 18.644265
+ },
+ {
+  "nazwa": "Legionów 01",
+  "typ": "tramwaj",
+  "lat": 54.387122,
+  "lon": 18.610705
+ },
+ {
+  "nazwa": "Nowy Port Zajezdnia 01",
+  "typ": "tramwaj",
+  "lat": 54.397969,
+  "lon": 18.673232
+ },
+ {
+  "nazwa": "Wilanowska",
+  "typ": "tramwaj",
+  "lat": 54.33682,
+  "lon": 18.599393
+ },
+ {
+  "nazwa": "Gdańsk Brętowo",
+  "typ": "kolej",
+  "lat": 54.365126,
+  "lon": 18.573549
+ },
+ {
+  "nazwa": "Gdańsk Kiełpinek",
+  "typ": "kolej",
+  "lat": 54.355361,
+  "lon": 18.528563
+ },
+ {
+  "nazwa": "Gdańsk Matarnia",
+  "typ": "kolej",
+  "lat": 54.373487,
+  "lon": 18.506382
+ },
+ {
+  "nazwa": "Gdańsk Niedźwiednik",
+  "typ": "kolej",
+  "lat": 54.378158,
+  "lon": 18.572077
+ },
+ {
+  "nazwa": "Odrzańska",
+  "typ": "tramwaj",
+  "lat": 54.345403,
+  "lon": 18.626213
+ },
+ {
+  "nazwa": "Dworska",
+  "typ": "tramwaj",
+  "lat": 54.404063,
+  "lon": 18.624076
+ },
+ {
+  "nazwa": "Gdańsk Jasień",
+  "typ": "kolej",
+  "lat": 54.353706,
+  "lon": 18.550296
+ },
+ {
+  "nazwa": "Gdańsk Śródmieście",
+  "typ": "kolej",
+  "lat": 54.346879,
+  "lon": 18.644353
+ },
+ {
+  "nazwa": "Cieszyńskiego 02",
+  "typ": "tramwaj",
+  "lat": 54.338229,
+  "lon": 18.610006
+ },
+ {
+  "nazwa": "Cieszyńskiego 01",
+  "typ": "tramwaj",
+  "lat": 54.338179,
+  "lon": 18.61048
+ },
+ {
+  "nazwa": "Chełm Witosa 02",
+  "typ": "tramwaj",
+  "lat": 54.337136,
+  "lon": 18.617076
+ },
+ {
+  "nazwa": "Chełm Witosa 02",
+  "typ": "tramwaj",
+  "lat": 54.337181,
+  "lon": 18.617149
+ },
+ {
+  "nazwa": "Chełm Witosa 01",
+  "typ": "tramwaj",
+  "lat": 54.337724,
+  "lon": 18.617745
+ },
+ {
+  "nazwa": "Sikorskiego",
+  "typ": "tramwaj",
+  "lat": 54.338791,
+  "lon": 18.618476
+ },
+ {
+  "nazwa": "Mostostal",
+  "typ": "tramwaj",
+  "lat": 54.385762,
+  "lon": 18.644945
+ },
+ {
+  "nazwa": "Zakopiańska",
+  "typ": "tramwaj",
+  "lat": 54.348802,
+  "lon": 18.619115
+ },
+ {
+  "nazwa": "Zakopiańska",
+  "typ": "tramwaj",
+  "lat": 54.348803,
+  "lon": 18.618529
+ },
+ {
+  "nazwa": "Jelitkowo",
+  "typ": "tramwaj",
+  "lat": 54.423278,
+  "lon": 18.592638
+ },
+ {
+  "nazwa": "Jelitkowo",
+  "typ": "tramwaj",
+  "lat": 54.423322,
+  "lon": 18.592591
+ },
+ {
+  "nazwa": "Pomorska 02",
+  "typ": "tramwaj",
+  "lat": 54.419334,
+  "lon": 18.584398
+ },
+ {
+  "nazwa": "Kołobrzeska",
+  "typ": "tramwaj",
+  "lat": 54.403431,
+  "lon": 18.591522
+ },
+ {
+  "nazwa": "Kołobrzeska",
+  "typ": "tramwaj",
+  "lat": 54.404356,
+  "lon": 18.591006
+ },
+ {
+  "nazwa": "Bora Komorowskiego 01",
+  "typ": "tramwaj",
+  "lat": 54.408006,
+  "lon": 18.589198
+ },
+ {
+  "nazwa": "Bora Komorowskiego 02",
+  "typ": "tramwaj",
+  "lat": 54.409017,
+  "lon": 18.588743
+ },
+ {
+  "nazwa": "Czerwony Dwór",
+  "typ": "tramwaj",
+  "lat": 54.411869,
+  "lon": 18.587969
+ },
+ {
+  "nazwa": "Czerwony Dwór",
+  "typ": "tramwaj",
+  "lat": 54.412631,
+  "lon": 18.58778
+ },
+ {
+  "nazwa": "Piastowska 01",
+  "typ": "tramwaj",
+  "lat": 54.415564,
+  "lon": 18.587043
+ },
+ {
+  "nazwa": "Piastowska",
+  "typ": "tramwaj",
+  "lat": 54.416436,
+  "lon": 18.586711
+ },
+ {
+  "nazwa": "Osiedle Wejhera 02",
+  "typ": "tramwaj",
+  "lat": 54.420352,
+  "lon": 18.584215
+ },
+ {
+  "nazwa": "Osiedle Wejhera 01",
+  "typ": "tramwaj",
+  "lat": 54.42048,
+  "lon": 18.584731
+ },
+ {
+  "nazwa": "Bajana 01",
+  "typ": "tramwaj",
+  "lat": 54.390001,
+  "lon": 18.608219
+ },
+ {
+  "nazwa": "Legionów 02",
+  "typ": "tramwaj",
+  "lat": 54.386804,
+  "lon": 18.610918
+ },
+ {
+  "nazwa": "Mickiewicza 01",
+  "typ": "tramwaj",
+  "lat": 54.383359,
+  "lon": 18.620585
+ },
+ {
+  "nazwa": "Mickiewicza 03",
+  "typ": "tramwaj",
+  "lat": 54.383994,
+  "lon": 18.621959
+ },
+ {
+  "nazwa": "Plac Komorowskiego 02",
+  "typ": "tramwaj",
+  "lat": 54.383446,
+  "lon": 18.614633
+ },
+ {
+  "nazwa": "Stocznia Północna 02",
+  "typ": "tramwaj",
+  "lat": 54.371699,
+  "lon": 18.634031
+ },
+ {
+  "nazwa": "Stocznia Północna 01",
+  "typ": "tramwaj",
+  "lat": 54.371965,
+  "lon": 18.633792
+ },
+ {
+  "nazwa": "Twarda",
+  "typ": "tramwaj",
+  "lat": 54.37467,
+  "lon": 18.631337
+ },
+ {
+  "nazwa": "Węzeł Kliniczna",
+  "typ": "tramwaj",
+  "lat": 54.376661,
+  "lon": 18.630771
+ },
+ {
+  "nazwa": "Żwirki i Wigury 02",
+  "typ": "tramwaj",
+  "lat": 54.391829,
+  "lon": 18.606157
+ },
+ {
+  "nazwa": "Migowo",
+  "typ": "tramwaj",
+  "lat": 54.352438,
+  "lon": 18.575753
+ },
+ {
+  "nazwa": "Migowo",
+  "typ": "tramwaj",
+  "lat": 54.352649,
+  "lon": 18.575985
+ },
+ {
+  "nazwa": "Jaśkowa Dolina 02",
+  "typ": "tramwaj",
+  "lat": 54.378267,
+  "lon": 18.606681
+ },
+ {
+  "nazwa": "Helska",
+  "typ": "tramwaj",
+  "lat": 54.421552,
+  "lon": 18.588099
+ },
+ {
+  "nazwa": "Helska",
+  "typ": "tramwaj",
+  "lat": 54.421637,
+  "lon": 18.588491
+ },
+ {
+  "nazwa": "Startowa 02",
+  "typ": "tramwaj",
+  "lat": 54.396749,
+  "lon": 18.597976
+ },
+ {
+  "nazwa": "Startowa 01",
+  "typ": "tramwaj",
+  "lat": 54.397013,
+  "lon": 18.597612
+ },
+ {
+  "nazwa": "Chałubińskiego",
+  "typ": "tramwaj",
+  "lat": 54.341566,
+  "lon": 18.617725
+ },
+ {
+  "nazwa": "Chałubińskiego",
+  "typ": "tramwaj",
+  "lat": 54.341902,
+  "lon": 18.61769
+ },
+ {
+  "nazwa": "Odrzańska",
+  "typ": "tramwaj",
+  "lat": 54.34542,
+  "lon": 18.625724
+ },
+ {
+  "nazwa": "Ciasna",
+  "typ": "tramwaj",
+  "lat": 54.349104,
+  "lon": 18.624187
+ },
+ {
+  "nazwa": "Ciasna",
+  "typ": "tramwaj",
+  "lat": 54.349157,
+  "lon": 18.624722
+ },
+ {
+  "nazwa": "Paska",
+  "typ": "tramwaj",
+  "lat": 54.350089,
+  "lon": 18.630326
+ },
+ {
+  "nazwa": "Paska",
+  "typ": "tramwaj",
+  "lat": 54.350004,
+  "lon": 18.629813
+ },
+ {
+  "nazwa": "Gospody 02",
+  "typ": "tramwaj",
+  "lat": 54.419791,
+  "lon": 18.582435
+ },
+ {
+  "nazwa": "Pomorska - Osiedle",
+  "typ": "tramwaj",
+  "lat": 54.418067,
+  "lon": 18.577433
+ },
+ {
+  "nazwa": "Pomorska - Osiedle",
+  "typ": "tramwaj",
+  "lat": 54.418295,
+  "lon": 18.577989
+ },
+ {
+  "nazwa": "Nowe Ogrody 02",
+  "typ": "tramwaj",
+  "lat": 54.352242,
+  "lon": 18.642212
+ },
+ {
+  "nazwa": "Brzeźno Dom Zdrojowy 03",
+  "typ": "tramwaj",
+  "lat": 54.407204,
+  "lon": 18.639008
+ },
+ {
+  "nazwa": "Krasickiego 01",
+  "typ": "tramwaj",
+  "lat": 54.406357,
+  "lon": 18.643696
+ },
+ {
+  "nazwa": "Brzeźno Dom Zdrojowy 02",
+  "typ": "tramwaj",
+  "lat": 54.407317,
+  "lon": 18.638528
+ },
+ {
+  "nazwa": "Brzeźno Dom Zdrojowy 01",
+  "typ": "tramwaj",
+  "lat": 54.407339,
+  "lon": 18.638075
+ },
+ {
+  "nazwa": "Latarnia Morska",
+  "typ": "tramwaj",
+  "lat": 54.404629,
+  "lon": 18.655223
+ },
+ {
+  "nazwa": "Latarnia Morska",
+  "typ": "tramwaj",
+  "lat": 54.404704,
+  "lon": 18.655948
+ },
+ {
+  "nazwa": "Polsat Plus Arena Gdańsk",
+  "typ": "tramwaj",
+  "lat": 54.387383,
+  "lon": 18.648992
+ },
+ {
+  "nazwa": "Plac Wolności 01",
+  "typ": "tramwaj",
+  "lat": 54.399055,
+  "lon": 18.670007
+ },
+ {
+  "nazwa": "Swojska 01",
+  "typ": "tramwaj",
+  "lat": 54.379574,
+  "lon": 18.634463
+ },
+ {
+  "nazwa": "Marynarki Polskiej 02",
+  "typ": "tramwaj",
+  "lat": 54.398366,
+  "lon": 18.666148
+ },
+ {
+  "nazwa": "Żaglowa - AmberExpo",
+  "typ": "tramwaj",
+  "lat": 54.382559,
+  "lon": 18.638797
+ },
+ {
+  "nazwa": "Skrajna",
+  "typ": "tramwaj",
+  "lat": 54.34907,
+  "lon": 18.612386
+ },
+ {
+  "nazwa": "Skrajna",
+  "typ": "tramwaj",
+  "lat": 54.34901,
+  "lon": 18.612913
+ },
+ {
+  "nazwa": "Siedlce 03",
+  "typ": "tramwaj",
+  "lat": 54.348296,
+  "lon": 18.606504
+ },
+ {
+  "nazwa": "Siedlce 02",
+  "typ": "tramwaj",
+  "lat": 54.348125,
+  "lon": 18.607026
+ },
+ {
+  "nazwa": "Siedlce 01",
+  "typ": "tramwaj",
+  "lat": 54.348249,
+  "lon": 18.60716
+ },
+ {
+  "nazwa": "Budapesztańska",
+  "typ": "tramwaj",
+  "lat": 54.355983,
+  "lon": 18.578696
+ },
+ {
+  "nazwa": "Budapesztańska",
+  "typ": "tramwaj",
+  "lat": 54.356147,
+  "lon": 18.578766
+ },
+ {
+  "nazwa": "Warneńska 01",
+  "typ": "tramwaj",
+  "lat": 54.357646,
+  "lon": 18.583087
+ },
+ {
+  "nazwa": "Warneńska 02",
+  "typ": "tramwaj",
+  "lat": 54.357678,
+  "lon": 18.582355
+ },
+ {
+  "nazwa": "Jelitkowo 02",
+  "typ": "tramwaj",
+  "lat": 54.423192,
+  "lon": 18.592729
+ },
+ {
+  "nazwa": "Przychodnia 01",
+  "typ": "tramwaj",
+  "lat": 54.402205,
+  "lon": 18.669942
+ },
+ {
+  "nazwa": "Na Zaspę 01",
+  "typ": "tramwaj",
+  "lat": 54.401426,
+  "lon": 18.664631
+ },
+ {
+  "nazwa": "Rybołowców 01",
+  "typ": "tramwaj",
+  "lat": 54.402672,
+  "lon": 18.665557
+ },
+ {
+  "nazwa": "Władysława IV 01",
+  "typ": "tramwaj",
+  "lat": 54.398705,
+  "lon": 18.674314
+ },
+ {
+  "nazwa": "Kolonia Uroda",
+  "typ": "tramwaj",
+  "lat": 54.392314,
+  "lon": 18.622341
+ },
+ {
+  "nazwa": "Kolonia Uroda",
+  "typ": "tramwaj",
+  "lat": 54.39265,
+  "lon": 18.6224
+ },
+ {
+  "nazwa": "Kościuszki",
+  "typ": "tramwaj",
+  "lat": 54.388008,
+  "lon": 18.622374
+ },
+ {
+  "nazwa": "Nowy Port Góreckiego 01",
+  "typ": "tramwaj",
+  "lat": 54.40005,
+  "lon": 18.670998
+ },
+ {
+  "nazwa": "al. Płażyńskiego",
+  "typ": "tramwaj",
+  "lat": 54.401614,
+  "lon": 18.622408
+ },
+ {
+  "nazwa": "al. Płażyńskiego",
+  "typ": "tramwaj",
+  "lat": 54.402716,
+  "lon": 18.623109
+ },
+ {
+  "nazwa": "Gdańska",
+  "typ": "tramwaj",
+  "lat": 54.40235,
+  "lon": 18.630847
+ },
+ {
+  "nazwa": "Grudziądzka",
+  "typ": "tramwaj",
+  "lat": 54.396151,
+  "lon": 18.622303
+ },
+ {
+  "nazwa": "Grudziądzka",
+  "typ": "tramwaj",
+  "lat": 54.396402,
+  "lon": 18.622361
+ },
+ {
+  "nazwa": "Sternicza",
+  "typ": "tramwaj",
+  "lat": 54.404669,
+  "lon": 18.634505
+ },
+ {
+  "nazwa": "Uczniowska",
+  "typ": "tramwaj",
+  "lat": 54.400265,
+  "lon": 18.626332
+ },
+ {
+  "nazwa": "Gdańsk Główny",
+  "typ": "kolej",
+  "lat": 54.356434,
+  "lon": 18.644195
+ },
+ {
+  "nazwa": "Gdańsk Wrzeszcz",
+  "typ": "kolej",
+  "lat": 54.38177,
+  "lon": 18.605511
+ },
+ {
+  "nazwa": "Gdańsk Oliwa",
+  "typ": "kolej",
+  "lat": 54.409488,
+  "lon": 18.571977
+ },
+ {
+  "nazwa": "Piekarnicza",
+  "typ": "tramwaj",
+  "lat": 54.351549,
+  "lon": 18.592162
+ },
+ {
+  "nazwa": "Belgradzka 01",
+  "typ": "tramwaj",
+  "lat": 54.355539,
+  "lon": 18.588447
+ },
+ {
+  "nazwa": "Belgradzka 02",
+  "typ": "tramwaj",
+  "lat": 54.355733,
+  "lon": 18.588347
+ },
+ {
+  "nazwa": "Leźno",
+  "typ": "kolej",
+  "lat": 54.347816,
+  "lon": 18.459319
+ },
+ {
+  "nazwa": "Gdańsk Kokoszki",
+  "typ": "kolej",
+  "lat": 54.362335,
+  "lon": 18.492168
+ },
+ {
+  "nazwa": "Kolumba 02",
+  "typ": "tramwaj",
+  "lat": 54.360412,
+  "lon": 18.577403
+ },
+ {
+  "nazwa": "Kolumba 01",
+  "typ": "tramwaj",
+  "lat": 54.360212,
+  "lon": 18.57758
+ },
+ {
+  "nazwa": "Nowy Port Oliwska 01",
+  "typ": "tramwaj",
+  "lat": 54.401571,
+  "lon": 18.674456
+ },
+ {
+  "nazwa": "Kasztanowa 01",
+  "typ": "tramwaj",
+  "lat": 54.404085,
+  "lon": 18.661177
+ },
+ {
+  "nazwa": "Kasztanowa 02",
+  "typ": "tramwaj",
+  "lat": 54.403625,
+  "lon": 18.66215
+ },
+ {
+  "nazwa": "Brętowo PKM 05",
+  "typ": "tramwaj",
+  "lat": 54.365535,
+  "lon": 18.573961
+ },
+ {
+  "nazwa": "Gdańsk Port Lotniczy",
+  "typ": "kolej",
+  "lat": 54.382728,
+  "lon": 18.46654
+ },
+ {
+  "nazwa": "Gdańsk Przymorze-Uniwersytet",
+  "typ": "kolej",
+  "lat": 54.400728,
+  "lon": 18.576618
+ },
+ {
+  "nazwa": "Gdańsk Osowa",
+  "typ": "kolej",
+  "lat": 54.422389,
+  "lon": 18.452808
+ },
+ {
+  "nazwa": "Łabędzia",
+  "typ": "tramwaj",
+  "lat": 54.347261,
+  "lon": 18.572526
+ },
+ {
+  "nazwa": "Łódzka 02",
+  "typ": "tramwaj",
+  "lat": 54.33244,
+  "lon": 18.594313
+ },
+ {
+  "nazwa": "Częstochowska 02",
+  "typ": "tramwaj",
+  "lat": 54.331389,
+  "lon": 18.580506
+ },
+ {
+  "nazwa": "Urząd Miejski 01",
+  "typ": "tramwaj",
+  "lat": 54.351473,
+  "lon": 18.642177
+ },
+ {
+  "nazwa": "Węzeł Groddecka",
+  "typ": "tramwaj",
+  "lat": 54.348518,
+  "lon": 18.642272
+ },
+ {
+  "nazwa": "Królewskie Wzgórze",
+  "typ": "tramwaj",
+  "lat": 54.349609,
+  "lon": 18.573969
+ },
+ {
+  "nazwa": "Królewskie Wzgórze",
+  "typ": "tramwaj",
+  "lat": 54.349822,
+  "lon": 18.574118
+ },
+ {
+  "nazwa": "Łabędzia",
+  "typ": "tramwaj",
+  "lat": 54.347026,
+  "lon": 18.572347
+ },
+ {
+  "nazwa": "Stolema",
+  "typ": "tramwaj",
+  "lat": 54.341394,
+  "lon": 18.570562
+ },
+ {
+  "nazwa": "Stolema",
+  "typ": "tramwaj",
+  "lat": 54.341649,
+  "lon": 18.570563
+ },
+ {
+  "nazwa": "Zabornia 02",
+  "typ": "tramwaj",
+  "lat": 54.33824,
+  "lon": 18.572233
+ },
+ {
+  "nazwa": "Zabornia 01",
+  "typ": "tramwaj",
+  "lat": 54.338495,
+  "lon": 18.572153
+ },
+ {
+  "nazwa": "Ujeścisko 01",
+  "typ": "tramwaj",
+  "lat": 54.331498,
+  "lon": 18.571485
+ },
+ {
+  "nazwa": "Ujeścisko 03",
+  "typ": "tramwaj",
+  "lat": 54.331618,
+  "lon": 18.570941
+ },
+ {
+  "nazwa": "Lawendowe Wzgórze 02",
+  "typ": "tramwaj",
+  "lat": 54.327734,
+  "lon": 18.569734
+ },
+ {
+  "nazwa": "Lawendowe Wzgórze 01",
+  "typ": "tramwaj",
+  "lat": 54.328032,
+  "lon": 18.569962
+ },
+ {
+  "nazwa": "Ujeścisko 02",
+  "typ": "tramwaj",
+  "lat": 54.331557,
+  "lon": 18.570931
+ },
+ {
+  "nazwa": "Łostowice Świętokrzyska 02",
+  "typ": "tramwaj",
+  "lat": 54.323116,
+  "lon": 18.606545
+ },
+ {
+  "nazwa": "Brętowo PKM 01",
+  "typ": "tramwaj",
+  "lat": 54.364956,
+  "lon": 18.573711
+ },
+ {
+  "nazwa": "Śródmieście SKM",
+  "typ": "tramwaj",
+  "lat": 54.347688,
+  "lon": 18.644403
+ },
+ {
+  "nazwa": "Zaspa",
+  "typ": "tramwaj",
+  "lat": 54.399868,
+  "lon": 18.59545
+ },
+ {
+  "nazwa": "Gdańsk Strzyża",
+  "typ": "kolej",
+  "lat": 54.391753,
+  "lon": 18.578834
+ },
+ {
+  "nazwa": "Częstochowska 01",
+  "typ": "tramwaj",
+  "lat": 54.331349,
+  "lon": 18.581008
+ },
+ {
+  "nazwa": "Strzyża PKM 06",
+  "typ": "tramwaj",
+  "lat": 54.391303,
+  "lon": 18.578561
+ },
+ {
+  "nazwa": "Strzyża PKM 07",
+  "typ": "tramwaj",
+  "lat": 54.390819,
+  "lon": 18.578767
+ },
+ {
+  "nazwa": "Łódzka 01",
+  "typ": "tramwaj",
+  "lat": 54.332408,
+  "lon": 18.594877
+ },
+ {
+  "nazwa": "Piotrkowska 01",
+  "typ": "tramwaj",
+  "lat": 54.331324,
+  "lon": 18.586022
+ },
+ {
+  "nazwa": "Piotrkowska 02",
+  "typ": "tramwaj",
+  "lat": 54.331358,
+  "lon": 18.585475
+ },
+ {
+  "nazwa": "Przemyska 04",
+  "typ": "tramwaj",
+  "lat": 54.333115,
+  "lon": 18.596277
+ },
+ {
+  "nazwa": "Gdańsk Firoga",
+  "typ": "kolej",
+  "lat": 54.378283,
+  "lon": 18.487128
+ },
+ {
+  "nazwa": "Śnieżna 01",
+  "typ": "tramwaj",
+  "lat": 54.391822,
+  "lon": 18.657168
+ },
+ {
+  "nazwa": "Brętowo PKM 02",
+  "typ": "tramwaj",
+  "lat": 54.366117,
+  "lon": 18.574214
+ },
+ {
+  "nazwa": "PKM Oruńskie Przedmieście (planowana)",
+  "typ": "pkm_planowana",
+  "lat": 54.32933,
+  "lon": 18.63202
+ },
+ {
+  "nazwa": "PKM Chełm (planowana)",
+  "typ": "pkm_planowana",
+  "lat": 54.32907,
+  "lon": 18.61643
+ },
+ {
+  "nazwa": "PKM Orunia Górna (planowana)",
+  "typ": "pkm_planowana",
+  "lat": 54.32403,
+  "lon": 18.60515
+ },
+ {
+  "nazwa": "PKM Maćkowy (planowana)",
+  "typ": "pkm_planowana",
+  "lat": 54.3136,
+  "lon": 18.59728
+ },
+ {
+  "nazwa": "PKM Łostowice (planowana)",
+  "typ": "pkm_planowana",
+  "lat": 54.311,
+  "lon": 18.58723
+ },
+ {
+  "nazwa": "PKM Kowale (planowana)",
+  "typ": "pkm_planowana",
+  "lat": 54.31519,
+  "lon": 18.57095
+ }
+]
