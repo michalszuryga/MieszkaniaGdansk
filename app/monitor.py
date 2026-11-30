@@ -80,7 +80,8 @@ def collect(cfg):
             if f.get("status") == "sold":
                 continue
             flats.append(f)
-            ok.add((f["source"], f["investment"]))
+            if not f.get("zapas"):          # źródło zapasowe nie decyduje, co zniknęło z oferty
+                ok.add((f["source"], f["investment"]))
     return flats, ok, errors
 
 
@@ -116,7 +117,9 @@ def store(con, flats, ok, today):
         seen.add(k)
         if f.get("rooms") is None and k in hints:
             f["rooms"] = hints[k]
-        row = con.execute("SELECT key FROM flats WHERE key=?", (k,)).fetchone()
+        row = con.execute("SELECT key, active FROM flats WHERE key=?", (k,)).fetchone()
+        if f.get("zapas") and (row is None or not row[1]):
+            continue                        # zapas (dane.gov.pl): nie dodajemy ani nie wskrzeszamy lokali (są tam też sprzedane)
         if row is None:
             con.execute("INSERT INTO flats VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,1)",
                         (k, f["source"], f["investment"], f.get("developer"), f["name"], f["size"], f.get("rooms"),

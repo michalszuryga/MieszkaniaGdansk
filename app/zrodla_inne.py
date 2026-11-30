@@ -482,9 +482,14 @@ def fetch_all(use_dane_fallback: bool = True) -> list[dict]:
     out = []
     for label, web, dane in SOURCES:
         rows = _safe(label, web) if web else []
+        zapas = False
         if not rows and dane and (use_dane_fallback or not web):
             rows = _safe(label, dane)
+            # dane.gov.pl jako ZAPAS za stronę dewelopera: zawiera też sprzedane lokale (bez statusu) i inaczej
+            # zapisane numery – wolno nim tylko zaktualizować ceny znanych lokali (patrz monitor.store/collect)
+            zapas = web is not None
         for r in rows:
+            r["zapas"] = zapas
             # Stały klucz źródła dla bazy aplikacji (adres pliku dane.gov.pl zmienia się codziennie).
             r["origin"] = r["source"]
             r["source"] = "inne"
