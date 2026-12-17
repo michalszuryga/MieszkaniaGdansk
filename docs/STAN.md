@@ -129,6 +129,10 @@ Dokument przekazania dla nowych czatów i agentów. Czytaj po `AGENTS.md` i `REA
    lepsze dopasowanie budynku dla ogłoszeń bez numeru (np. numer z opisu), ograniczenie listy aktów, jeśli raport.json
    urośnie za bardzo.
 3. **Recenzja projektu** (`docs/RECENZJA-2026-12.md`): zrobione szybkie wygrane i nowe kryteria (K1–K3, K5, K6, S1).
+   **NAJPILNIEJSZE – K7:** liczba pokoi u deweloperów jest błędna w ok. 61% lokali (zgadywana z metrażu przez
+   deweloperucha; „tanie 2-pok.” to często kawalerki) – brać liczbę pokoi ze stron deweloperów albo oznaczać jako niepewną.
+   K8: odległości do przystanków bywają mylące (położenie przybliżone). Wyniki przeglądu inwestycji z 17.12
+   (m.in. Leśna Góra, Pas Startowy, Przyjemne IV): `docs/ANALIZA-INWESTYCJI-2026-12-17.md`.
    Do zrobienia: oficjalne lokalizacje przystanków Nowej Politechnicznej (teraz przybliżone), dostrojenie wag po tygodniu oglądania („było/jest”),
    blokada zapisu bazy (W2, razem z laptopem domowym), uczciwy User-Agent (S2), szum deweloperów (S5),
    lżejsza strona na telefon (S6), funkcje F3–F8. Po ok. 20 ocenach wnętrza (😍/🔨) agent przygotowuje
