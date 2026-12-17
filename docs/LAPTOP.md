@@ -58,6 +58,9 @@ jest SMTP). Strona raportu pokaże nowe dane od razu (nie trzeba nic publikować
 
 ## Codzienna ocena opisów przez agenta AI (opcjonalnie, po pobraniu, np. 7:30)
 
+**Od 2026-12-17 robi to GitHub Actions** (Claude Code na subskrypcji właściciela, instrukcja w
+`app/ocena_claude.md`, przebiegi 8:00 i 15:00 UTC) – laptop nie musi. Poniższe kroki tylko awaryjnie.
+
 Skrypt wybiera do 5 najlepszych nowych ogłoszeń bez oceny i zapisuje je w Storage jako `db/do_oceny.json`.
 Agent AI może je ocenić:
 

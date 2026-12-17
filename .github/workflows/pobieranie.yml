@@ -4,8 +4,11 @@ on:
   # Główne pobieranie robi laptop domowy (docs/LAPTOP.md) – tylko z domowego internetu działa trojmiasto.pl.
   # Ten cron to zapas: jeśli laptop dziś już pobrał dane, przebieg kończy się od razu (--pomin-jesli-zrobione).
   # GitHub liczy crony w UTC i potrafi się spóźnić o kilka godzin. 8:00 UTC = 9:00 zimą / 10:00 latem.
+  # Drugi cron (15:00 UTC) nie pobiera drugi raz (--pomin-jesli-zrobione), ale ocenia ogłoszenia, które
+  # doszły później tego dnia (np. z laptopa domowego / Maca).
   schedule:
     - cron: "0 8 * * *"
+    - cron: "0 15 * * *"
   workflow_dispatch:
     inputs:
       tylko_raport:
@@ -26,14 +29,11 @@ jobs:
   pobierz:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    # Sekrety tylko w krokach, które ich potrzebują – krok z Claude (czyta treść ogłoszeń z internetu) ich nie widzi.
     env:
       TZ: Europe/Warsaw
       SUPABASE_URL: ${{ vars.SUPABASE_URL }}
       SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
-      SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
-      SMTP_USER: ${{ secrets.SMTP_USER }}
-      SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
-      SUMMARY_TO: ${{ vars.SUMMARY_TO }}
       APP_URL: https://michalszuryga.github.io/MieszkaniaGdansk/
     steps:
       - uses: actions/checkout@v4
@@ -41,7 +41,46 @@ jobs:
         with:
           python-version: "3.12"
       - name: Pobierz oferty i zbuduj raport
+        env:
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          SUMMARY_TO: ${{ vars.SUMMARY_TO }}
         run: python -I app/monitor.py --bez-powiadomien ${{ inputs.tylko_raport && '--tylko-raport' || '' }} ${{ github.event_name == 'schedule' && '--pomin-jesli-zrobione' || '' }}
+
+      # --- ocena opisów nowych ogłoszeń przez Claude (subskrypcja właściciela, token z `claude setup-token`)
+      - name: Ocena – przygotuj pliki z chmury
+        id: ocena
+        env:
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          CLAUDE_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: |
+          python -I app/chmura.py pobierz db/do_oceny.json dane/do_oceny.json
+          python -I app/chmura.py pobierz db/oceny_claude.json dane/oceny_claude.json
+          n=$(python -I -c "import json; print(len(json.load(open('dane/do_oceny.json')).get('ogloszenia', [])))" 2>/dev/null || echo 0)
+          echo "Do oceny: $n"
+          if [ -n "$CLAUDE_TOKEN" ] && [ "$n" != "0" ]; then echo "run=1" >> "$GITHUB_OUTPUT"; fi
+          cp dane/oceny_claude.json "$RUNNER_TEMP/oceny_przed.json" 2>/dev/null || true
+      - name: Ocena – Claude
+        if: steps.ocena.outputs.run == '1'
+        continue-on-error: true
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          prompt: "Wykonaj instrukcje z pliku app/ocena_claude.md."
+          claude_args: "--model claude-sonnet-5-5 --max-turns 60 --allowedTools Read,Write,Edit,WebFetch"
+      - name: Ocena – wyślij do chmury i odśwież raport
+        if: steps.ocena.outputs.run == '1'
+        env:
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+        run: |
+          if python -I -c "import json; json.load(open('dane/oceny_claude.json'))" && ! cmp -s dane/oceny_claude.json "$RUNNER_TEMP/oceny_przed.json"; then
+            python -I app/chmura.py wyslij dane/oceny_claude.json db/oceny_claude.json
+            python -I app/monitor.py --tylko-raport --bez-powiadomien
+          else
+            echo "Brak nowych ocen (albo zepsuty JSON) – nic nie wysyłam."
+          fi
       - name: Strona (sama powłoka z logowaniem – dane pobiera po zalogowaniu)
         run: python -I -c "import os,sys; sys.path.insert(0,'app'); import dashboard; dashboard.write_web('web/index.html', os.environ['SUPABASE_URL'], os.environ['SUPABASE_PUBLISHABLE_KEY'])"
       - uses: actions/configure-pages@v5

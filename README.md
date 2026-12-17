@@ -11,6 +11,9 @@ liczy koszt całkowity, ratę kredytu i ocenę 0–100, i pokazuje wszystko w ra
 Pobieranie: laptop domowy albo Mac właściciela (launchd 8:00, `--chmura`) – tylko te maszyny pobierają
 trojmiasto.pl. GitHub Actions to zapas: `--pomin-jesli-zrobione` pomija przebieg, jeśli dziś było już
 jakiekolwiek pobranie (crony GitHuba spóźniają się o wiele godzin i potrafią odpalić dwa razy).
+Ocena opisów ogłoszeń: w tym samym workflow, Claude Code (`anthropics/claude-code-action`, model Sonnet)
+z sekretem `CLAUDE_CODE_OAUTH_TOKEN` (token z `claude setup-token`, subskrypcja właściciela – nie płatne API);
+instrukcja w `app/ocena_claude.md`. Krok z Claude nie widzi kluczy Supabase ani SMTP. Bez sekretu krok się pomija.
 Mail: krótka tabela HTML, tylko oferty w limicie (nowe i obniżki), każda wysłana raz. Ogłoszenia
 z nierealną ceną (< 7 000 zł/m² albo < 250 tys.) dostają ocenę 0 i notkę „podejrzana cena”.
 
