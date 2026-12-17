@@ -80,7 +80,8 @@ Dokument przekazania dla nowych czatów i agentów. Czytaj po `AGENTS.md` i `REA
    gdy RCN dogoni daty zniknięć (ogłoszenia śledzimy od 2026-11, a rejestr kończy się na 01.2026). Do rozważenia:
    lepsze dopasowanie budynku dla ogłoszeń bez numeru (np. numer z opisu), ograniczenie listy aktów, jeśli raport.json
    urośnie za bardzo.
-3. **Recenzja projektu** (osobny czat): ocena całości, porady, propozycje zmian.
+3. **Recenzja projektu** – gotowa: `docs/RECENZJA-2026-12.md` (bez commita). Właściciel ma ją przeczytać i wybrać,
+   co wdrażamy. Analiza „ile urwać z ceny” (RCN): `Analiza RCN 2026-12.html` poza repo.
 4. Laptop domowy wg `docs/LAPTOP.md` – wtedy chmura nie zależy od Maca.
 5. Do sprawdzenia przez właściciela: logowanie partnerki na stronie; czy lista ulubionych w chmurze zgadza się
    z lokalną (ew. nowsza kopia przez „Moja lista → Wczytaj kopię”).
