@@ -90,10 +90,44 @@ def pobierz_stan():
         print(("pobrano " if pobierz(name, os.path.join(DATA, fn)) else "brak w chmurze: ") + name)
 
 
+KOPIE = "db/kopie/"
+KOPIE_ZOSTAW = 14
+
+
+def _json_req(method, path, payload):
+    url, key = _env()
+    r = urllib.request.Request(f"{url}/storage/v1/{path}", data=json.dumps(payload).encode(), method=method,
+                               headers={"apikey": key, "Authorization": f"Bearer {key}", "Content-Type": "application/json"})
+    with urllib.request.urlopen(r, timeout=60) as resp:
+        return json.loads(resp.read() or b"null")
+
+
+def kopia_bazy():
+    """Kopia dzienna db/kopie/mieszkania-RRRR-MM-DD.db (raz dziennie) i usunięcie kopii starszych niż ostatnie 14."""
+    import datetime as dt
+    p = os.path.join(DATA, "mieszkania.db")
+    if not os.path.exists(p):
+        return
+    nazwa = f"{KOPIE}mieszkania-{dt.date.today().isoformat()}.db"
+    pliki = sorted(o["name"] for o in _json_req("POST", f"object/list/{BUCKET}", {"prefix": KOPIE, "limit": 1000})
+                   if o.get("name", "").startswith("mieszkania-"))
+    if nazwa[len(KOPIE):] not in pliki:          # pierwsza wersja dnia – późniejsze przebiegi jej nie nadpisują
+        wyslij(p, nazwa)
+        pliki.append(nazwa[len(KOPIE):])
+        print("kopia bazy: " + nazwa)
+    stare = sorted(pliki)[:-KOPIE_ZOSTAW]
+    if stare:
+        _json_req("DELETE", f"object/{BUCKET}", {"prefixes": [KOPIE + n for n in stare]})
+
+
 def wyslij_stan():
     for name, fn in STAN:
         if wyslij(os.path.join(DATA, fn), name):
             print("wysłano " + name)
+    try:
+        kopia_bazy()
+    except Exception as e:  # noqa: BLE001 – kopia nie może zepsuć przebiegu
+        print("kopia bazy nie wyszła:", e)
 
 
 def wyslij_dane_raportu(data):

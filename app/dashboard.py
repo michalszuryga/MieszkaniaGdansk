@@ -6,7 +6,7 @@ import os
 TEMPLATE = r"""<!doctype html>
 <html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mieszkania Gdańsk</title>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" integrity="sha384-c6Rcwz4e4CITMbu/NBmnNS8yN2sC3cUElMEMfP3vqqKFp7GOYaaBBCqmaWBjmkjb" crossorigin="anonymous">
 <style>
 :root{--bg:#f7f7f5;--card:#fff;--ink:#1c1c1a;--mut:#6b6b66;--line:#e4e3de;--acc:#2f5d8a;--down:#1f7a4d;--up:#b3412e;--chip:#eef2f6;--warn:#a07a2c}
 @media (prefers-color-scheme:dark){:root{--bg:#141413;--card:#1d1d1b;--ink:#ecebe6;--mut:#9b9a94;--line:#2e2d2a;--acc:#7fb0e0;--down:#5cc28c;--up:#e5806c;--chip:#232a31;--warn:#d7b16a}}
@@ -145,7 +145,7 @@ textarea.note{width:100%;min-width:220px;font:inherit;font-size:12.5px;border:1p
 
 <div id="health" class="mut" style="margin-top:28px"></div>
 </div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" integrity="sha384-NElt3Op+9NBMCYaef5HxeJmU4Xeard/Lku8ek6hoPTvYkQPh3zLIrJP7KiRocsxO" crossorigin="anonymous"></script>
 <script>
 const D=__DATA__;
 const $=id=>document.getElementById(id);
@@ -153,6 +153,7 @@ const fmt=x=>x==null||isNaN(x)?'–':Math.round(x).toLocaleString('pl-PL'), pct=
 const day=s=>new Date(s+'T00:00:00'), ago=(s,n)=>s&&(day(D.today)-day(s))/864e5<=n;
 const addOk=(x,v)=>!v||(v==='n'?(isNew(x)||isCheaper(x)):(ago(x.first_seen,+v)&&x.first_seen!==D.wtFirst&&!(x.kind==='p'&&x.first_seen<=(INVFIRST[x.investment]||''))));
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const uu=s=>/^https?:\/\//i.test(String(s??''))?esc(s):'#';   // link z ogłoszenia: tylko http(s), z escapowaniem
 const LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const scColor=s=>s==null?'#888':s>=75?'#1f7a4d':s>=60?'#3c7d6e':s>=45?'#a07a2c':'#b3412e';
 const scBadge=x=>x.score==null?'<span class="mut">–</span>':`<span class="wsc" style="background:${scColor(x.score)}" title="${x.parts?Object.entries(x.parts).map(([k,v])=>k+': '+v).join(', '):''}">${x.score}</span>`;
@@ -171,7 +172,7 @@ const P=D.flats.filter(r=>r.active).map(r=>{const h=r.history;const first=h.leng
   dist:Math.min(r.tram?r.tram[0]:1e9,r.kolej?r.kolej[0]:1e9)})});
 const W=(D.wt||[]).map(x=>Object.assign(x,{id:'w:'+x.key,kind:'w',url:x.sources[0].url,ppm:x.price/x.area,dist:Math.min(x.tram?x.tram[0]:1e9,x.kolej?x.kolej[0]:1e9),notes:x.notes||[]}));
 const adr=x=>x.kind==='p'?[x.investment+(x.name?' – '+x.name:''),x.district].filter(Boolean).join(', '):([x.street,x.district].filter(Boolean).join(', ')||'(adres nieznany)');
-const tlink=x=>x.kind==='p'?`<a href="${x.url}" target="_blank"><b>${esc(adr(x))}</b></a>`:`<a href="${x.url}" target="_blank"><b>${esc(adr(x))}</b></a> <span class="mut">– ${esc((x.title||'').slice(0,70))}</span>`;
+const tlink=x=>x.kind==='p'?`<a href="${uu(x.url)}" target="_blank"><b>${esc(adr(x))}</b></a>`:`<a href="${uu(x.url)}" target="_blank"><b>${esc(adr(x))}</b></a> <span class="mut">– ${esc((x.title||'').slice(0,70))}</span>`;
 const recalc=()=>{P.concat(W).forEach(x=>x.rata=x.koszt?rata(x.koszt.total):null)};recalc();
 const isInw=r=>r.typ==='inwestycyjny';
 const devRows=P.filter(r=>!isInw(r)), inwRows=P.filter(isInw), wtAct=W.filter(x=>x.active);
@@ -218,7 +219,7 @@ const markSeen=ids=>{ids.forEach(id=>{const x=ALL().find(y=>y.id===id);if(x)SEEN
 document.addEventListener('click',e=>{const b=e.target.closest('[data-seen]');if(!b)return;e.preventDefault();markSeen([b.dataset.seen]);renderAll()});
 // podsumowanie ostatniego pobrania z rynku wtórnego: ile ogłoszeń, ile nowych, ile już znanych, ile odpadło i dlaczego
 const rsHtml=()=>{const r=D.runStats;if(!r||!r.total)return '';const od=r.odrz.reduce((a,b)=>a+b[1],0);
- const kn=r.znane.map(z=>`<li><a href="${z.url}" target="_blank">${esc(z.adr)}</a> · ${z.area?z.area.toFixed(0)+' m² · ':''}${z.price?fmt(z.price)+' zł · ':''}<span class="mut">znane od ${fmtD(z.od)}</span></li>`).join('');
+ const kn=r.znane.map(z=>`<li><a href="${uu(z.url)}" target="_blank">${esc(z.adr)}</a> · ${z.area?z.area.toFixed(0)+' m² · ':''}${z.price?fmt(z.price)+' zł · ':''}<span class="mut">znane od ${fmtD(z.od)}</span></li>`).join('');
  return `<details class="rs"><summary><b>Pobranie ${fmtD(r.day)}:</b> skrypt znalazł ${r.total} ogłoszeń z rynku wtórnego → <b>${r.nowe} nowych w raporcie</b> (w Twoim limicie: ${W.filter(x=>x.first_seen===r.day&&x.in_limit).length}, reszta tylko w tabelach), ${r.znane.length} już znanych (ponownie wystawione lub z innego portalu), ${od} odpadło na kryteriach <span class="mut">(szczegóły)</span></summary>
  <div class="mut" style="margin:4px 0 0 14px">Odpadło: ${r.odrz.map(([w,n])=>`${esc(w)} – ${n}`).join(' · ')||'nic'}</div>
  ${kn?`<div style="margin:4px 0 0 14px"><span class="mut">Już znane (liczone od pierwszego pojawienia się, więc nie są „nowe”):</span><ul>${kn}</ul></div>`:''}</details>`};
@@ -368,7 +369,7 @@ function uwagiDev(r){const c=[],ch=(t,k='',tt='')=>c.push(`<span class="chip ${k
  if(r.gym)ch('siłownia','gym');
  return c.join(' ')||'<span class="mut">–</span>'}
 function flatRow(r,inw){const l=r.last;const lc=l?`<span class="${l.p<l.prev?'down':'up'}">${pct(l.p/l.prev-1)}</span> <span class="mut">${l.d}</span>`:'<span class="mut">bez zmian</span>';
- const name=`${r.url?`<a href="${r.url}" target="_blank" title="Strona dewelopera">${esc(r.name)}</a>`:esc(r.name)}${r.status==='reserved'?' <span class="chip">rezerwacja</span>':''}${r.history_url?` <a class="hist" href="${r.history_url}" target="_blank" title="Historia ceny (deweloperuch.pl)">historia</a>`:''}`;
+ const name=`${r.url?`<a href="${uu(r.url)}" target="_blank" title="Strona dewelopera">${esc(r.name)}</a>`:esc(r.name)}${r.status==='reserved'?' <span class="chip">rezerwacja</span>':''}${r.history_url?` <a class="hist" href="${uu(r.history_url)}" target="_blank" title="Historia ceny (deweloperuch.pl)">historia</a>`:''}`;
  const inv=esc(r.investment);
  return inw?`<tr class="${r.in_limit?'':'over'}"><td>${favBtn(r)}</td><td class="n">${scBadge(r)}</td><td class="wr">${inv}</td><td>${name}</td><td class="n">${r.rooms??'–'}</td><td class="n">${r.size.toFixed(1)}</td><td class="n">${r.floor??'?'}</td><td class="n">${fmt(r.netto)}</td><td class="n">${fmt(r.ppmn)}</td><td class="n mut">${fmt(r.price)}</td>${rataCell(r)}<td class="n ${r.chg<0?'down':r.chg>0?'up':''}">${r.chg==null?'–':pct(r.chg)}</td><td>${spark(r.history)}</td>${sinceCell(r)}<td class="src wr">${dojazd(r)}</td><td class="wr">${uwagiDev(r)}</td></tr>`
  :`<tr class="${r.in_limit?'':'over'}"><td>${favBtn(r)}</td><td class="n">${scBadge(r)}</td><td class="wr">${inv}</td><td>${name}</td><td class="n">${r.rooms??'–'}</td><td class="n">${r.size.toFixed(1)}</td><td class="n">${r.floor??'?'}</td><td class="n">${fmt(r.price)}</td><td class="n">${fmt(r.ppm)}</td>${rataCell(r)}<td class="n ${r.chg<0?'down':r.chg>0?'up':''}">${r.chg==null?'–':pct(r.chg)}</td><td>${lc}</td><td>${spark(r.history)}</td>${sinceCell(r)}<td class="src wr">${dojazd(r)}</td><td class="wr">${uwagiDev(r)}</td></tr>`}
@@ -389,7 +390,7 @@ fillSel('aInv',[...new Set(inwRows.map(r=>r.investment))].sort((a,b)=>a.localeCo
 // zmiany i zniknięte (deweloperzy + apartamenty)
 (function(){const ev=[];P.forEach(r=>{const h=r.history;for(let i=1;i<h.length;i++)if(h[i][1]!==h[i-1][1]&&ago(h[i][0],30))ev.push({r,d:h[i][0],p:h[i][1],prev:h[i-1][1]})});
  ev.sort((a,b)=>b.d.localeCompare(a.d));
- $('dChanges').innerHTML=ev.slice(0,80).map(e=>`<li><span class="mut">${e.d}</span> · <a href="${e.r.url}" target="_blank">${esc(e.r.title)}</a> · ${e.r.size.toFixed(1)} m² · ${fmt(e.prev)} → <b>${fmt(e.p)} zł</b> <span class="${e.p<e.prev?'down':'up'}">${pct(e.p/e.prev-1)}</span></li>`).join('')||'<li class="mut">Brak zmian.</li>';
+ $('dChanges').innerHTML=ev.slice(0,80).map(e=>`<li><span class="mut">${e.d}</span> · <a href="${uu(e.r.url)}" target="_blank">${esc(e.r.title)}</a> · ${e.r.size.toFixed(1)} m² · ${fmt(e.prev)} → <b>${fmt(e.p)} zł</b> <span class="${e.p<e.prev?'down':'up'}">${pct(e.p/e.prev-1)}</span></li>`).join('')||'<li class="mut">Brak zmian.</li>';
  const g=D.flats.filter(r=>!r.active&&r.gone_date&&ago(r.gone_date,90)).sort((a,b)=>b.gone_date.localeCompare(a.gone_date));
  $('dGone').innerHTML=g.map(r=>`<li><span class="mut">${r.gone_date}</span> · ${esc(r.investment)} – ${esc(r.name)} · ${r.size.toFixed(1)} m² · ostatnio ${fmt(r.price)} zł</li>`).join('')||'<li class="mut">Nic.</li>'})();
 
@@ -404,7 +405,7 @@ function renderInvs(){IVL.forEach(i=>i.fav=FAVI[i.name]?1:0);const ty=$('iTyp').
   return `<tr><td>${favInvBtn(i.name)}${disBtn('inv:'+i.name,i)}</td><td class="inv"><a href="#" data-inv="${esc(i.name)}" data-typ="${i.typ}">${esc(i.name)}</a>${i.typ==='inwestycyjny'?' <span class="chip inw">inwestycyjny</span>':''}<div class="am">${i.gym?'<span class="chip gym">siłownia</span> ':''}<span class="mut">${esc(i.amenities||'bez szczególnych udogodnień')}</span></div></td>
   <td class="n"><b>${i.available}</b> / ${i.total??'?'}</td><td>${sold}</td><td class="n">${i.reserved||'–'}</td><td class="n">${i.in_limit||'–'}</td><td class="n">${i.best!=null?scBadge({score:i.best}):'–'}</td>
   <td class="n">${i.min_price?fmt(i.min_price)+' zł':'–'}</td><td class="n">${fmt(i.min_ppm)}${i.min_ppm_net?`<span class="net">netto ${fmt(i.min_ppm_net)}</span>`:''}</td><td>${(i.oddanie||'').slice(0,7)}</td>
-  <td class="n">${i.chg30||'–'}</td><td>${i.dev_url?`<a href="${i.dev_url}" target="_blank">${host}</a>`:'–'}</td><td>${invNoteBox(i.name)}</td></tr>`}).join('');
+  <td class="n">${i.chg30||'–'}</td><td>${i.dev_url?`<a href="${uu(i.dev_url)}" target="_blank">${host}</a>`:'–'}</td><td>${invNoteBox(i.name)}</td></tr>`}).join('');
  document.querySelectorAll('#tb-invs a[data-inv]').forEach(a=>a.onclick=e=>{e.preventDefault();const inw=a.dataset.typ==='inwestycyjny';
   if(inw){$('aInv').value=a.dataset.inv;$('aLim').checked=false;renderInw();show('inw')}else{$('dInv').value=a.dataset.inv;$('dLim').checked=false;renderDev();show('dev')}})}
 
@@ -413,7 +414,7 @@ fillSel('wDist',[...new Set(wtAct.map(v=>v.district).filter(Boolean))].sort((a,b
 function renderWt(){const q=$('wQ').value,dd=$('wDist').value,mn=+$('wMin').value,_w=($('wMinV').textContent=mn),dj=+$('wDj').value||0,lim=$('wLim').checked,ad=$('wAdd').value,hid=$('wHid').checked;
  let v=wtAct.filter(x=>x.score>=mn&&(!lim||x.in_limit)&&addOk(x,ad)&&(!dd||x.district===dd)&&(!dj||x.dist<=dj)&&(!hid||!HID[x.key])&&qHit(x,(x.title||'')+' '+(x.street||'')+' '+(x.district||''),q));
  v=doSort(v,'tb-wt');$('wCount').textContent=v.length+' ogłoszeń';
- $('tb-wt').innerHTML=v.map(x=>{const srcs=x.sources.map(s=>`<a href="${s.url}" target="_blank">${s.source}</a>${s.seller?' · '+esc(String(s.seller).slice(0,22)):''}${x.sources.length>1?' '+fmt(s.price):''}`).join('<br>');
+ $('tb-wt').innerHTML=v.map(x=>{const srcs=x.sources.map(s=>`<a href="${uu(s.url)}" target="_blank">${s.source}</a>${s.seller?' · '+esc(String(s.seller).slice(0,22)):''}${x.sources.length>1?' '+fmt(s.price):''}`).join('<br>');
   const pc=x.ratio?Math.round((x.ratio-1)*100):null;
   const chips=[x.pinned?'<span class="chip" title="dodane ręcznie (config: rynek_wtorny.obserwowane) – pokazywane mimo filtrów">dodane ręcznie</span>':'',x.parking?'<span class="chip">parking</span>':'',...x.notes.map(n=>`<span class="chip warn">${esc(n)}</span>`),x.drop&&x.drop.now<x.drop.prev?`<span class="chip down">obniżka ${pct(x.drop.now/x.drop.prev-1)}</span>`:'',ago(x.first_seen,3)&&x.first_seen!==D.wtFirst?'<span class="chip">nowe</span>':''].join(' ');
   return `<tr class="${x.in_limit?'':'over'}"><td>${favBtn(x)}</td><td class="n">${scBadge(x)}</td><td class="tt">${tlink(x)}<div class="src">${srcs}</div>${rcnBox(x)}${x.review?`<div class="rev"><b>Claude – ${esc(x.review.verdict||'')}:</b> ${esc(x.review.text)}</div>`:''}</td>
@@ -421,7 +422,7 @@ function renderWt(){const q=$('wQ').value,dd=$('wDist').value,mn=+$('wMin').valu
   <td class="n">${x.area.toFixed(1)}</td><td class="n">${x.rooms??'?'}</td><td class="n">${x.floor??'?'}${x.floors?'/'+x.floors:''}</td><td class="n">${x.year??'?'}</td>
   <td class="wr">${esc(x.district||'')}<div class="src">${esc(x.street||'')}</div></td><td class="src wr">${dojazd(x)}</td><td class="wr">${chips}</td>${sinceCell(x)}<td><button class="ib" data-hide="${x.key}" title="Ukryj">✕</button></td></tr>`}).join('')}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-hide]');if(!b)return;HID[b.dataset.hide]=1;LS.set('wtHidden',HID);renderWt();renderBest()});
-$('wGone').innerHTML=W.filter(x=>!x.active&&x.gone_date&&ago(x.gone_date,30)).sort((a,b)=>b.gone_date.localeCompare(a.gone_date)).slice(0,40).map(x=>`<li><span class="mut">${x.gone_date}</span> · <a href="${x.url}" target="_blank">${esc(x.title)}</a> · ${x.area.toFixed(1)} m², ostatnio ${fmt(x.price)} zł${soldTxt(x)?' · '+soldTxt(x):''}</li>`).join('')||'<li class="mut">Nic.</li>';
+$('wGone').innerHTML=W.filter(x=>!x.active&&x.gone_date&&ago(x.gone_date,30)).sort((a,b)=>b.gone_date.localeCompare(a.gone_date)).slice(0,40).map(x=>`<li><span class="mut">${x.gone_date}</span> · <a href="${uu(x.url)}" target="_blank">${esc(x.title)}</a> · ${x.area.toFixed(1)} m², ostatnio ${fmt(x.price)} zł${soldTxt(x)?' · '+soldTxt(x):''}</li>`).join('')||'<li class="mut">Nic.</li>';
 
 // ---------- moja lista
 // ---------- kopia zapasowa Mojej listy (plik JSON) – na wypadek wyczyszczenia danych przeglądarki
@@ -445,7 +446,7 @@ $('bkFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f
 function renderFav(){bkInfo();const fi=Object.entries(FAVI).sort((a,b)=>a[1].added.localeCompare(b[1].added));
  $('tb-favinv').innerHTML=fi.length?fi.map(([n,f])=>{const i=IVL.find(v=>v.name===n);
   if(!i)return `<tr><td>${favInvBtn(n)}</td><td>${esc(n)} <span class="mut">· już nie śledzona</span></td><td colspan="6"></td><td>${invNoteBox(n)}</td></tr>`;
-  return `<tr><td>${favInvBtn(n)}</td><td class="inv"><a href="#" data-inv="${esc(n)}" data-typ="${i.typ}">${esc(n)}</a><div class="src">dodane ${f.added}${i.dev_url?` · <a href="${i.dev_url}" target="_blank">strona dewelopera</a>`:''}</div></td>
+  return `<tr><td>${favInvBtn(n)}</td><td class="inv"><a href="#" data-inv="${esc(n)}" data-typ="${i.typ}">${esc(n)}</a><div class="src">dodane ${f.added}${i.dev_url?` · <a href="${uu(i.dev_url)}" target="_blank">strona dewelopera</a>`:''}</div></td>
   <td class="n">${i.available}</td><td class="n">${i.in_limit||'–'}</td><td class="n">${i.best!=null?scBadge({score:i.best}):'–'}</td><td class="n">${i.min_price?fmt(i.min_price)+' zł':'–'}</td><td class="n">${fmt(i.min_ppm)}</td><td>${(i.oddanie||'').slice(0,7)}</td><td>${invNoteBox(n)}</td></tr>`}).join('')
   :'<tr><td colspan="9" class="mut">Pusto – kliknij ☆ przy inwestycji w zakładce Inwestycje.</td></tr>';
  document.querySelectorAll('#tb-favinv a[data-inv]').forEach(a=>a.onclick=e=>{e.preventDefault();if(a.dataset.typ==='inwestycyjny'){$('aInv').value=a.dataset.inv;$('aLim').checked=false;renderInw();show('inw')}else{$('dInv').value=a.dataset.inv;$('dLim').checked=false;renderDev();show('dev')}});
@@ -454,7 +455,7 @@ function renderFav(){bkInfo();const fi=Object.entries(FAVI).sort((a,b)=>a[1].add
  {const {k,d}=sortState['tb-fav'];items.sort((A,B)=>{if(!A.x)return 1;if(!B.x)return -1;const p=A.s[k],q=B.s[k];if(p==null)return 1;if(q==null)return -1;return(typeof p==='string'?p.localeCompare(q,'pl'):p-q)*d})}
  $('tb-fav').innerHTML=items.length?items.map(({f,x,id,s})=>{if(!x)return `<tr><td>${favBtn({id})}</td><td colspan="11" class="mut">oferta już niedostępna (${id})</td></tr>`;
   const gone=x.active===false;const ch=f.price&&x.price?x.price/f.price-1:null;
-  return `<tr class="${gone?'over':''}"><td>${favBtn(x)}</td><td class="n">${scBadge(x)}</td><td class="tt"><a href="${x.url||(x.sources&&x.sources[0].url)||''}" target="_blank">${esc(x.title)}</a><div class="src">${x.kind==='p'?'od dewelopera':'rynek wtórny'} · dodane ${f.added}${gone?' · <b>zniknęło z oferty</b>':''}</div>${rcnBox(x)}</td>
+  return `<tr class="${gone?'over':''}"><td>${favBtn(x)}</td><td class="n">${scBadge(x)}</td><td class="tt"><a href="${uu(x.url||(x.sources&&x.sources[0].url)||'')}" target="_blank">${esc(x.title)}</a><div class="src">${x.kind==='p'?'od dewelopera':'rynek wtórny'} · dodane ${f.added}${gone?' · <b>zniknęło z oferty</b>':''}</div>${rcnBox(x)}</td>
   <td class="n">${fmt(x.price)}${gone?soldTxt(x):''}</td><td class="n">${fmt(s.ppm)}</td><td class="n ${ch<0?'down':ch>0?'up':''}">${ch==null||Math.abs(ch)<1e-4?'–':pct(ch)}</td>${rataCell(x)}<td class="n">${(x.area||0).toFixed(1)}</td><td class="n">${x.rooms??'?'}</td><td class="wr">${esc(x.district||'')}</td><td class="n">${fmtD(f.added)}</td>
   <td><textarea class="note" data-note="${id}" rows="2" placeholder="np. obejrzane, zadzwonić…">${esc(f.note||'')}</textarea></td></tr>`}).join(''):'<tr><td colspan="12" class="mut">Pusto – kliknij ☆ przy ofercie.</td></tr>';
  document.querySelectorAll('textarea[data-note]').forEach(t=>t.oninput=()=>{FAV[t.dataset.note].note=t.value;LS.set('fav',FAV)})}
@@ -480,7 +481,7 @@ function renderMap(){if(typeof L==='undefined'){$('map').innerHTML='<p class="mu
    const lab=b?b.score:'–',col=b?scColor(b.score):'#8a8a85';
    L.marker([lat,lon],{icon:L.divIcon({className:'',html:`<div style="background:${col};color:#fff;font-weight:700;font-size:11px;padding:1px 4px;border-radius:3px;border:1px solid #fff;white-space:nowrap">${lab}${inw?' inw.':''}</div>`,iconSize:[26,16],iconAnchor:[13,8]})})
    .bindTooltip(n).bindPopup(`<b>${esc(n)}</b>${inw?' (apartamenty inwestycyjne)':''}<br>${lim.length} z ${a.length} mieszkań w limicie · najtańsze ${fmt(c.price)} zł (${c.size.toFixed(1)} m²)`+
-    (b?`<br>najlepsze: <a href="${b.url}" target="_blank">${esc(b.name)}</a> (ocena ${b.score}, ${b.size.toFixed(1)} m², ${fmt(b.price)} zł)`:'<br><span style="color:#b3412e">brak mieszkań w Twoim limicie</span>')+
+    (b?`<br>najlepsze: <a href="${uu(b.url)}" target="_blank">${esc(b.name)}</a> (ocena ${b.score}, ${b.size.toFixed(1)} m², ${fmt(b.price)} zł)`:'<br><span style="color:#b3412e">brak mieszkań w Twoim limicie</span>')+
     `<br>${dojazd(b||a[0])}`).addTo(LAY)})}
  if($('mWt').checked)wtAct.filter(x=>x.in_limit&&x.lat&&x.score>=mn&&!HID[x.key]&&(!fo||FAV[x.id])).forEach(x=>L.circleMarker([x.lat,x.lon],{radius:7,color:'#fff',weight:1,fillColor:scColor(x.score),fillOpacity:.9}).bindPopup(pop(x)).addTo(LAY));
  setTimeout(()=>MAP.invalidateSize(),50)}
@@ -545,7 +546,7 @@ LOGIN = r"""
 </div>
 <div id="lgLoad" class="mut" style="text-align:center;margin-top:20vh">Wczytywanie…</div>
 <div id="saveErr"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug" crossorigin="anonymous"></script>
 <script>
 (async()=>{
 const sb=supabase.createClient(__SUPA_URL__,__SUPA_KEY__);

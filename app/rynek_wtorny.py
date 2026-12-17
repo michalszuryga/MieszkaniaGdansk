@@ -194,6 +194,11 @@ def fetch_pinned(con, cfg, today, only_new=False):
             continue
         try:
             f = otodom_full(url)
+        except urllib.error.HTTPError as e:
+            if e.code not in (404, 410):
+                ERRORS.append(f"obserwowane {url}: HTTP {e.code}")
+                continue
+            f = None                    # ogłoszenie zdjęte – to nie błąd, tylko „zniknęło”
         except Exception as e:  # noqa: BLE001
             ERRORS.append(f"obserwowane {url}: {type(e).__name__}: {e}")
             continue
@@ -481,7 +486,12 @@ def still_live(source, url):
     except OSError:
         return None
     if source == "otodom":
-        return '"status":"active"' in body
+        # „zdjęte” tylko przy jawnym sygnale; strona zgody na cookies, antybot albo zmiana wyglądu = „nie wiadomo”
+        if '"status":"active"' in body:
+            return True
+        if "/oferta/" not in final or re.search(r'"status":"(inactive|removed\w*|archived|expired|deleted|closed|moderated)"', body):
+            return False
+        return None
     if source == "trojmiasto":
         return "zablokowane" not in final       # zdjęte ogłoszenie: 404 albo przekierowanie na …/zablokowane-ogl….html
     return None

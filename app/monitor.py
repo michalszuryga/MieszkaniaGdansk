@@ -104,12 +104,17 @@ def room_hints():
         return json.load(f)
 
 
-def store(con, flats, ok, today):
+ZNIKNIECIA_MIN_UDZIAL = 0.6     # źródło zwróciło < 60% wczorajszych lokali -> raczej zepsuty parser, nie wyprzedaż
+
+
+def store(con, flats, ok, today, errors=None):
     # „Pierwszy dzień” = brak uruchomień z wcześniejszych dni; wtedy nic nie jest „nowe”.
     first_day = con.execute("SELECT MIN(date) FROM runs").fetchone()[0]
     first_run = first_day is None or first_day == today
     hints = room_hints()
     seen = set()
+    # lokale aktywne przed dzisiejszym pobraniem (do bezpiecznika zniknięć niżej)
+    active = con.execute("SELECT key, source, investment FROM flats WHERE active=1").fetchall()
     for f in flats:
         k = key_of(f)
         if k in seen:
@@ -134,8 +139,19 @@ def store(con, flats, ok, today):
         if f.get("price") and last_price(con, k) != f["price"]:
             con.execute("INSERT OR REPLACE INTO prices VALUES(?,?,?)", (k, today, f["price"]))
     # Lokale, których dziś nie było, a ich źródło zadziałało -> zniknęły z oferty.
-    for k, src, inv in con.execute("SELECT key, source, investment FROM flats WHERE active=1").fetchall():
-        if k not in seen and (src, inv) in ok:
+    # Bezpiecznik: gdy źródło zwróciło dużo mniej lokali niż wczoraj (zmiana HTML strony dewelopera, połowa
+    # tabeli), nie oznaczamy zniknięć – lepiej dzień zwłoki niż setki fałszywych „sprzedanych”.
+    byl, jest = {}, {}
+    for k, src, inv in active:
+        byl[(src, inv)] = byl.get((src, inv), 0) + 1
+        if k in seen:
+            jest[(src, inv)] = jest.get((src, inv), 0) + 1
+    podejrzane = {si for si, n in byl.items() if n >= 5 and jest.get(si, 0) < ZNIKNIECIA_MIN_UDZIAL * n}
+    for si in sorted(podejrzane):
+        if si in ok and errors is not None:
+            errors.append(f"{si[0]} / {si[1]}: dziś {jest.get(si, 0)} z {byl[si]} znanych lokali – zniknięć nie oznaczam (sprawdź źródło)")
+    for k, src, inv in active:
+        if k not in seen and (src, inv) in ok and (src, inv) not in podejrzane:
             con.execute("UPDATE flats SET active=0, gone_date=? WHERE key=?", (today, k))
     con.commit()
     return first_run
@@ -493,8 +509,9 @@ def main(argv):
     if only_report:
         first_run, flats = False, []
     else:
-        flats, ok, errors = collect(cfg)
-        first_run = store(con, flats, ok, today)
+        flats, ok, errs = collect(cfg)
+        errors += errs                     # nie nadpisywać wcześniejszych błędów (np. życie okolicy)
+        first_run = store(con, flats, ok, today, errors)
         totals = dict(zrodlo_deweloperuch.META and {k: v[1] for k, v in zrodlo_deweloperuch.META.items()})
         if zrodla_inne is not None:
             totals.update(getattr(zrodla_inne, "TOTALS", {}))
