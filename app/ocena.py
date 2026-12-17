@@ -56,6 +56,8 @@ class Walker:
 WALK = None                # ustawiane w monitor.py
 BUDZET = 800000            # ustawiane w monitor.py (rynek_wtorny.cena_max) – maksymalny koszt zakupu (strefa A)
 STREFY = {}                # ustawiane w monitor.py (config.json → strefy): A Dolny Taras, B blisko tramwaju/SKM, C reszta
+PKM_PKT = (10, 8, 5)       # planowana PKM: punkty za dojazd do 500 / 850 / 1200 m (config.json → ocena.pkm_pkt)
+PKM_LIMIT = 50             # najwyższa ocena, gdy blisko jest tylko planowana PKM (config.json → ocena.pkm_limit)
 KWOTA_PELNE = 650000       # koszt całkowity, do którego kwota daje pełne punkty (config.json → ocena.kwota_pelne_pkt_do)
 
 
@@ -134,17 +136,17 @@ def transport(stops, lat, lon):
     pts_t = 30 if d <= 500 else 24 if d <= 850 else 15 if d <= 1200 else 0
     pts_b = 26 if db <= 500 else 20 if db <= 850 else 12 if db <= 1200 else 0
     dp = pk[0] if pk else 1e9
-    pts_p = 10 if dp <= 500 else 8 if dp <= 850 else 5 if dp <= 1200 else 0
+    pts_p = PKM_PKT[0] if dp <= 500 else PKM_PKT[1] if dp <= 850 else PKM_PKT[2] if dp <= 1200 else 0
     pts = max(pts_t, pts_b, pts_p)
     near = min(d, db)
     ok = near <= 1200                                  # Twój warunek: do 15 minut pieszo do tramwaju/SKM
     # limit oceny, gdy warunek nie jest spełniony: sama planowana PKM -> najwyżej 50; dalej od wszystkiego niżej
-    cap = None if ok else 50 if dp <= 1200 else 40 if near <= 1600 else 25
+    cap = None if ok else PKM_LIMIT if dp <= 1200 else 40 if near <= 1600 else 25
     return dict(tram=tr, kolej=ko, pkm=pk, budowa=bu, pts=pts, ok=ok, cap=cap, blisko=near if near < 1e9 else None)
 
 
 def uwaga_dojazd(t):
-    return ("tylko planowana PKM (tramwaj/SKM daleko)" if t["cap"] == 50 else
+    return ("tylko planowana PKM (tramwaj/SKM daleko)" if t["cap"] == PKM_LIMIT and t["pkm"] and t["pkm"][0] <= 1200 else
             "daleko od tramwaju/kolei" if t["cap"] > 25 else "bardzo daleko od tramwaju/kolei")
 
 

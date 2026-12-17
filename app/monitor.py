@@ -504,6 +504,8 @@ def main(argv):
     ocena.BUDZET = cfg.get("rynek_wtorny", {}).get("cena_max", 800000)
     ocena.STREFY = cfg.get("strefy", {})
     ocena.KWOTA_PELNE = cfg.get("ocena", {}).get("kwota_pelne_pkt_do", 650000)
+    ocena.PKM_PKT = tuple(cfg.get("ocena", {}).get("pkm_pkt", ocena.PKM_PKT))
+    ocena.PKM_LIMIT = cfg.get("ocena", {}).get("pkm_limit", ocena.PKM_LIMIT)
     if not only_report:
         import zycie
         if not zycie.odswiez(30):          # punkty z OpenStreetMap do oceny „życia okolicy” (co ok. 30 dni)

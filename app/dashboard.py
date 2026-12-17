@@ -140,7 +140,7 @@ textarea.note{width:100%;min-width:220px;font:inherit;font-size:12.5px;border:1p
 <h2>Inwestycje</h2>
 <div class="tablebox"><table><thead><tr><th></th><th>Inwestycja</th><th class="n">Dostępne</th><th class="n">W kryteriach</th><th class="n">Najlepsza ocena</th><th class="n">Najtańsze</th><th class="n">Od zł/m²</th><th>Oddanie</th><th>Notatka</th></tr></thead><tbody id="tb-favinv"></tbody></table></div>
 <h2>Mieszkania</h2>
-<div class="tablebox"><table><thead><tr><th></th><th data-s="score" class="n">Ocena</th><th data-s="title">Oferta</th><th data-s="price" class="n">Cena</th><th data-s="ppm" class="n">zł/m²</th><th data-s="chg" class="n">Zmiana</th><th data-s="rata" class="n">Rata</th><th data-s="area" class="n">m²</th><th data-s="rooms" class="n">Pok.</th><th data-s="district">Gdzie</th><th data-s="added" class="n">Dodane</th><th>Notatka</th></tr></thead><tbody id="tb-fav"></tbody></table></div>
+<div class="tablebox"><table><thead><tr><th></th><th data-s="score" class="n">Ocena</th><th data-s="title">Oferta</th><th data-s="price" class="n">Cena</th><th data-s="ppm" class="n">zł/m²</th><th data-s="chg" class="n">Zmiana</th><th data-s="rata" class="n">Rata</th><th data-s="area" class="n">m²</th><th data-s="rooms" class="n">Pok.</th><th data-s="district">Gdzie</th><th data-s="dist">Dojazd</th><th>Atuty i uwagi</th><th data-s="added" class="n">Dodane</th><th>Notatka</th></tr></thead><tbody id="tb-fav"></tbody></table></div>
 </div>
 
 <div id="health" class="mut" style="margin-top:28px"></div>
@@ -456,13 +456,13 @@ function renderFav(){bkInfo();const fi=Object.entries(FAVI).sort((a,b)=>a[1].add
   :'<tr><td colspan="9" class="mut">Pusto – kliknij ☆ przy inwestycji w zakładce Inwestycje.</td></tr>';
  document.querySelectorAll('#tb-favinv a[data-inv]').forEach(a=>a.onclick=e=>{e.preventDefault();if(a.dataset.typ==='inwestycyjny'){$('aInv').value=a.dataset.inv;$('aLim').checked=false;renderInw();show('inw')}else{$('dInv').value=a.dataset.inv;$('dLim').checked=false;renderDev();show('dev')}});
  const items=Object.entries(FAV).map(([id,f])=>({f,x:ALL().find(y=>y.id===id)||D.flats.map(r=>Object.assign({},r,{id:'p:'+r.key,title:r.investment+' – '+r.name,area:r.size,kind:'p',gone:true})).find(y=>y.id===id)||(D.wt||[]).find(y=>'w:'+y.key===id),id}));
- items.forEach(it=>{const x=it.x||{},a=x.area||x.size||null;it.s={score:x.score,title:x.title,price:x.price,ppm:x.price&&a?x.price/a:null,chg:it.f.price&&x.price?x.price/it.f.price-1:null,rata:x.rata,area:a,rooms:x.rooms,district:x.district,added:it.f.added}});
+ items.forEach(it=>{const x=it.x||{},a=x.area||x.size||null;it.s={score:x.score,title:x.title,price:x.price,ppm:x.price&&a?x.price/a:null,chg:it.f.price&&x.price?x.price/it.f.price-1:null,rata:x.rata,area:a,rooms:x.rooms,district:x.district,dist:x.dist,added:it.f.added}});
  {const {k,d}=sortState['tb-fav'];items.sort((A,B)=>{if(!A.x)return 1;if(!B.x)return -1;const p=A.s[k],q=B.s[k];if(p==null)return 1;if(q==null)return -1;return(typeof p==='string'?p.localeCompare(q,'pl'):p-q)*d})}
- $('tb-fav').innerHTML=items.length?items.map(({f,x,id,s})=>{if(!x)return `<tr><td>${favBtn({id})}</td><td colspan="11" class="mut">oferta już niedostępna (${id})</td></tr>`;
+ $('tb-fav').innerHTML=items.length?items.map(({f,x,id,s})=>{if(!x)return `<tr><td>${favBtn({id})}</td><td colspan="13" class="mut">oferta już niedostępna (${id})</td></tr>`;
   const gone=x.active===false;const ch=f.price&&x.price?x.price/f.price-1:null;
   return `<tr class="${gone?'over':''}"><td>${favBtn(x)}</td><td class="n">${scBadge(x)}</td><td class="tt"><a href="${uu(x.url||(x.sources&&x.sources[0].url)||'')}" target="_blank">${esc(x.title)}</a><div class="src">${x.kind==='p'?'od dewelopera':'rynek wtórny'} · dodane ${f.added}${gone?' · <b>zniknęło z oferty</b>':''}</div>${rcnBox(x)}</td>
-  <td class="n">${fmt(x.price)}${gone?soldTxt(x):''}</td><td class="n">${fmt(s.ppm)}</td><td class="n ${ch<0?'down':ch>0?'up':''}">${ch==null||Math.abs(ch)<1e-4?'–':pct(ch)}</td>${rataCell(x)}<td class="n">${(x.area||0).toFixed(1)}</td><td class="n">${x.rooms??'?'}</td><td class="wr">${esc(x.district||'')}</td><td class="n">${fmtD(f.added)}</td>
-  <td><textarea class="note" data-note="${id}" rows="2" placeholder="np. obejrzane, zadzwonić…">${esc(f.note||'')}</textarea></td></tr>`}).join(''):'<tr><td colspan="12" class="mut">Pusto – kliknij ☆ przy ofercie.</td></tr>';
+  <td class="n">${fmt(x.price)}${gone?soldTxt(x):''}</td><td class="n">${fmt(s.ppm)}</td><td class="n ${ch<0?'down':ch>0?'up':''}">${ch==null||Math.abs(ch)<1e-4?'–':pct(ch)}</td>${rataCell(x)}<td class="n">${(x.area||0).toFixed(1)}</td><td class="n">${x.rooms??'?'}</td><td class="wr">${esc(x.district||'')}</td><td class="src wr">${dojazd(x)}</td><td class="wr">${atutyHtml(x)} ${(x.kind==='p'?(x.snotes||[]):(x.notes||[])).map(n=>`<span class="chip warn">${esc(n)}</span>`).join(' ')}</td><td class="n">${fmtD(f.added)}</td>
+  <td><textarea class="note" data-note="${id}" rows="2" placeholder="np. obejrzane, zadzwonić…">${esc(f.note||'')}</textarea></td></tr>`}).join(''):'<tr><td colspan="14" class="mut">Pusto – kliknij ☆ przy ofercie.</td></tr>';
  document.querySelectorAll('textarea[data-note]').forEach(t=>t.oninput=()=>{FAV[t.dataset.note].note=t.value;LS.set('fav',FAV)})}
 
 // ---------- mapa

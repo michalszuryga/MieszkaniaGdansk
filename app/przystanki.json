@@ -1672,5 +1672,47 @@
   "typ": "pkm_planowana",
   "lat": 54.31519,
   "lon": 18.57095
+ },
+ {
+  "nazwa": "Jaśkowa Dolina / Rakoczego (budowa, poł. przybliżone)",
+  "typ": "tramwaj_budowa",
+  "lat": 54.35726,
+  "lon": 18.58682
+ },
+ {
+  "nazwa": "Jaśkowa Dolina / Wileńska (budowa, poł. przybliżone)",
+  "typ": "tramwaj_budowa",
+  "lat": 54.36083,
+  "lon": 18.59057
+ },
+ {
+  "nazwa": "Wileńska / Morenowa (budowa, poł. przybliżone)",
+  "typ": "tramwaj_budowa",
+  "lat": 54.36098,
+  "lon": 18.60069
+ },
+ {
+  "nazwa": "Wileńska – Dolina Królewska (budowa, poł. przybliżone)",
+  "typ": "tramwaj_budowa",
+  "lat": 54.36439,
+  "lon": 18.61209
+ },
+ {
+  "nazwa": "Dolina Królewska / Sobieskiego (budowa, poł. przybliżone)",
+  "typ": "tramwaj_budowa",
+  "lat": 54.367,
+  "lon": 18.6133
+ },
+ {
+  "nazwa": "Sobieskiego / Traugutta (budowa, poł. przybliżone)",
+  "typ": "tramwaj_budowa",
+  "lat": 54.36993,
+  "lon": 18.61419
+ },
+ {
+  "nazwa": "Bohaterów Getta Warszawskiego (budowa, poł. przybliżone)",
+  "typ": "tramwaj_budowa",
+  "lat": 54.37255,
+  "lon": 18.61645
  }
 ]

@@ -57,8 +57,14 @@ Dokument przekazania dla nowych czatów i agentów. Czytaj po `AGENTS.md` i `REA
       ≥ 15 m² +5 (metraż z opisu), czynsz ≤ 8 zł/m² +4, ≤ 10 +2, ≥ 17 −3 („wysoki czynsz”). Raport: kolumna
       „Atuty” (zielone, sortowalna, w podpowiedzi rozbicie punktów) w Rynku wtórnym i Najlepszych, filtry
       „z siłownią” i „z dużym tarasem”, strefa nad dojazdem. Instrukcja Claude zaktualizowana.
-    - Typ przystanku `tramwaj_budowa` (budowany tramwaj liczy się prawie jak tramwaj) – **lista przystanków
-      jeszcze pusta**.
+    - Typ przystanku `tramwaj_budowa` (budowany tramwaj liczy się prawie jak tramwaj): Nowa Politechniczna
+      (Morena–Wrzeszcz, budowa od XI 2026, otwarcie planowane jesienią 2029, 7 przystanków). Miasto nie podało
+      lokalizacji przystanków – 7 punktów w `przystanki.json` to **przybliżenie** (skrzyżowania na trasie z OSM:
+      Jaśkowa Dolina/Rakoczego, Jaśkowa Dolina/Wileńska, Wileńska/Morenowa, Wileńska–Dolina Królewska,
+      Dolina Królewska/Sobieskiego, Sobieskiego/Traugutta, Bohaterów Getta Warszawskiego). Poprawić, gdy będą
+      oficjalne.
+    - Parametry PKM w `config.json` → `ocena.pkm_pkt` i `ocena.pkm_limit` (domyślnie 10/8/5 pkt, limit 50).
+    - Moja lista: kolumny „Dojazd” (ze strefą) oraz „Atuty i uwagi”.
     - Ranking przed zmianą: 7 z 10 najlepszych to Orunia Górna/Łostowice/Niepołomicka z planowaną PKM (79–89 pkt);
       po zmianie spadły na 35–55, a górę zajmują oferty do 650 tys. przy tramwaju i Siedlce/Wrzeszcz.
     - Bezpieczeństwo Actions: odcisk plików przed/po kroku z Claude i walidacja ocen (`app/sprawdz_oceny.py`);
@@ -109,8 +115,7 @@ Dokument przekazania dla nowych czatów i agentów. Czytaj po `AGENTS.md` i `REA
    lepsze dopasowanie budynku dla ogłoszeń bez numeru (np. numer z opisu), ograniczenie listy aktów, jeśli raport.json
    urośnie za bardzo.
 3. **Recenzja projektu** (`docs/RECENZJA-2026-12.md`): zrobione szybkie wygrane i nowe kryteria (K1–K3, K5, K6, S1).
-   Do zrobienia: **przystanki budowanego tramwaju na Morenę** (typ `tramwaj_budowa` w `app/przystanki.json` –
-   przebieg/przystanki od właściciela albo z OSM), dostrojenie wag po tygodniu oglądania („było/jest”),
+   Do zrobienia: oficjalne lokalizacje przystanków Nowej Politechnicznej (teraz przybliżone), dostrojenie wag po tygodniu oglądania („było/jest”),
    blokada zapisu bazy (W2, razem z laptopem domowym), uczciwy User-Agent (S2), szum deweloperów (S5),
    lżejsza strona na telefon (S6), funkcje F1–F8. Analiza RCN: `Analiza RCN 2026-12.html` poza repo.
 4. Laptop domowy wg `docs/LAPTOP.md` – wtedy chmura nie zależy od Maca.
