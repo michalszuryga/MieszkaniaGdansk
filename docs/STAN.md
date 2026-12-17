@@ -30,6 +30,8 @@ Dokument przekazania dla nowych czatów i agentów. Czytaj po `AGENTS.md` i `REA
     zawsze miał błąd 403 z trojmiasto.pl → dwa przebiegi i zdublowane maile).
   - Rynek wtórny: tytuł i link ogłoszenia odświeżane przy każdym pobraniu z listy wyników (wcześniej tylko
     przy pierwszym – po zmianie tytułu przez biuro oferty nie dało się znaleźć w wyszukiwarce raportu).
+  - Wyszukiwarka raportu (Wszystkie oferty, Rynek wtórny) znajduje ofertę także po wklejonym linku albo numerze
+    ogłoszenia (trojmiasto `ogl…`, Otodom `ID…`) – pasuje do każdej połączonej kopii, nawet przy starym tytule.
   - Ogłoszenia z nierealną ceną (< 7 000 zł/m² albo < 250 tys.) → ocena 0 i notka „podejrzana cena”.
   - **Błąd „znikających” ogłoszeń:** ogłoszenie, którego nie było na przeglądanych stronach wyników, było od razu
     oznaczane jako zniknięte – a starsze ogłoszenia po prostu spadają poza limit stron. Teraz `still_live()`

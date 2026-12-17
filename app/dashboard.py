@@ -71,7 +71,7 @@ textarea.note{width:100%;min-width:220px;font:inherit;font-size:12.5px;border:1p
 <div id="view-best" class="view">
 <h2>Wszystkie oferty – od deweloperów i rynek wtórny razem</h2>
 <div class="kpis" id="kpi-best"></div>
-<div class="bar"><input type="search" id="bQ" placeholder="Szukaj: ulica, dzielnica, inwestycja…"><select id="bRyn"><option value="">Rynek: oba</option><option value="p">od deweloperów</option><option value="w">wtórny</option></select>
+<div class="bar"><input type="search" id="bQ" placeholder="Szukaj: ulica, dzielnica, inwestycja albo link/numer ogłoszenia…"><select id="bRyn"><option value="">Rynek: oba</option><option value="p">od deweloperów</option><option value="w">wtórny</option></select>
  <select id="bPok"><option value="">Pokoje: wszystkie</option><option value="2">2</option><option value="3">3+</option></select>
  <select id="bAdd"><option value="">Dodane: kiedykolwiek</option><option value="n">nieprzejrzane (NOWE/TANIEJ)</option><option value="0">dzisiaj</option><option value="2">ostatnie 3 dni</option><option value="6">ostatnie 7 dni</option><option value="13">ostatnie 14 dni</option></select>
  <select id="bN"><option value="25">Top 25</option><option value="50">Top 50</option><option value="100">Top 100</option><option value="100000" selected>Wszystkie</option></select>
@@ -114,7 +114,7 @@ textarea.note{width:100%;min-width:220px;font:inherit;font-size:12.5px;border:1p
 <div id="view-wt" class="view" hidden>
 <h2>Rynek wtórny – Otodom i trojmiasto.pl</h2>
 <div class="kpis" id="kpi-wt"></div>
-<div class="bar"><input type="search" id="wQ" placeholder="Szukaj: tytuł, ulica, dzielnica…"><select id="wAdd"><option value="">Dodane: kiedykolwiek</option><option value="n">nieprzejrzane (NOWE/TANIEJ)</option><option value="0">dzisiaj</option><option value="2">ostatnie 3 dni</option><option value="6">ostatnie 7 dni</option><option value="13">ostatnie 14 dni</option></select><select id="wDist"><option value="">Wszystkie dzielnice</option></select>
+<div class="bar"><input type="search" id="wQ" placeholder="Szukaj: tytuł, ulica, dzielnica albo link/numer ogłoszenia…"><select id="wAdd"><option value="">Dodane: kiedykolwiek</option><option value="n">nieprzejrzane (NOWE/TANIEJ)</option><option value="0">dzisiaj</option><option value="2">ostatnie 3 dni</option><option value="6">ostatnie 7 dni</option><option value="13">ostatnie 14 dni</option></select><select id="wDist"><option value="">Wszystkie dzielnice</option></select>
  <label class="rng">Pokaż oferty od <input type="range" id="wMin" min="0" max="100" step="5" value="0"> <b id="wMinV">0</b> pkt</label>
  <select id="wDj"><option value="">Dojazd: każdy</option><option value="800">do 10 min pieszo</option><option value="1200">do 15 min pieszo</option></select>
  <label><input type="checkbox" id="wLim"> tylko w limicie</label><label><input type="checkbox" id="wHid" checked> ukryj odrzucone</label><span class="mut" id="wCount"></span></div>
@@ -347,9 +347,9 @@ const rataCell=x=>`<td class="n" title="${kosztTip(x.koszt)}">${x.rata!=null?fmt
 
 // ---------- najlepsze
 function renderBest(){const ry=$('bRyn').value,pk=$('bPok').value,inw=$('bInw').checked,n=+$('bN').value;
- const lim=$('bLim').checked,dj=+$('bDj').value||0,q=nq($('bQ').value);
+ const lim=$('bLim').checked,dj=+$('bDj').value||0,q=$('bQ').value;
  let v=P.filter(r=>(inw||!isInw(r))).concat(W.filter(x=>x.active&&!HID[x.key]));
- v=v.filter(x=>(!lim||x.in_limit)&&(!dj||Math.min(x.dist,x.pkm?x.pkm[0]:1e9)<=dj)&&(!q||nq((x.title||'')+' '+(x.street||'')+' '+(x.district||'')+' '+(x.investment||'')).includes(q)));
+ v=v.filter(x=>(!lim||x.in_limit)&&(!dj||Math.min(x.dist,x.pkm?x.pkm[0]:1e9)<=dj)&&qHit(x,(x.title||'')+' '+(x.street||'')+' '+(x.district||'')+' '+(x.investment||''),q));
  const bm=+$('bMin').value;$('bMinV').textContent=bm;
  const ad=$('bAdd').value;v=v.filter(x=>addOk(x,ad)&&(x.score??0)>=bm&&(!ry||x.kind===ry)&&(!pk||(pk==='2'?x.rooms===2:(x.rooms||0)>=3)));
  v=doSort(v,'tb-best').slice(0,ad?1e9:n);$('bCount').textContent=v.length+' ofert';
@@ -374,6 +374,10 @@ function flatRow(r,inw){const l=r.last;const lc=l?`<span class="${l.p<l.prev?'do
  :`<tr class="${r.in_limit?'':'over'}"><td>${favBtn(r)}</td><td class="n">${scBadge(r)}</td><td class="wr">${inv}</td><td>${name}</td><td class="n">${r.rooms??'–'}</td><td class="n">${r.size.toFixed(1)}</td><td class="n">${r.floor??'?'}</td><td class="n">${fmt(r.price)}</td><td class="n">${fmt(r.ppm)}</td>${rataCell(r)}<td class="n ${r.chg<0?'down':r.chg>0?'up':''}">${r.chg==null?'–':pct(r.chg)}</td><td>${lc}</td><td>${spark(r.history)}</td>${sinceCell(r)}<td class="src wr">${dojazd(r)}</td><td class="wr">${uwagiDev(r)}</td></tr>`}
 // wyszukiwanie bez wielkości liter i polskich znaków: „kolodzieja” znajdzie „Kołodzieja”
 const nq=t=>String(t||'').toLowerCase().replace(/ł/g,'l').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
+// wyszukiwarka: tekst w tytule/ulicy/dzielnicy albo numer / wklejony link ogłoszenia (pasuje do każdej kopii, też po zmianie tytułu)
+const qHit=(x,hay,raw)=>{raw=String(raw||'').trim();if(!raw)return true;const urls=(x.sources||[]).map(s=>s.url||'').join(' ');
+ const num=(raw.match(/ogl(\d{5,})/i)||raw.match(/-(ID[0-9A-Za-z]{4,})/)||raw.match(/^(\d{6,})$/)||[])[1];
+ return num?urls.includes(num):nq(hay+' '+urls).includes(nq(raw))};
 function renderDev(){const q=nq($('dQ').value),inv=$('dInv').value,pk=$('dPok').value,lim=$('dLim').checked,gym=$('dGym').checked;
  let v=devRows.filter(r=>(!lim||r.in_limit)&&(!gym||r.gym)&&(!inv||r.investment===inv)&&(!pk||String(r.rooms)===pk)&&(!q||nq(r.investment+' '+r.name).includes(q)));
  v=doSort(v,'tb-dev');$('dCount').textContent=v.length+' mieszkań';$('tb-dev').innerHTML=v.map(r=>flatRow(r,false)).join('')}
@@ -406,8 +410,8 @@ function renderInvs(){IVL.forEach(i=>i.fav=FAVI[i.name]?1:0);const ty=$('iTyp').
 
 // ---------- rynek wtórny
 fillSel('wDist',[...new Set(wtAct.map(v=>v.district).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pl')));
-function renderWt(){const q=nq($('wQ').value),dd=$('wDist').value,mn=+$('wMin').value,_w=($('wMinV').textContent=mn),dj=+$('wDj').value||0,lim=$('wLim').checked,ad=$('wAdd').value,hid=$('wHid').checked;
- let v=wtAct.filter(x=>x.score>=mn&&(!lim||x.in_limit)&&addOk(x,ad)&&(!dd||x.district===dd)&&(!dj||x.dist<=dj)&&(!hid||!HID[x.key])&&(!q||nq((x.title||'')+' '+(x.street||'')+' '+(x.district||'')).includes(q)));
+function renderWt(){const q=$('wQ').value,dd=$('wDist').value,mn=+$('wMin').value,_w=($('wMinV').textContent=mn),dj=+$('wDj').value||0,lim=$('wLim').checked,ad=$('wAdd').value,hid=$('wHid').checked;
+ let v=wtAct.filter(x=>x.score>=mn&&(!lim||x.in_limit)&&addOk(x,ad)&&(!dd||x.district===dd)&&(!dj||x.dist<=dj)&&(!hid||!HID[x.key])&&qHit(x,(x.title||'')+' '+(x.street||'')+' '+(x.district||''),q));
  v=doSort(v,'tb-wt');$('wCount').textContent=v.length+' ogłoszeń';
  $('tb-wt').innerHTML=v.map(x=>{const srcs=x.sources.map(s=>`<a href="${s.url}" target="_blank">${s.source}</a>${s.seller?' · '+esc(String(s.seller).slice(0,22)):''}${x.sources.length>1?' '+fmt(s.price):''}`).join('<br>');
   const pc=x.ratio?Math.round((x.ratio-1)*100):null;
