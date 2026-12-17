@@ -1,6 +1,7 @@
 # Instrukcje dla agentów AI (Claude, Gemini, …)
 
-Najpierw przeczytaj `README.md` (architektura, pliki, uruchamianie). Na laptopie domowym – `docs/LAPTOP.md`.
+Najpierw przeczytaj `README.md` (architektura, pliki, uruchamianie), potem **`docs/STAN.md`** (co gdzie działa,
+ostatnie zmiany, znane pułapki, otwarte sprawy). Na laptopie domowym – `docs/LAPTOP.md`.
 
 ## Kontekst
 
@@ -39,11 +40,12 @@ prosto i konkretnie. Przy każdej ofercie, o której mówisz, podawaj **adres i 
    publiczne), w logach ani w odpowiedziach. Nie wpisuj haseł za użytkownika – logowania robi on sam.
 5. **Dane osobowe:** w repo nie zapisuj e-maili, ulubionych ani notatek użytkownika (to jest w Supabase).
 6. **Jedna baza, jeden pisarz naraz:** `--chmura` pobiera i nadpisuje `db/mieszkania.db` w Storage. Nie
-   uruchamiaj przebiegu, gdy inny trwa (laptop ok. 7:00, GitHub ok. 9:00/10:00).
+   uruchamiaj przebiegu, gdy inny trwa (laptop ok. 7:00, Mac 8:00, GitHub od 9:00/16:00 z opóźnieniami).
 7. **Nie zmieniaj kryteriów ani `config.json` bez prośby użytkownika.**
 8. Zanim zgłosisz „gotowe”: `python3 -I app/monitor.py --tylko-raport` (tryb lokalny) przechodzi, a skrypty
    strony mają poprawną składnię (wyciągnij `<script>` z wygenerowanego HTML i `node --check`).
-9. **Git:** commity po polsku, krótko i rzeczowo. Push do `main` tylko na prośbę użytkownika. Na Macu właściciela
+9. Po większej zmianie zaktualizuj `docs/STAN.md` (co gdzie działa, dziennik, otwarte sprawy).
+10. **Git:** commity po polsku, krótko i rzeczowo. Push do `main` tylko na prośbę użytkownika. Na Macu właściciela
    repo ma lokalną tożsamość (`michalszuryga`) i remote przez alias SSH `github-personal` – nie zmieniaj globalnej
    konfiguracji gita (to służbowy laptop).
 
