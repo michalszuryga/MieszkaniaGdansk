@@ -231,21 +231,21 @@ def annotate(rows, cfg):
         r["ppm_eff"] = eff_ppm(r) if r["price"] else None
 
 
-def score_primary(rows, cfg, today):
+def score_primary(con, rows, cfg, today):
     """Wspólna ocena 0–100 (jak na rynku wtórnym) + koszt całkowity i rata dla mieszkań od deweloperów."""
     infos = cfg.get("inwestycje_info", {})
-    raw = cfg.get("mediany_dzielnic", {})
-    med = {rynek_wtorny.norm_district(k): v for k, v in raw.items() if isinstance(v, (int, float))}
+    med = rynek_wtorny.mediany_ofert(con)        # mediana ofert z budynków od 2000 r. (jak na rynku wtórnym)
     stops = rynek_wtorny.load_stops()
     kc = cfg.get("kredyt", {})
     for r in rows:
         if not (r["active"] and r.get("watch") and r["price"]):
             continue
         info = infos.get(r["investment"], {})
-        m = med.get(rynek_wtorny.norm_district(info.get("dzielnica"))) or raw.get("_gdansk", 13453)
+        m = med.get(rynek_wtorny.norm_district(info.get("dzielnica"))) or med["_gdansk"]
         sc = ocena.score_pierwotny(dict(r, size=r["size"]), info, m, stops, today, kc)
         r["score"], r["parts"], r["ratio"], r["koszt"] = sc["score"], sc["parts"], sc["ratio"], sc["koszt"]
         r["tram"], r["kolej"], r["pkm"], r["snotes"] = sc["tram"], sc["kolej"], sc["pkm"], sc["notes"]
+        r["budowa"], r["strefa"], r["atuty"] = sc["budowa"], sc["strefa"], sc["atuty"]
         r["zycie"] = sc.get("zycie")
         r["lat"], r["lon"], r["district"] = info.get("lat"), info.get("lon"), info.get("dzielnica")
 
@@ -502,6 +502,8 @@ def main(argv):
             budget = int(a.split("=", 1)[1])
     ocena.WALK = ocena.Walker(con, budget)
     ocena.BUDZET = cfg.get("rynek_wtorny", {}).get("cena_max", 800000)
+    ocena.STREFY = cfg.get("strefy", {})
+    ocena.KWOTA_PELNE = cfg.get("ocena", {}).get("kwota_pelne_pkt_do", 650000)
     if not only_report:
         import zycie
         if not zycie.odswiez(30):          # punkty z OpenStreetMap do oceny „życia okolicy” (co ok. 30 dni)
@@ -528,7 +530,7 @@ def main(argv):
         r["history_url"] = r["url"] if r["source"] == "deweloperuch" else None
         r["gym"] = bool(cfg.get("udogodnienia", {}).get(r["investment"], {}).get("silownia"))
     annotate(rows, cfg)
-    score_primary(rows, cfg, today)
+    score_primary(con, rows, cfg, today)
     ch = changes(rows, crit, today, first_run) if not only_report else dict(crossed=[], drops=[], rises=[], new=[], gone=[])
     n_watch = sum(1 for r in rows if r["active"] and r["watch"])
 

@@ -407,5 +407,50 @@
     "prowizja_biura_proc": 2.0,
     "wykonczenie_zl_m2": 1600,
     "_uwaga": "oprocentowanie ~POLSTR 3,55% + marża 1,8% (XI 2026); prowizja biura doliczana, gdy sprzedawca to biuro; wykończenie dla stanu deweloperskiego"
+  },
+  "strefy": {
+    "_uwaga": "Kryteria lokalizacji właściciela (2026-12-17). A = Dolny Taras: pełny budżet. B = do ok. 10–11 min pieszo (850 m) do tramwaju/SKM albo budowanego tramwaju. C = reszta, w tym sama planowana PKM Południe (zacznie jeździć za 3–4 lata). cena_max = budżet (koszt całkowity) w strefie; pkt = premia w ocenie.",
+    "A": {
+      "opis": "Dolny Taras",
+      "pkt": 10,
+      "cena_max": 800000,
+      "dzielnice": [
+        "Wrzeszcz Górny",
+        "Wrzeszcz Dolny",
+        "Wrzeszcz",
+        "Oliwa",
+        "Przymorze Wielkie",
+        "Przymorze Małe",
+        "Przymorze",
+        "Zaspa-Młyniec",
+        "Zaspa-Rozstaje",
+        "Zaspa",
+        "Żabianka-Wejhera-Jelitkowo-Tysiąclecia",
+        "Żabianka",
+        "Jelitkowo",
+        "Strzyża",
+        "Śródmieście",
+        "Stare Miasto",
+        "Dolne Miasto",
+        "Młode Miasto",
+        "Aniołki",
+        "Siedlce"
+      ]
+    },
+    "B": {
+      "opis": "blisko tramwaju/SKM albo budowanego tramwaju",
+      "pkt": 5,
+      "cena_max": 720000,
+      "pieszo_m": 850
+    },
+    "C": {
+      "opis": "reszta (w tym tylko planowana PKM)",
+      "pkt": 0,
+      "cena_max": 650000
+    }
+  },
+  "ocena": {
+    "kwota_pelne_pkt_do": 650000,
+    "_uwaga": "Kwota (koszt całkowity) do tej wartości daje pełne 20 z 35 pkt za cenę; liniowo do 0 przy cena_max strefy."
   }
 }

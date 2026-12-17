@@ -54,7 +54,29 @@ class Walker:
 
 
 WALK = None                # ustawiane w monitor.py
-BUDZET = 800000            # ustawiane w monitor.py (rynek_wtorny.cena_max) – Twój maksymalny koszt zakupu
+BUDZET = 800000            # ustawiane w monitor.py (rynek_wtorny.cena_max) – maksymalny koszt zakupu (strefa A)
+STREFY = {}                # ustawiane w monitor.py (config.json → strefy): A Dolny Taras, B blisko tramwaju/SKM, C reszta
+KWOTA_PELNE = 650000       # koszt całkowity, do którego kwota daje pełne punkty (config.json → ocena.kwota_pelne_pkt_do)
+
+
+def norm_district(s):
+    s = (s or "").lower().translate(str.maketrans("ąćęłńóśźż", "acelnoszz"))
+    return re.sub(r"[^a-z]", "", s)
+
+
+def strefa(district, t):
+    """Strefa lokalizacji: (litera, ustawienia). A = dzielnica z listy (Dolny Taras), B = pieszo do tramwaju, SKM
+    albo budowanego tramwaju w zasięgu strefy B (domyślnie 850 m ≈ 11 min), C = reszta (w tym sama planowana PKM)."""
+    if not STREFY:
+        return None, {}
+    nd = norm_district(district)
+    a = STREFY.get("A", {})
+    if nd and any(nd == norm_district(x) or nd.startswith(norm_district(x)) for x in a.get("dzielnice", [])):
+        return "A", a
+    b = STREFY.get("B", {})
+    if t and t.get("blisko") is not None and t["blisko"] <= b.get("pieszo_m", 850):
+        return "B", b
+    return "C", STREFY.get("C", {})
 
 
 def okolica(lat, lon, parts, notes):
@@ -68,14 +90,16 @@ def okolica(lat, lon, parts, notes):
     return z
 
 
-def budzet_cap(total, k, notes):
-    """Koszt całkowity (cena + PCC/prowizja/wykończenie) ponad budżet -> ocena najwyżej 50, a ponad budżet +5% -> najwyżej 35."""
-    kt = k["total"]
-    if kt > BUDZET * 1.05:
-        notes.append(f"ponad budżet: koszt ok. {round(kt / 1000)} tys.")
+def budzet_cap(total, k, notes, cena_max=None, nazwa=None):
+    """Koszt całkowity (cena + PCC/prowizja/wykończenie) ponad budżet strefy -> ocena najwyżej 50,
+    a ponad budżet +5% -> najwyżej 35. Bez strefy: ogólny BUDZET."""
+    kt, lim = k["total"], cena_max or BUDZET
+    gdzie = f" strefy {nazwa} ({round(lim / 1000)} tys.)" if nazwa else ""
+    if kt > lim * 1.05:
+        notes.append(f"ponad budżet{gdzie}: koszt ok. {round(kt / 1000)} tys.")
         return min(total, 35)
-    if kt > BUDZET:
-        notes.append(f"na granicy budżetu: koszt ok. {round(kt / 1000)} tys.")
+    if kt > lim:
+        notes.append(f"na granicy budżetu{gdzie}: koszt ok. {round(kt / 1000)} tys.")
         return min(total, 50)
     return total
 
@@ -97,24 +121,31 @@ def nearest(stops, lat, lon, typ, n=3, zasieg=1600):
 
 
 def transport(stops, lat, lon):
-    """Najbliższy tramwaj, kolej (SKM/PKM) i planowana PKM Południe + punkty za dojazd (0–30), wg drogi pieszej."""
+    """Najbliższy tramwaj, kolej (SKM/PKM), budowany tramwaj i planowana PKM Południe + punkty za dojazd (0–30),
+    wg drogi pieszej. Planowana PKM (zacznie jeździć za 3–4 lata) daje najwyżej 10 pkt i NIE spełnia warunku
+    dojazdu – oferta, która ma tylko PKM, dostaje najwyżej 50 pkt. Budowany tramwaj liczy się jak tramwaj, trochę mniej."""
     if lat is None or lon is None:
-        return dict(tram=None, kolej=None, pkm=None, pts=10, ok=None, cap=None)
+        return dict(tram=None, kolej=None, pkm=None, budowa=None, pts=10, ok=None, cap=None, blisko=None)
     tr, ko, pk = nearest(stops, lat, lon, "tramwaj"), nearest(stops, lat, lon, "kolej"), nearest(stops, lat, lon, "pkm_planowana")
-    d = min(x[0] for x in (tr, ko) if x)
+    bu = nearest(stops, lat, lon, "tramwaj_budowa")
+    d = min([x[0] for x in (tr, ko) if x] or [1e9])
+    db = bu[0] if bu else 1e9
     # droga piesza: 500 m ≈ 6 min, 850 m ≈ 11 min, 1200 m ≈ 15 min
     pts_t = 30 if d <= 500 else 24 if d <= 850 else 15 if d <= 1200 else 0
-    # planowana PKM Południe liczy się prawie jak tramwaj (trochę mniej – jeszcze nie jeździ)
+    pts_b = 26 if db <= 500 else 20 if db <= 850 else 12 if db <= 1200 else 0
     dp = pk[0] if pk else 1e9
-    pts_p = 27 if dp <= 500 else 22 if dp <= 850 else 13 if dp <= 1200 else 0
-    pts = max(pts_t, pts_p)
-    if pts_t and pts_p:
-        pts = min(30, pts + 4)                          # blisko i tramwaj, i PKM
-    ok = d <= 1200 or dp <= 1200                       # Twój warunek: do 15 minut pieszo
-    # limit oceny, gdy warunek nie jest spełniony: im dalej od tramwaju/kolei/przyszłej PKM, tym niżej
-    near = min(d, dp)
-    cap = None if ok else 40 if near <= 1600 else 25   # do ok. 20 min – najwyżej 40, dalej najwyżej 25
-    return dict(tram=tr, kolej=ko, pkm=pk, pts=pts, ok=ok, cap=cap)
+    pts_p = 10 if dp <= 500 else 8 if dp <= 850 else 5 if dp <= 1200 else 0
+    pts = max(pts_t, pts_b, pts_p)
+    near = min(d, db)
+    ok = near <= 1200                                  # Twój warunek: do 15 minut pieszo do tramwaju/SKM
+    # limit oceny, gdy warunek nie jest spełniony: sama planowana PKM -> najwyżej 50; dalej od wszystkiego niżej
+    cap = None if ok else 50 if dp <= 1200 else 40 if near <= 1600 else 25
+    return dict(tram=tr, kolej=ko, pkm=pk, budowa=bu, pts=pts, ok=ok, cap=cap, blisko=near if near < 1e9 else None)
+
+
+def uwaga_dojazd(t):
+    return ("tylko planowana PKM (tramwaj/SKM daleko)" if t["cap"] == 50 else
+            "daleko od tramwaju/kolei" if t["cap"] > 25 else "bardzo daleko od tramwaju/kolei")
 
 
 def rata(kwota, proc, lata):
@@ -140,12 +171,19 @@ def koszt(price, area, rynek, kc, seller=None, stan_deweloperski=False, bez_prow
                 kredyt=round(kredyt), rata=round(rata(kredyt, kc.get("oprocentowanie_proc", 5.35), kc.get("lata", 25))))
 
 
-def cena_pts(cost_ppm, median):
-    """0–35: koszt za m² (z PCC/prowizją/wykończeniem) na tle mediany transakcji w dzielnicy."""
-    if not cost_ppm or not median:
-        return 0, None
-    ratio = cost_ppm / median
-    return max(0, min(35, (1.3 - ratio) / 0.5 * 35)), ratio
+def cena_pts(koszt_total, cena_max, ppm, median):
+    """0–35 = kwota (0–20) + zł/m² (0–15).
+    Kwota: koszt całkowity do KWOTA_PELNE (650 tys.) = 20 pkt, liniowo do 0 przy limicie strefy (cena_max).
+    zł/m²: cena za m² (z wykończeniem, bez parkingu) na tle mediany ofert z budynków od 2000 r. w dzielnicy:
+    −20% = 15 pkt, mediana = 7,5, +20% = 0. Brak mediany: 7 pkt."""
+    lim = cena_max or BUDZET
+    if koszt_total <= KWOTA_PELNE:
+        kw = 20
+    else:
+        kw = max(0, 20 * (lim - koszt_total) / (lim - KWOTA_PELNE)) if lim > KWOTA_PELNE else 0
+    ratio = ppm / median if ppm and median else None
+    m2 = max(0, min(15, (1.2 - ratio) / 0.4 * 15)) if ratio else 7
+    return kw + m2, ratio
 
 
 def wielkosc_pts(rooms, area):
@@ -153,16 +191,22 @@ def wielkosc_pts(rooms, area):
 
 
 def score_pierwotny(r, info, median, stops, today, kc):
-    """Ocena mieszkania od dewelopera (lub apartamentu inwestycyjnego)."""
+    """Ocena mieszkania od dewelopera (lub apartamentu inwestycyjnego). median = mediana zł/m² ofert z budynków
+    od 2000 r. w dzielnicy."""
     inw = r.get("typ") == "inwestycyjny"
     k = koszt(r["price"], r["size"], "pierwotny", kc, stan_deweloperski=True, vat_netto_div=r.get("vat_div", 0))
     parts, notes = {}, []
-    parts["cena"], ratio = cena_pts(k["total"] / r["size"], median)
     t = transport(stops, info.get("lat"), info.get("lon"))
+    sl, sc = strefa(info.get("dzielnica"), t)
+    parts["cena"], ratio = cena_pts(k["total"], sc.get("cena_max"), (k["cena"] + k["wykonczenie"]) / r["size"], median)
+    if sl:
+        parts["strefa"] = sc.get("pkt", 0)
     parts["dojazd"] = t["pts"]
     parts["wielkosc"] = wielkosc_pts(r.get("rooms"), r["size"])
     parts["wiek"] = 10
-    parts["dodatki"] = 4 + (3 if r.get("gym") else 0)          # nowy budynek: winda standard
+    parts["dodatki"] = 4                                        # nowy budynek: winda standard
+    at = [dict(t="🏋 siłownia na osiedlu", p=4)] if r.get("gym") else []
+    parts["atuty"] = sum(a["p"] for a in at)
     z = okolica(info.get("lat"), info.get("lon"), parts, notes)
     pen = 0
     odd = info.get("oddanie")
@@ -176,10 +220,10 @@ def score_pierwotny(r, info, median, stops, today, kc):
     total = round(max(0, min(100, sum(parts.values()) - pen)))
     if t["ok"] is False:
         total = min(total, t["cap"])
-        notes.append("daleko od tramwaju/kolei" if t["cap"] > 25 else "bardzo daleko od tramwaju/kolei/PKM")
-    total = budzet_cap(total, k, notes)
+        notes.append(uwaga_dojazd(t))
+    total = budzet_cap(total, k, notes, sc.get("cena_max"), sl)
     return dict(score=total, parts={a: round(b) for a, b in parts.items()}, ratio=ratio, median=median,
-                tram=t["tram"], kolej=t["kolej"], pkm=t["pkm"], koszt=k, notes=notes, zycie=z)
+                tram=t["tram"], kolej=t["kolej"], pkm=t["pkm"], budowa=t["budowa"], strefa=sl, atuty=at, koszt=k, notes=notes, zycie=z)
 
 
 def stan_deweloperski(text):

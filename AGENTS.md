@@ -9,17 +9,22 @@ Właściciel (Michał) kupuje mieszkanie w Gdańsku razem z partnerką. Aplikacj
 codziennie zbiera oferty, a on przegląda raport na telefonie i komputerze. **Rozmawiaj z nim po polsku**,
 prosto i konkretnie. Przy każdej ofercie, o której mówisz, podawaj **adres i link** do ogłoszenia.
 
-## Kryteria użytkownika (stan na 2026-11; aktualne liczby w `app/config.json`)
+## Kryteria użytkownika (stan na 2026-12-17; aktualne liczby w `app/config.json`)
 
-- Budżet do 800 tys. zł koszt całkowity (najlepiej ok. 700 tys.), do ok. 17 000 zł/m².
+- Budżet zależy od **strefy** (`config.json` → `strefy`), koszt całkowity: najlepiej 600–700 tys.; 800 tys. tylko
+  na **Dolnym Tarasie** (strefa A: Wrzeszcz, Oliwa, Przymorze, Zaspa, Żabianka, Strzyża, Śródmieście, Aniołki,
+  Siedlce); do ok. 720 tys. do 10 min pieszo od tramwaju/SKM (B); reszta do ok. 650 tys. (C). Do ok. 17 000 zł/m².
+- Rynek wtórny tylko **ładnie urządzony** albo **wyraźnie tańszy** (zostają pieniądze na generalny remont).
 - Od 38 m², 2 pokoje (3 jeśli mieszkanie naprawdę dobre; większy metraż to plus).
 - Od 1. piętra (bez parteru), budynek od 2000 r. (im nowszy, tym lepiej).
-- **Dojazd:** do ~15 min pieszo do tramwaju albo SKM, ewentualnie blisko przyszłej PKM Południe
-  (Chełm, Orunia Górna, Maćkowy, Łostowice) lub nowej linii tramwajowej Rakoczego/Jaśkowa Dolina–Wrzeszcz.
-  Bez takiego dojazdu oferta nie może dostać werdyktu „warte obejrzenia”.
+- **Dojazd:** do ~15 min pieszo do tramwaju albo SKM albo budowanej linii tramwajowej Rakoczego/Jaśkowa
+  Dolina–Wrzeszcz. Planowana PKM Południe (Chełm, Orunia Górna, Maćkowy, Łostowice) to „naciągane” – zacznie
+  jeździć za 3–4 lata, w ocenie najwyżej 10 pkt i nie spełnia warunku dojazdu. Bez dojazdu tramwajem/SKM oferta
+  nie może dostać werdyktu „warte obejrzenia”.
 - Woli okolice z życiem (sklepy, lokale) niż „sypialnie”.
 - **Mocno chce halę garażową / garaż** (zima), ale nie skreśla ofert bez niej – miejsce można dokupić albo użyć
-  w negocjacjach. Dodatki na plus: komórka, winda, balkon, siłownia na osiedlu. Liczy się też wygląd wnętrza.
+  w negocjacjach. **Premiowane atuty:** siłownia/fitness na osiedlu, wyjątkowo duży taras/balkon/loggia, niski
+  czynsz (albo bez czynszu). Na plus też komórka, winda. Liczy się wygląd wnętrza.
 - Kupuje z kredytem (wkład 200 tys., 25 lat) – liczy się pełna własność z księgą wieczystą.
 - Koszt całkowity = cena + PCC 2% (wtórny) + prowizja 2% (gdy sprzedaje biuro) + wykończenie ok. 1600 zł/m²
   (stan deweloperski; realnie 2000–3000 zł/m²).
@@ -42,8 +47,9 @@ prosto i konkretnie. Przy każdej ofercie, o której mówisz, podawaj **adres i 
 6. **Jedna baza, jeden pisarz naraz:** `--chmura` pobiera i nadpisuje `db/mieszkania.db` w Storage. Nie
    uruchamiaj przebiegu, gdy inny trwa (laptop ok. 7:00, Mac 8:00, GitHub od 9:00/16:00 z opóźnieniami).
 7. **Nie zmieniaj kryteriów ani `config.json` bez prośby użytkownika.**
-8. Zanim zgłosisz „gotowe”: `python3 -I app/monitor.py --tylko-raport` (tryb lokalny) przechodzi, a skrypty
-   strony mają poprawną składnię (wyciągnij `<script>` z wygenerowanego HTML i `node --check`).
+8. Zanim zgłosisz „gotowe”: `python3 -I -m unittest discover -s tests` przechodzi, `python3 -I app/monitor.py
+   --tylko-raport` (tryb lokalny) przechodzi, a skrypty strony mają poprawną składnię (wyciągnij `<script>`
+   z wygenerowanego HTML i `node --check`). Przy zmianie oceny pokaż właścicielowi ranking „było/jest”.
 9. Po większej zmianie zaktualizuj `docs/STAN.md` (co gdzie działa, dziennik, otwarte sprawy).
 10. **Git:** commity po polsku, krótko i rzeczowo. Push do `main` tylko na prośbę użytkownika. Na Macu właściciela
    repo ma lokalną tożsamość (`michalszuryga`) i remote przez alias SSH `github-personal` – nie zmieniaj globalnej

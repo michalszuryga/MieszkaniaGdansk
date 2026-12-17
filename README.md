@@ -14,6 +14,8 @@ jakiekolwiek pobranie (crony GitHuba spóźniają się o wiele godzin i potrafi�
 Ocena opisów ogłoszeń: w tym samym workflow, Claude Code (`anthropics/claude-code-action`, model Sonnet)
 z sekretem `CLAUDE_CODE_OAUTH_TOKEN` (token z `claude setup-token`, subskrypcja właściciela – nie płatne API);
 instrukcja w `app/ocena_claude.md`. Krok z Claude nie widzi kluczy Supabase ani SMTP. Bez sekretu krok się pomija.
+Po kroku z Claude workflow sprawdza, że zmienił się tylko `dane/oceny_claude.json`, a same oceny mają poprawny
+format (`app/sprawdz_oceny.py`); inaczej przerywa przebieg. Strona Pages jest budowana w osobnym jobie ze świeżego checkoutu.
 Zniknięcie ogłoszenia: brak w przejrzanych stronach wyników nie wystarcza (starsze ogłoszenia spadają poza
 limit stron) – skrypt otwiera ogłoszenie i oznacza je jako zniknięte dopiero przy 404/410/„zablokowane”
 (`rynek_wtorny.still_live`, limit `sprawdz_znikniete_max` na przebieg).
@@ -66,13 +68,15 @@ Duplikaty tego samego mieszkania z kilku portali są łączone w jedną ofertę 
 |---|---|
 | `app/monitor.py` | punkt wejścia: pobieranie, zapis, raport, powiadomienia/mail |
 | `app/rynek_wtorny.py` | Otodom + trojmiasto.pl, łączenie duplikatów, statystyki przebiegu |
-| `app/ocena.py` | ocena 0–100 (cena, dojazd, wielkość, wiek, dodatki, okolica), koszt całkowity, rata |
+| `app/ocena.py` | ocena 0–100 (strefa A/B/C, cena = kwota + zł/m², dojazd, wielkość, wiek, dodatki, atuty, okolica), koszt całkowity, rata; strefy i budżety w `config.json` → `strefy` |
+| `app/sprawdz_oceny.py` | walidacja wyniku Claude w Actions |
+| `tests/test_ocena.py` | testy rankingu i bezpieczników: `python3 -I -m unittest discover -s tests` |
 | `app/rcn.py` | ceny transakcyjne z RCN: pobieranie (tabele `rcn_lokale`, `rcn_zapytania`), dopasowanie budynku i sprzedaży |
 | `app/zycie.py` | „życie okolicy” z OpenStreetMap (sypialnia / spokojnie / żywo / tętniąco) |
 | `app/dashboard.py` | raport HTML (`write` – plik lokalny, `write_web` – strona z logowaniem Supabase) |
 | `app/chmura.py` | wymiana plików z Supabase Storage (sama biblioteka standardowa) |
 | `app/config.json` | **kryteria użytkownika** (metraż, piętro, budżet, zł/m², kredyt, mediany dzielnic) |
-| `app/przystanki.json`, `app/pokoje.json` | przystanki tramwaj/SKM/PKM (też planowane), dane pomocnicze |
+| `app/przystanki.json`, `app/pokoje.json` | przystanki tramwaj/SKM/PKM (też planowane: `pkm_planowana`; budowany tramwaj: typ `tramwaj_budowa`), dane pomocnicze |
 | `db/supabase.sql` | tabele, uprawnienia (RLS) i bucket w Supabase |
 | `.github/workflows/pobieranie.yml` | zapasowe pobieranie + publikacja strony |
 | `docs/LAPTOP.md` | **konfiguracja laptopa domowego** (instrukcja dla agenta na tamtej maszynie) |

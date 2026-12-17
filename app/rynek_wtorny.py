@@ -538,6 +538,59 @@ def podejrzana_cena(r):
     return bool(r["price"] and r["area"] and (r["price"] / r["area"] < 7000 or r["price"] < 250000))
 
 
+SILOWNIA = re.compile(r"siłowni\w*|sal\w* fitness|strefa? fitness|klub fitness|\bgym\b")
+SILOWNIA_GDZIE = re.compile(r"na osiedlu|w budynku|dla mieszkańców|na terenie|osiedlow|częś\w* wspóln|dla lokatorów|w hali|w garażu|na parterze")
+SILOWNIA_PLENER = re.compile(r"siłowni\w* (plenerow|zewnętrzn|na świeżym)|street ?workout")
+TARAS_M2 = re.compile(r"(taras\w*|balkon\w*|loggi\w*|ogród\w*|ogródek\w*)[^.|\d]{0,30}?(\d{1,3}(?:[,.]\d{1,2})?)\s*(?:m2|m²|m\.?\s?kw|metr)")
+
+
+def atuty(r, low, extras):
+    """Atuty premiowane przez właściciela (opis + pola portalu): siłownia, duży taras/balkon/loggia, niski czynsz.
+    Zwraca (punkty -3…10, lista {t: tekst, p: punkty}, uwagi ostrzegawcze)."""
+    out, warn = [], []
+    m = None
+    for x in SILOWNIA.finditer(low):
+        okno = low[max(0, x.start() - 80):x.end() + 80]
+        if SILOWNIA_PLENER.search(okno):
+            m = m or "plener"
+        elif SILOWNIA_GDZIE.search(okno):
+            m = "osiedle"
+            break
+    if m == "osiedle":
+        out.append(dict(t="🏋 siłownia na osiedlu", p=4))
+    elif m == "plener":
+        out.append(dict(t="🏋 siłownia plenerowa", p=1))
+    sizes, area = [], r.get("area")
+    for x in TARAS_M2.finditer(low):
+        v = float(x.group(2).replace(",", "."))
+        if re.search(r"mieszk|lokal|powierzchn|pokój|pokoj|salon|kuchni|użytkow|sypialn", x.group(0)):
+            continue                    # „z balkonem, mieszkanie 47,5 m²” – to metraż mieszkania, nie balkonu
+        if area and v >= area:
+            continue
+        if 2 <= v <= 200 and not (x.group(1).startswith("ogr") and (r.get("floor") or 0) < 1):   # ogródek na parterze – nie
+            sizes.append((v, "taras" if x.group(1).startswith(("taras", "ogr")) else "loggia" if x.group(1).startswith("loggi") else "balkon"))
+    if sizes:
+        v, co = max(sizes)
+        if v >= 15:
+            out.append(dict(t=f"☀ {co} {v:g} m²".replace(".", ","), p=5))
+        elif v >= 8:
+            out.append(dict(t=f"☀ {co} {v:g} m²".replace(".", ","), p=3))
+    rent = r.get("rent")
+    bez = bool(re.search(r"bezczynszow|brak czynszu|bez czynszu", low))
+    rpm = rent / area if rent and area and 100 <= rent <= 3000 and rent / area >= 3 else None   # 1 zł/m² = błąd w ogłoszeniu
+    if bez or (rpm is not None and rpm <= 8):
+        out.append(dict(t="💰 bez czynszu" if bez and rpm is None else f"💰 czynsz {rpm:.1f} zł/m²".replace(".", ","), p=4))
+    elif rpm is not None and rpm <= 10:
+        out.append(dict(t=f"💰 czynsz {rpm:.1f} zł/m²".replace(".", ","), p=2))
+    elif rpm is None and re.search(r"nis\w* czynsz|czynsz\w* (jest )?(bardzo )?nis", low):
+        out.append(dict(t="💰 niski czynsz (wg opisu)", p=1))
+    pts = sum(a["p"] for a in out)
+    if rpm is not None and rpm >= 17:
+        pts -= 3
+        warn.append(f"wysoki czynsz {rpm:.0f} zł/m²")
+    return max(-3, min(10, pts)), out, warn
+
+
 def score(r, c, medians, stops, kc):
     """0–100: koszt za m² na tle mediany dzielnicy (35), dojazd (30), wielkość (15), wiek (10), dodatki (10), minus ryzyka."""
     extras = set(json.loads(r["extras"] or "[]"))
@@ -559,8 +612,12 @@ def score(r, c, medians, stops, kc):
     if plus_vat:
         notes.append(f"cena netto – z 23% VAT ok. {round(price / 1000)} tys. (lokal inwestycyjny)")
     cost_ppm = (k["total"] - extras_val) / r["area"] if r["area"] else None
-    parts["cena"], ratio = ocena.cena_pts(cost_ppm, med)
     t = ocena.transport(stops, r["lat"], r["lon"]) if r["lat"] and r["lon"] else ocena.transport(stops, None, None)
+    sl, sc = ocena.strefa(r["district"], t)
+    ppm = (k["cena"] + k["wykonczenie"] - extras_val) / r["area"] if r["area"] else None
+    parts["cena"], ratio = ocena.cena_pts(k["total"], sc.get("cena_max"), ppm, med)
+    if sl:
+        parts["strefa"] = sc.get("pkt", 0)
     parts["dojazd"] = t["pts"]
     if not (r["lat"] and r["lon"]):
         notes.append("brak położenia")
@@ -575,6 +632,15 @@ def score(r, c, medians, stops, kc):
     dod = (2 if extras & {"balcony", "terrace"} else 0) + (3 if has_parking else 0) + 3 + \
           (2 if "usable_room" in extras else 0)
     parts["dodatki"] = max(-5, min(10, dod))
+    parts["atuty"], at, warn = atuty(r, low, extras)
+    notes += warn
+    # do wyświetlenia: atuty premiowane osobno + zwykłe dodatki (punkty są w części „dodatki”)
+    if has_parking:
+        at.append(dict(t="🅿 parking" + (" w cenie" if extras_val else ""), p=0))
+    if "usable_room" in extras:
+        at.append(dict(t="📦 komórka", p=0))
+    if extras & {"balcony", "terrace"} and not any(a["t"].startswith("☀") for a in at):
+        at.append(dict(t="☀ " + ("taras" if "terrace" in extras else "balkon"), p=0))
     z = ocena.okolica(r["lat"], r["lon"], parts, notes) if r["lat"] and r["lon"] else None
     pen = 0
     if r["ownership"] and "cooperative" in r["ownership"]:
@@ -595,14 +661,14 @@ def score(r, c, medians, stops, kc):
     elif r.get("loc") == "nieznane":
         total = min(total, 80)
     if t["ok"] is False:
-        total = min(total, t["cap"])    # Twój warunek: komunikacja w zasięgu spaceru (pieszo do 1,6 km -> max 40, dalej max 25)
-        notes.append("daleko od tramwaju/kolei" if t["cap"] > 25 else "bardzo daleko od tramwaju/kolei/PKM")
-    total = ocena.budzet_cap(total, k, notes)
+        total = min(total, t["cap"])    # Twój warunek: tramwaj/SKM w zasięgu spaceru (sama PKM -> max 50, do 1,6 km -> 40, dalej 25)
+        notes.append(ocena.uwaga_dojazd(t))
+    total = ocena.budzet_cap(total, k, notes, sc.get("cena_max"), sl)
     if podejrzana_cena(r):
         total = 0                       # „300 m² za 300 tys.”, „59 m² za 119 900 zł” – błąd w ogłoszeniu, licytacja albo oszustwo
         notes.insert(0, "podejrzana cena – sprawdź ogłoszenie")
     return dict(score=total, parts={a: round(b) for a, b in parts.items()}, adj_ppm=cost_ppm, median=med,
-                ratio=ratio, tram=t["tram"], kolej=t["kolej"], pkm=t["pkm"], parking=has_parking, notes=notes, koszt=k, zycie=z)
+                ratio=ratio, tram=t["tram"], kolej=t["kolej"], pkm=t["pkm"], budowa=t["budowa"], strefa=sl, atuty=at, parking=has_parking, notes=notes, koszt=k, zycie=z)
 
 
 def passes(r, c, hard=True):
@@ -620,13 +686,28 @@ def passes(r, c, hard=True):
     return r["price"] / r["area"] <= (c["limit_zl_m2"] if hard else c["obserwuj_do_zl_m2"])
 
 
+def mediany_ofert(con, min_n=8):
+    """Mediana zł/m² ogłoszeń z budynków od 2000 r. (aktywnych i zniknętych) wg dzielnicy; „_gdansk” = całe miasto.
+    Porównanie z ofertami w nowszych budynkach, a nie z medianą transakcji całej dzielnicy (głównie stare bloki)."""
+    init_db(con)
+    by = {}
+    for d, p, a in con.execute("SELECT district, price, area FROM wt_listings WHERE details_ok=1 AND year>=2000 "
+                               "AND price>0 AND area>0"):
+        ppm = p / a
+        if 7000 <= ppm <= 30000:
+            by.setdefault(norm_district(d), []).append(ppm)
+            by.setdefault("_gdansk", []).append(ppm)
+    med = lambda v: sorted(v)[len(v) // 2]  # noqa: E731
+    out = {k: round(med(v)) for k, v in by.items() if k and len(v) >= min_n}
+    out.setdefault("_gdansk", 13453)
+    return out
+
+
 def build_view(con, cfg, today):
     """Grupy ogłoszeń (duplikaty z różnych portali razem) z oceną; do raportu i powiadomień."""
     init_db(con)
     c = cfg["rynek_wtorny"]
-    raw = cfg.get("mediany_dzielnic", {})
-    medians = {norm_district(k): v for k, v in raw.items() if v}
-    medians["_gdansk"] = raw.get("_gdansk", 13453)
+    medians = mediany_ofert(con)
     stops = load_stops()
     cols = [d[1] for d in con.execute("PRAGMA table_info(wt_listings)")]
     rows = [dict(zip(cols, x)) for x in con.execute("SELECT * FROM wt_listings WHERE details_ok=1")]
@@ -675,7 +756,7 @@ def build_view(con, cfg, today):
             floors=best["floors"], year=best["year"], district=best["district"], street=best["street"],
             rent=best["rent"], seller=best["seller"], score=best["score"], parts=best["parts"],
             ppm=best["price"] / best["area"], adj_ppm=best["adj_ppm"], median=best["median"], ratio=best["ratio"],
-            tram=best["tram"], kolej=best["kolej"], pkm=best["pkm"], loc=best.get("loc"), koszt=best["koszt"], zycie=best.get("zycie"),
+            tram=best["tram"], kolej=best["kolej"], pkm=best["pkm"], budowa=best["budowa"], strefa=best["strefa"], atuty=best["atuty"], loc=best.get("loc"), koszt=best["koszt"], zycie=best.get("zycie"),
             lat=best["lat"], lon=best["lon"], parking=best["parking"], notes=best["notes"],
             in_limit=passes(best, c, hard=True), first_seen=first, listed=listed, drop=drop, history=hist,
             sources=[dict(source=r["source"], url=r["url"], price=r["price"], seller=r["seller"], active=bool(r["active"]))
@@ -692,11 +773,12 @@ def to_review(view, cfg, today, path):
     cand = sorted(cand, key=lambda v: -v["score"])[:n]
     with open(path, "w", encoding="utf-8") as f:
         json.dump(dict(data=today, ogloszenia=[dict(key=v["key"], ocena_punktowa=v["score"], tytul=v["title"],
-                                                     cena=v["price"], metraz=v["area"], pokoje=v["rooms"], pietro=v["floor"],
+                                                     strefa=v.get("strefa"), atuty=[a["t"] for a in v.get("atuty") or []], cena=v["price"], metraz=v["area"], czynsz=v.get("rent"), pokoje=v["rooms"], pietro=v["floor"],
                                                      rok=v["year"], dzielnica=v["district"], ulica=v["street"],
                                                      dojazd=dict(tramwaj=v["tram"] and [v["tram"][1], round(v["tram"][0])],
                                                                  kolej=v["kolej"] and [v["kolej"][1], round(v["kolej"][0])],
                                                                  pkm_planowana=v["pkm"] and [v["pkm"][1], round(v["pkm"][0])],
+                                                                 tramwaj_w_budowie=v.get("budowa") and [v["budowa"][1], round(v["budowa"][0])],
                                                                  dokladnosc_polozenia=v.get("loc")),
                                                      zrodla=[s["url"] for s in v["sources"]], opis=v["descr"])
                                                 for v in cand]), f, ensure_ascii=False, indent=1)

@@ -47,11 +47,35 @@ Dokument przekazania dla nowych czatów i agentów. Czytaj po `AGENTS.md` i `REA
     najnowsze `TRAN_WERSJA_ID` (data wgrania) dla TERYT 2261. Gdy się zmieni, wszystkie obszary w `rcn_zapytania`
     są oznaczane do ponownego pobrania (60 na przebieg); bez zmian – tylko nowe obszary, zapas co 180 dni. Stan w
     tabeli `rcn_stan`. Jednorazowa analiza „ile można urwać” (`Analiza RCN 2026-12.html`, poza repo).
+  - **Poprawki z recenzji** (`docs/RECENZJA-2026-12.md`, szybkie wygrane + K1–K3, K5, K6, S1):
+    - Nowe kryteria oceny: strefy A/B/C (`config.json` → `strefy`: Dolny Taras / do 850 m do tramwaju-SKM /
+      reszta) z premią i własnym budżetem (800 / 720 / 650 tys.); planowana PKM najwyżej 10 pkt i nie spełnia
+      warunku dojazdu (sama PKM → ocena max 50); cena = kwota (20, pełne do 650 tys.) + zł/m² na tle mediany
+      **ofert z budynków od 2000 r.** w dzielnicy z własnej bazy (15; `rynek_wtorny.mediany_ofert`), zamiast
+      mediany transakcji z `mediany_dzielnic` (ta została tylko do kafelków w raporcie).
+    - Atuty (część „atuty” −3…10): siłownia na osiedlu +4 / plenerowa +1, taras-balkon-loggia ≥ 8 m² +3,
+      ≥ 15 m² +5 (metraż z opisu), czynsz ≤ 8 zł/m² +4, ≤ 10 +2, ≥ 17 −3 („wysoki czynsz”). Raport: kolumna
+      „Atuty” (zielone, sortowalna, w podpowiedzi rozbicie punktów) w Rynku wtórnym i Najlepszych, filtry
+      „z siłownią” i „z dużym tarasem”, strefa nad dojazdem. Instrukcja Claude zaktualizowana.
+    - Typ przystanku `tramwaj_budowa` (budowany tramwaj liczy się prawie jak tramwaj) – **lista przystanków
+      jeszcze pusta**.
+    - Ranking przed zmianą: 7 z 10 najlepszych to Orunia Górna/Łostowice/Niepołomicka z planowaną PKM (79–89 pkt);
+      po zmianie spadły na 35–55, a górę zajmują oferty do 650 tys. przy tramwaju i Siedlce/Wrzeszcz.
+    - Bezpieczeństwo Actions: odcisk plików przed/po kroku z Claude i walidacja ocen (`app/sprawdz_oceny.py`);
+      job z Pages ze świeżym checkoutem i jedynym prawem `pages: write`.
+    - Kopia dzienna bazy w Storage `db/kopie/mieszkania-RRRR-MM-DD.db` (zostaje 14).
+    - Fałszywe zniknięcia: Otodom tylko przy jawnym statusie/przekierowaniu; deweloperzy – bez zniknięć, gdy źródło
+      zwróciło < 60% wczorajszych lokali (błąd w „Problemach”). Obserwowane 404/410 = zniknięte, nie błąd.
+    - Błędy OSM nie są już kasowane; `integrity` dla skryptów z CDN; linki z ogłoszeń tylko http(s).
+    - Testy: `python3 -I -m unittest discover -s tests`.
 
 ## Znane pułapki
 
 - trojmiasto.pl zwraca 403 serwerom GitHuba – **nie obchodzić** (bez proxy/VPN/udawania przeglądarki).
-- Crony GitHuba potrafią się spóźnić o kilka–kilkanaście godzin i opuścić dzień.
+- Crony GitHuba potrafią się spóźnić o kilka–kilkanaście godzin i opuścić dzień. W publicznym repo GitHub
+  **wyłącza crony po 60 dniach bez commitów** – wtedy zapasowe pobieranie po cichu staje (włączyć w zakładce Actions).
+- Jeśli krok „Ocena – kontrola wyniku Claude” przerwie przebieg, sprawdź w logu listę zmienionych plików: może to
+  być wstrzyknięte polecenie z ogłoszenia albo nowy plik, który tworzy sama akcja Claude (wtedy dopisać wyjątek).
 - `gh` na Macu jest zalogowane na konto **służbowe** – workflow uruchamia ręcznie właściciel (przycisk „Run workflow”).
 - Murapol Stoczniova często skacze cenami ±20–25% (promocje) – nie traktować jako trwałej obniżki.
 - dane.gov.pl (rejestr cen ofertowych deweloperów) zawiera też sprzedane lokale bez statusu – tylko aktualizacja cen
@@ -84,8 +108,11 @@ Dokument przekazania dla nowych czatów i agentów. Czytaj po `AGENTS.md` i `REA
    gdy RCN dogoni daty zniknięć (ogłoszenia śledzimy od 2026-11, a rejestr kończy się na 01.2026). Do rozważenia:
    lepsze dopasowanie budynku dla ogłoszeń bez numeru (np. numer z opisu), ograniczenie listy aktów, jeśli raport.json
    urośnie za bardzo.
-3. **Recenzja projektu** – gotowa: `docs/RECENZJA-2026-12.md` (bez commita). Właściciel ma ją przeczytać i wybrać,
-   co wdrażamy. Analiza „ile urwać z ceny” (RCN): `Analiza RCN 2026-12.html` poza repo.
+3. **Recenzja projektu** (`docs/RECENZJA-2026-12.md`): zrobione szybkie wygrane i nowe kryteria (K1–K3, K5, K6, S1).
+   Do zrobienia: **przystanki budowanego tramwaju na Morenę** (typ `tramwaj_budowa` w `app/przystanki.json` –
+   przebieg/przystanki od właściciela albo z OSM), dostrojenie wag po tygodniu oglądania („było/jest”),
+   blokada zapisu bazy (W2, razem z laptopem domowym), uczciwy User-Agent (S2), szum deweloperów (S5),
+   lżejsza strona na telefon (S6), funkcje F1–F8. Analiza RCN: `Analiza RCN 2026-12.html` poza repo.
 4. Laptop domowy wg `docs/LAPTOP.md` – wtedy chmura nie zależy od Maca.
 5. Do sprawdzenia przez właściciela: logowanie partnerki na stronie; czy lista ulubionych w chmurze zgadza się
    z lokalną (ew. nowsza kopia przez „Moja lista → Wczytaj kopię”).

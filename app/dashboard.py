@@ -29,7 +29,7 @@ th{position:sticky;top:0;background:var(--card);cursor:pointer;user-select:none;
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}tr:last-child td{border-bottom:none}
 a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
 .down{color:var(--down);font-weight:600}.up{color:var(--up)}.chip{background:var(--chip);border-radius:20px;padding:1px 8px;font-size:12px;white-space:nowrap}
-.chip.inw{background:var(--acc);color:var(--bg)}.chip.gym{background:var(--down);color:var(--bg)}.chip.warn{color:var(--up)}
+.chip.inw{background:var(--acc);color:var(--bg)}.chip.gym{background:var(--down);color:var(--bg)}.chip.warn{color:var(--up)}.chip.at{color:var(--down);border:1px solid var(--down);background:none}
 .over{opacity:.5}.list li{margin:3px 0}.err{color:var(--up)}
 svg.sp{vertical-align:middle}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 4px}.tabs button{font:inherit;font-weight:600;padding:7px 14px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--mut);cursor:pointer}
@@ -79,8 +79,8 @@ textarea.note{width:100%;min-width:220px;font:inherit;font-size:12.5px;border:1p
  <label><input type="checkbox" id="bLim"> tylko w limicie</label>
  <label class="rng">Pokaż oferty od <input type="range" id="bMin" min="0" max="100" step="5" value="0"> <b id="bMinV">0</b> pkt</label>
  <label><input type="checkbox" id="bInw"> pokaż apartamenty inwestycyjne</label><span class="mut" id="bCount"></span></div>
-<div class="tablebox"><table><thead><tr><th></th><th data-s="score" class="n">Ocena</th><th data-s="title">Oferta</th><th data-s="price" class="n">Cena</th><th data-s="rata" class="n">Rata</th><th data-s="area" class="n">m²</th><th data-s="rooms" class="n">Pok.</th><th data-s="floor" class="n">Piętro</th><th data-s="since" class="n">W ofercie od</th><th data-s="district">Gdzie</th><th data-s="dist">Dojazd</th><th>Uwagi</th></tr></thead><tbody id="tb-best"></tbody></table></div>
-<p class="mut">Ocena 0–100 jest liczona tak samo dla obu rynków: koszt za m² (z PCC/prowizją albo wykończeniem) na tle mediany transakcji w dzielnicy (35 pkt), dojazd do tramwaju/kolei/przyszłej PKM (30), wielkość (15), wiek budynku (10), dodatki (10), minus ryzyka. Dojazd liczony jako prawdziwa droga piesza z OpenStreetMap (80 m ≈ 1 min; „≈” przy minutach = szacunek z linii prostej × 1,3, gdy trasy jeszcze nie policzono): tramwaj/SKM do 6 min (500 m) = 30, do 11 min (850 m) = 24, do 15 min (1,2 km) = 15; planowana PKM Południe odpowiednio 27 / 22 / 13; blisko obu +4. Dalej niż 15 min od wszystkiego – ocena najwyżej 40, a dalej niż ok. 20 min (1,6 km) – najwyżej 25. Winda przyjęta jako standard (szukamy względnie nowych budynków). Życie okolicy (OpenStreetMap: lokale, sklepy, park, kino w promieniu 1 km): sypialnia −8, spokojnie −3, żywo +3, tętniąco +6 – widać w kolumnie Dojazd jako „okolica: …”. Położenie niepewne (np. długa ulica bez numeru): najwyżej 60; werdykt „odpuść”: najwyżej 40; „warte obejrzenia”: +5.</p>
+<div class="tablebox"><table><thead><tr><th></th><th data-s="score" class="n">Ocena</th><th data-s="title">Oferta</th><th data-s="price" class="n">Cena</th><th data-s="rata" class="n">Rata</th><th data-s="area" class="n">m²</th><th data-s="rooms" class="n">Pok.</th><th data-s="floor" class="n">Piętro</th><th data-s="since" class="n">W ofercie od</th><th data-s="district">Gdzie</th><th data-s="dist">Dojazd</th><th data-s="atp">Atuty</th><th>Uwagi</th></tr></thead><tbody id="tb-best"></tbody></table></div>
+<p class="mut">Ocena 0–100 jest liczona tak samo dla obu rynków. <b>Strefa</b>: A – Dolny Taras (Wrzeszcz, Oliwa, Przymorze, Zaspa, Żabianka, Strzyża, Śródmieście, Aniołki, Siedlce) +10 pkt i budżet 800 tys.; B – do 850 m pieszo (≈11 min) do tramwaju/SKM albo budowanego tramwaju +5 i budżet 720 tys.; C – reszta, w tym sama planowana PKM, budżet 650 tys. Koszt całkowity ponad budżet strefy – ocena najwyżej 50, ponad budżet +5% – najwyżej 35. <b>Cena</b> (35): kwota (20 – pełne do 650 tys. kosztu całkowitego, zero przy budżecie strefy) + zł/m² na tle mediany ofert z budynków od 2000 r. w dzielnicy (15). <b>Dojazd</b> (30) – prawdziwa droga piesza z OpenStreetMap (80 m ≈ 1 min; „≈” = szacunek z linii prostej × 1,3): tramwaj/SKM do 6 min (500 m) = 30, do 11 min (850 m) = 24, do 15 min (1,2 km) = 15; budowany tramwaj 26 / 20 / 12; planowana PKM Południe tylko 10 / 8 / 5 i nie spełnia warunku dojazdu. Dalej niż 15 min od tramwaju/SKM: sama PKM – najwyżej 50, inaczej najwyżej 40, a dalej niż ok. 20 min (1,6 km) – najwyżej 25. Wielkość (15), wiek budynku (10), dodatki (10: parking, komórka, balkon; winda przyjęta jako standard). <b>Atuty</b> (−3…10, zielone): siłownia na osiedlu +4 (plenerowa +1), taras/balkon/loggia od 8 m² +3, od 15 m² +5, czynsz do 8 zł/m² lub bez czynszu +4, do 10 zł/m² +2, „niski czynsz” w opisie +1; czynsz od 17 zł/m² −3. Życie okolicy (OpenStreetMap, 1 km): sypialnia −8, spokojnie −3, żywo +3, tętniąco +6. Położenie niepewne (np. długa ulica bez numeru): najwyżej 60; werdykt „odpuść”: najwyżej 40; „warte obejrzenia”: +5.</p>
 </div>
 
 <div id="view-dev" class="view" hidden>
@@ -117,8 +117,8 @@ textarea.note{width:100%;min-width:220px;font:inherit;font-size:12.5px;border:1p
 <div class="bar"><input type="search" id="wQ" placeholder="Szukaj: tytuł, ulica, dzielnica albo link/numer ogłoszenia…"><select id="wAdd"><option value="">Dodane: kiedykolwiek</option><option value="n">nieprzejrzane (NOWE/TANIEJ)</option><option value="0">dzisiaj</option><option value="2">ostatnie 3 dni</option><option value="6">ostatnie 7 dni</option><option value="13">ostatnie 14 dni</option></select><select id="wDist"><option value="">Wszystkie dzielnice</option></select>
  <label class="rng">Pokaż oferty od <input type="range" id="wMin" min="0" max="100" step="5" value="0"> <b id="wMinV">0</b> pkt</label>
  <select id="wDj"><option value="">Dojazd: każdy</option><option value="800">do 10 min pieszo</option><option value="1200">do 15 min pieszo</option></select>
- <label><input type="checkbox" id="wLim"> tylko w limicie</label><label><input type="checkbox" id="wHid" checked> ukryj odrzucone</label><span class="mut" id="wCount"></span></div>
-<div class="tablebox"><table><thead><tr><th></th><th data-s="score" class="n">Ocena</th><th data-s="title">Ogłoszenie</th><th data-s="price" class="n">Cena</th><th data-s="ppm" class="n">zł/m²</th><th data-s="rata" class="n">Rata</th><th data-s="area" class="n">m²</th><th data-s="rooms" class="n">Pok.</th><th data-s="floor" class="n">Piętro</th><th data-s="year" class="n">Rok</th><th data-s="district">Gdzie</th><th data-s="dist">Dojazd</th><th>Dodatki i uwagi</th><th data-s="since" class="n">W ofercie od</th><th></th></tr></thead><tbody id="tb-wt"></tbody></table></div>
+ <label><input type="checkbox" id="wLim"> tylko w limicie</label><label><input type="checkbox" id="wGym"> z siłownią</label><label><input type="checkbox" id="wTar"> z dużym tarasem/balkonem</label><label><input type="checkbox" id="wHid" checked> ukryj odrzucone</label><span class="mut" id="wCount"></span></div>
+<div class="tablebox"><table><thead><tr><th></th><th data-s="score" class="n">Ocena</th><th data-s="title">Ogłoszenie</th><th data-s="price" class="n">Cena</th><th data-s="ppm" class="n">zł/m²</th><th data-s="rata" class="n">Rata</th><th data-s="area" class="n">m²</th><th data-s="rooms" class="n">Pok.</th><th data-s="floor" class="n">Piętro</th><th data-s="year" class="n">Rok</th><th data-s="district">Gdzie</th><th data-s="dist">Dojazd</th><th data-s="atp">Atuty</th><th>Uwagi</th><th data-s="since" class="n">W ofercie od</th><th></th></tr></thead><tbody id="tb-wt"></tbody></table></div>
 <p class="mut">Duplikaty z różnych portali są połączone (najtańsze źródło na górze). ✕ ukrywa ogłoszenie w tej przeglądarce. Położenie z portali bywa przybliżone – takie ogłoszenia mają dopisek przy uwagach i ocenę najwyżej 60–80.</p>
 <h2>Zniknęły z ogłoszeń (30 dni)</h2><ul class="list" id="wGone"></ul>
 </div>
@@ -165,12 +165,15 @@ function rata(total){if(!total)return null;const kw=Math.max(0,total-K.wk),i=K.p
 const kosztTip=k=>k?`cena ${fmt(k.cena)}${k.pcc?' + PCC '+fmt(k.pcc):''}${k.prowizja?' + prowizja '+fmt(k.prowizja):''}${k.wykonczenie?' + wykończenie '+fmt(k.wykonczenie):''} = ${fmt(k.total)} zł`:'';
 
 // ---------- dane
+const atp=x=>(x.atuty||[]).reduce((a,b)=>a+(b.p||0),0);
+// atuty (zielone): siłownia, duży taras, niski czynsz, parking…; w podpowiedzi rozbicie punktów
+const atutyHtml=x=>{const a=x.atuty||[];if(!a.length)return '';const pk=a.filter(b=>b.p);const tt=pk.length?'atuty +'+atp(x)+': '+pk.map(b=>b.t.replace(/^\S+ /,'')+' +'+b.p).join(', '):'';return a.map(b=>`<span class="chip at"${tt?` title="${esc(tt)}"`:''}>${esc(b.t)}</span>`).join(' ')};
 const P=D.flats.filter(r=>r.active).map(r=>{const h=r.history;const first=h.length?h[0][1]:null;let last=null;
  for(let i=h.length-1;i>0;i--){if(h[i][1]!==h[i-1][1]){last={d:h[i][0],p:h[i][1],prev:h[i-1][1]};break}}
- return Object.assign(r,{id:'p:'+r.key,kind:'p',ppm:r.price?r.price/r.size:null,netto:r.price?r.price/1.23:null,ppmn:r.price?r.price/1.23/r.size:null,
+ return Object.assign(r,{id:'p:'+r.key,kind:'p',atuty:r.atuty||[],atp:atp(r),ppm:r.price?r.price/r.size:null,netto:r.price?r.price/1.23:null,ppmn:r.price?r.price/1.23/r.size:null,
   chg:first&&r.price?r.price/first-1:null,last,lastchg:last?last.d:'',title:r.investment+' – '+r.name,url:r.dev_url||'',area:r.size,
   dist:Math.min(r.tram?r.tram[0]:1e9,r.kolej?r.kolej[0]:1e9)})});
-const W=(D.wt||[]).map(x=>Object.assign(x,{id:'w:'+x.key,kind:'w',url:x.sources[0].url,ppm:x.price/x.area,dist:Math.min(x.tram?x.tram[0]:1e9,x.kolej?x.kolej[0]:1e9),notes:x.notes||[]}));
+const W=(D.wt||[]).map(x=>Object.assign(x,{id:'w:'+x.key,kind:'w',url:x.sources[0].url,ppm:x.price/x.area,dist:Math.min(x.tram?x.tram[0]:1e9,x.kolej?x.kolej[0]:1e9,x.budowa?x.budowa[0]:1e9),notes:x.notes||[],atuty:x.atuty||[],atp:atp(x)}));
 const adr=x=>x.kind==='p'?[x.investment+(x.name?' – '+x.name:''),x.district].filter(Boolean).join(', '):([x.street,x.district].filter(Boolean).join(', ')||'(adres nieznany)');
 const tlink=x=>x.kind==='p'?`<a href="${uu(x.url)}" target="_blank"><b>${esc(adr(x))}</b></a>`:`<a href="${uu(x.url)}" target="_blank"><b>${esc(adr(x))}</b></a> <span class="mut">– ${esc((x.title||'').slice(0,70))}</span>`;
 const recalc=()=>{P.concat(W).forEach(x=>x.rata=x.koszt?rata(x.koszt.total):null)};recalc();
@@ -339,7 +342,9 @@ function spark(h){if(!h||h.length<2)return'';const Wd=90,H=22,ps=h.map(x=>x[1]),
 const walkTxt=t=>{const mi=Math.max(1,Math.round(t[0]/80));return `<span title="pieszo ${Math.round(t[0])} m${t[3]?' (trasa OpenStreetMap)':' – szacunek'}, w linii prostej ${Math.round(t[2]??t[0])} m">${t[3]?'':'≈'}${mi} min</span>`};
 const ZYC={'sypialnia':'#b3412e','spokojnie':'#a07a2c','żywo':'#3c7d6e','tętniąco':'#1f7a4d'};
 const zycieTxt=z=>z?`<span style="color:${ZYC[z.kat]};font-weight:600" title="życie okolicy (OpenStreetMap, 1 km): indeks ${z.ind}; ${z.lokale} lokali, ${z.sklepy} sklepów${z.park?', park do 500 m':''}">okolica: ${z.kat}</span> <span class="mut">${z.lokale} lok.${z.park?' · park':''}</span>`:'';
-const dojazd=x=>[zycieTxt(x.zycie),x.tram&&x.tram[0]<2000?`tramwaj ${esc(x.tram[1])} ${walkTxt(x.tram)}`:'',x.kolej&&x.kolej[0]<2000?`kolej ${esc(x.kolej[1].replace('Gdańsk ',''))} ${walkTxt(x.kolej)}`:'',x.pkm&&x.pkm[0]<1600?`${esc(x.pkm[1].replace(' (planowana)',''))} ${walkTxt(x.pkm)} (plan.)`:''].filter(Boolean).join('<br>')||'<span class="mut">daleko</span>';
+const dojazd0=x=>([zycieTxt(x.zycie),x.tram&&x.tram[0]<2000?`tramwaj ${esc(x.tram[1])} ${walkTxt(x.tram)}`:'',x.kolej&&x.kolej[0]<2000?`kolej ${esc(x.kolej[1].replace('Gdańsk ',''))} ${walkTxt(x.kolej)}`:'',x.budowa&&x.budowa[0]<1600?`tramwaj w budowie ${esc(x.budowa[1])} ${walkTxt(x.budowa)}`:'',x.pkm&&x.pkm[0]<1600?`${esc(x.pkm[1].replace(' (planowana)',''))} ${walkTxt(x.pkm)} (plan.)`:''].filter(Boolean).join('<br>')||'<span class="mut">daleko</span>');
+const STREFA={A:'strefa A – Dolny Taras',B:'strefa B – blisko tramwaju/SKM',C:'strefa C – peryferia / tylko PKM'};
+const dojazd=x=>(x.strefa?`<span class="chip${x.strefa==='A'?' at':x.strefa==='C'?' warn':''}" title="budżet i premia zależą od strefy (config.json → strefy)">${STREFA[x.strefa]}</span><br>`:'')+dojazd0(x);
 const sortState={};
 function sorter(tbId,def,defDir,render){sortState[tbId]={k:def,d:defDir};document.querySelectorAll(`#${tbId}`).forEach(tb=>tb.closest('table').querySelectorAll('th[data-s]').forEach(th=>th.onclick=()=>{const s=sortState[tbId],k=th.dataset.s;s.d=s.k===k?-s.d:(['title','name','investment','district','lastchg','first_seen','oddanie','since'].includes(k)?1:-1);s.k=k;render()}))}
 // „nie podoba mi się” zawsze na końcu listy, niezależnie od sortowania
@@ -355,14 +360,14 @@ function renderBest(){const ry=$('bRyn').value,pk=$('bPok').value,inw=$('bInw').
  const ad=$('bAdd').value;v=v.filter(x=>addOk(x,ad)&&(x.score??0)>=bm&&(!ry||x.kind===ry)&&(!pk||(pk==='2'?x.rooms===2:(x.rooms||0)>=3)));
  v=doSort(v,'tb-best').slice(0,ad?1e9:n);$('bCount').textContent=v.length+' ofert';
  $('tb-best').innerHTML=v.map(x=>`<tr class="${x.in_limit?'':'over'}"><td>${favBtn(x)}</td><td class="n">${scBadge(x)}</td><td class="tt">${tlink(x)}<div class="src">${x.kind==='p'?(isInw(x)?'apartament inwestycyjny':'od dewelopera'):'rynek wtórny · '+x.sources.map(s=>s.source).join(', ')}${x.year?' · '+x.year+' r.':''}</div>${rcnBox(x)}${x.review?`<div class="rev"><b>Claude – ${esc(x.review.verdict||'')}:</b> ${esc(x.review.text)}</div>`:''}</td>
-  <td class="n">${fmt(x.price)}</td>${rataCell(x)}<td class="n">${x.area.toFixed(1)}</td><td class="n">${x.rooms??'?'}</td><td class="n">${x.floor??'?'}</td>${sinceCell(x)}<td class="wr">${esc(x.district||'')}</td><td class="src wr">${dojazd(x)}</td><td class="wr">${(x.kind==='p'?(x.snotes||[]):x.notes).map(n=>`<span class="chip warn">${esc(n)}</span>`).join(' ')}${x.gym?' <span class="chip gym">siłownia</span>':''}</td></tr>`).join('')}
+  <td class="n">${fmt(x.price)}</td>${rataCell(x)}<td class="n">${x.area.toFixed(1)}</td><td class="n">${x.rooms??'?'}</td><td class="n">${x.floor??'?'}</td>${sinceCell(x)}<td class="wr">${esc(x.district||'')}</td><td class="src wr">${dojazd(x)}</td><td class="wr">${atutyHtml(x)}</td><td class="wr">${(x.kind==='p'?(x.snotes||[]):x.notes).map(n=>`<span class="chip warn">${esc(n)}</span>`).join(' ')}</td></tr>`).join('')}
 
 // ---------- deweloperzy / apartamenty
 // uwagi do mieszkania od dewelopera: ryzyka, cena na tle dzielnicy, negocjacje, udogodnienia
 function uwagiDev(r){const c=[],ch=(t,k='',tt='')=>c.push(`<span class="chip ${k}"${tt?` title="${esc(tt)}"`:''}>${esc(t)}</span>`);
  (r.snotes||[]).filter(n=>!n.startsWith('apartament')).forEach(n=>ch(n,'warn'));
  if(r.status==='reserved')ch('rezerwacja','warn');
- if(r.ratio){const p=Math.round((r.ratio-1)*100);ch(`${p>0?'+':''}${p}% vs dzielnica`,p<=-5?'down':p>=15?'warn':'','koszt za m² z wykończeniem na tle mediany transakcji w dzielnicy')}
+ if(r.ratio){const p=Math.round((r.ratio-1)*100);ch(`${p>0?'+':''}${p}% vs dzielnica`,p<=-5?'down':p>=15?'warn':'','zł/m² z wykończeniem na tle mediany ofert z budynków od 2000 r. w dzielnicy')}
  if(r.koszt&&r.koszt.wykonczenie)ch(`+ wykończenie ok. ${Math.round(r.koszt.wykonczenie/1000)} tys.`,'','stan deweloperski: przyjęte '+fmt(r.koszt.wykonczenie/r.size)+' zł/m²');
  if(r.chg!=null&&r.chg<=-0.02)ch(`obniżka ${pct(r.chg)} od 1. ceny`,'down');else if(r.chg!=null&&r.chg>=0.05)ch(`podwyżka ${pct(r.chg)} od 1. ceny`,'warn');
  const since=r.listed||r.listedPre;if(since&&(day(D.today)-day(since))/864e5>180)ch('długo w ofercie – negocjuj','','w ofercie ponad pół roku');
@@ -411,16 +416,16 @@ function renderInvs(){IVL.forEach(i=>i.fav=FAVI[i.name]?1:0);const ty=$('iTyp').
 
 // ---------- rynek wtórny
 fillSel('wDist',[...new Set(wtAct.map(v=>v.district).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pl')));
-function renderWt(){const q=$('wQ').value,dd=$('wDist').value,mn=+$('wMin').value,_w=($('wMinV').textContent=mn),dj=+$('wDj').value||0,lim=$('wLim').checked,ad=$('wAdd').value,hid=$('wHid').checked;
- let v=wtAct.filter(x=>x.score>=mn&&(!lim||x.in_limit)&&addOk(x,ad)&&(!dd||x.district===dd)&&(!dj||x.dist<=dj)&&(!hid||!HID[x.key])&&qHit(x,(x.title||'')+' '+(x.street||'')+' '+(x.district||''),q));
+function renderWt(){const q=$('wQ').value,dd=$('wDist').value,mn=+$('wMin').value,_w=($('wMinV').textContent=mn),dj=+$('wDj').value||0,lim=$('wLim').checked,ad=$('wAdd').value,hid=$('wHid').checked,gym=$('wGym').checked,tar=$('wTar').checked;
+ let v=wtAct.filter(x=>x.score>=mn&&(!gym||x.atuty.some(a=>a.t.includes('siłownia na'))) &&(!tar||x.atuty.some(a=>a.p&&a.t.startsWith('☀')))&&(!lim||x.in_limit)&&addOk(x,ad)&&(!dd||x.district===dd)&&(!dj||x.dist<=dj)&&(!hid||!HID[x.key])&&qHit(x,(x.title||'')+' '+(x.street||'')+' '+(x.district||''),q));
  v=doSort(v,'tb-wt');$('wCount').textContent=v.length+' ogłoszeń';
  $('tb-wt').innerHTML=v.map(x=>{const srcs=x.sources.map(s=>`<a href="${uu(s.url)}" target="_blank">${s.source}</a>${s.seller?' · '+esc(String(s.seller).slice(0,22)):''}${x.sources.length>1?' '+fmt(s.price):''}`).join('<br>');
   const pc=x.ratio?Math.round((x.ratio-1)*100):null;
-  const chips=[x.pinned?'<span class="chip" title="dodane ręcznie (config: rynek_wtorny.obserwowane) – pokazywane mimo filtrów">dodane ręcznie</span>':'',x.parking?'<span class="chip">parking</span>':'',...x.notes.map(n=>`<span class="chip warn">${esc(n)}</span>`),x.drop&&x.drop.now<x.drop.prev?`<span class="chip down">obniżka ${pct(x.drop.now/x.drop.prev-1)}</span>`:'',ago(x.first_seen,3)&&x.first_seen!==D.wtFirst?'<span class="chip">nowe</span>':''].join(' ');
+  const chips=[x.pinned?'<span class="chip" title="dodane ręcznie (config: rynek_wtorny.obserwowane) – pokazywane mimo filtrów">dodane ręcznie</span>':'',...x.notes.map(n=>`<span class="chip warn">${esc(n)}</span>`),x.drop&&x.drop.now<x.drop.prev?`<span class="chip down">obniżka ${pct(x.drop.now/x.drop.prev-1)}</span>`:'',ago(x.first_seen,3)&&x.first_seen!==D.wtFirst?'<span class="chip">nowe</span>':''].join(' ');
   return `<tr class="${x.in_limit?'':'over'}"><td>${favBtn(x)}</td><td class="n">${scBadge(x)}</td><td class="tt">${tlink(x)}<div class="src">${srcs}</div>${rcnBox(x)}${x.review?`<div class="rev"><b>Claude – ${esc(x.review.verdict||'')}:</b> ${esc(x.review.text)}</div>`:''}</td>
-  <td class="n">${fmt(x.price)}</td><td class="n">${fmt(x.ppm)}${pc!=null?`<span class="net ${pc<0?'down':pc>8?'up':''}" title="koszt za m² (z PCC/prowizją/wykończeniem, bez parkingu) vs mediana transakcji w dzielnicy">${pc>0?'+':''}${pc}% vs dzielnica</span>`:''}</td>${rataCell(x)}
+  <td class="n">${fmt(x.price)}</td><td class="n">${fmt(x.ppm)}${pc!=null?`<span class="net ${pc<0?'down':pc>8?'up':''}" title="zł/m² (z wykończeniem, bez parkingu) vs mediana ofert z budynków od 2000 r. w dzielnicy">${pc>0?'+':''}${pc}% vs dzielnica</span>`:''}</td>${rataCell(x)}
   <td class="n">${x.area.toFixed(1)}</td><td class="n">${x.rooms??'?'}</td><td class="n">${x.floor??'?'}${x.floors?'/'+x.floors:''}</td><td class="n">${x.year??'?'}</td>
-  <td class="wr">${esc(x.district||'')}<div class="src">${esc(x.street||'')}</div></td><td class="src wr">${dojazd(x)}</td><td class="wr">${chips}</td>${sinceCell(x)}<td><button class="ib" data-hide="${x.key}" title="Ukryj">✕</button></td></tr>`}).join('')}
+  <td class="wr">${esc(x.district||'')}<div class="src">${esc(x.street||'')}</div></td><td class="src wr">${dojazd(x)}</td><td class="wr">${atutyHtml(x)}</td><td class="wr">${chips}</td>${sinceCell(x)}<td><button class="ib" data-hide="${x.key}" title="Ukryj">✕</button></td></tr>`}).join('')}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-hide]');if(!b)return;HID[b.dataset.hide]=1;LS.set('wtHidden',HID);renderWt();renderBest()});
 $('wGone').innerHTML=W.filter(x=>!x.active&&x.gone_date&&ago(x.gone_date,30)).sort((a,b)=>b.gone_date.localeCompare(a.gone_date)).slice(0,40).map(x=>`<li><span class="mut">${x.gone_date}</span> · <a href="${uu(x.url)}" target="_blank">${esc(x.title)}</a> · ${x.area.toFixed(1)} m², ostatnio ${fmt(x.price)} zł${soldTxt(x)?' · '+soldTxt(x):''}</li>`).join('')||'<li class="mut">Nic.</li>';
 
@@ -498,7 +503,7 @@ sorter('tb-best','score',-1,renderBest);sorter('tb-dev','score',-1,renderDev);so
 ['dQ','dInv','dPok','dLim','dGym'].forEach(id=>$(id).addEventListener('input',renderDev));
 ['aInv','aLim'].forEach(id=>$(id).addEventListener('input',renderInw));
 $('iTyp').value=LS.get('invTyp','m');$('iTyp').addEventListener('input',renderInvs);
-['wQ','wDist','wMin','wDj','wLim','wAdd','wHid'].forEach(id=>$(id).addEventListener('input',renderWt));
+['wQ','wDist','wMin','wDj','wLim','wAdd','wHid','wGym','wTar'].forEach(id=>$(id).addEventListener('input',renderWt));
 ['mDev','mWt','mMin','mTram','mFav'].forEach(id=>$(id).addEventListener('input',renderMap));
 ['kWk','kPr','kLa'].forEach(id=>$(id).addEventListener('input',()=>{K={wk:+$('kWk').value||0,pr:+$('kPr').value||0,la:+$('kLa').value||25};LS.set('kredyt',K);recalc();renderAll()}));
 function renderRataInfo(){
