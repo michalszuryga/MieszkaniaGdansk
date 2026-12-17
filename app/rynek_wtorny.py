@@ -420,9 +420,11 @@ def collect_and_store(con, cfg, today):
             details_ok = 0
         else:
             details_ok = row[0]
+            # tytuł i adres (slug) biura często zmieniają – odświeżamy, żeby raport i wyszukiwarka pokazywały aktualne
             con.execute("""UPDATE wt_listings SET price=?, area=COALESCE(?, area), rooms=COALESCE(?, rooms),
-                           floor=COALESCE(?, floor), last_seen=?, gone_date=NULL, active=1 WHERE key=?""",
-                        (f["price"], f.get("area"), f.get("rooms"), f.get("floor"), today, key))
+                           floor=COALESCE(?, floor), title=COALESCE(NULLIF(?, ''), title), url=COALESCE(NULLIF(?, ''), url),
+                           last_seen=?, gone_date=NULL, active=1 WHERE key=?""",
+                        (f["price"], f.get("area"), f.get("rooms"), f.get("floor"), f.get("title"), f.get("url"), today, key))
         if f.get("listed"):
             con.execute("UPDATE wt_listings SET listed=? WHERE key=? AND (listed IS NULL OR listed>?)",
                         (f["listed"], key, f["listed"]))
