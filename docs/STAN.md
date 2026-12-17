@@ -63,7 +63,9 @@ Dokument przekazania dla nowych czatów i agentów. Czytaj po `AGENTS.md` i `REA
       Jaśkowa Dolina/Rakoczego, Jaśkowa Dolina/Wileńska, Wileńska/Morenowa, Wileńska–Dolina Królewska,
       Dolina Królewska/Sobieskiego, Sobieskiego/Traugutta, Bohaterów Getta Warszawskiego). Poprawić, gdy będą
       oficjalne.
-    - Parametry PKM w `config.json` → `ocena.pkm_pkt` i `ocena.pkm_limit` (domyślnie 10/8/5 pkt, limit 50).
+    - Parametry PKM w `config.json` → `ocena.pkm_pkt` i `ocena.pkm_limit`. Na prośbę właściciela złagodzone
+      z 10/8/5 pkt i limitu 50 do **18/14/9 pkt i limitu 65** (tanie oferty przy PKM wracają na ok. 60–70 pkt,
+      drogie peryferia nadal nisko przez budżet strefy C).
     - Moja lista: kolumny „Dojazd” (ze strefą) oraz „Atuty i uwagi”.
     - Ranking przed zmianą: 7 z 10 najlepszych to Orunia Górna/Łostowice/Niepołomicka z planowaną PKM (79–89 pkt);
       po zmianie spadły na 35–55, a górę zajmują oferty do 650 tys. przy tramwaju i Siedlce/Wrzeszcz.

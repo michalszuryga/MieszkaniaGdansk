@@ -19,7 +19,8 @@ prosto i konkretnie. Przy każdej ofercie, o której mówisz, podawaj **adres i 
 - Od 1. piętra (bez parteru), budynek od 2000 r. (im nowszy, tym lepiej).
 - **Dojazd:** do ~15 min pieszo do tramwaju albo SKM albo budowanej linii tramwajowej Rakoczego/Jaśkowa
   Dolina–Wrzeszcz. Planowana PKM Południe (Chełm, Orunia Górna, Maćkowy, Łostowice) to „naciągane” – zacznie
-  jeździć za 3–4 lata, w ocenie najwyżej 10 pkt i nie spełnia warunku dojazdu. Bez dojazdu tramwajem/SKM oferta
+  jeździć za 3–4 lata, w ocenie mniej punktów niż tramwaj (18/14/9) i nie spełnia warunku dojazdu
+  (sama PKM → ocena najwyżej 65; tanie oferty przy PKM mogą być OK, drogie peryferia odcina budżet strefy C). Bez dojazdu tramwajem/SKM oferta
   nie może dostać werdyktu „warte obejrzenia”.
 - Woli okolice z życiem (sklepy, lokale) niż „sypialnie”.
 - **Mocno chce halę garażową / garaż** (zima), ale nie skreśla ofert bez niej – miejsce można dokupić albo użyć

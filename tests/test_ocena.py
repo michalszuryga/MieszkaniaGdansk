@@ -51,6 +51,8 @@ class Ranking(unittest.TestCase):
         ocena.BUDZET = C["cena_max"]
         ocena.STREFY = CFG["strefy"]
         ocena.KWOTA_PELNE = CFG.get("ocena", {}).get("kwota_pelne_pkt_do", 650000)
+        ocena.PKM_PKT = tuple(CFG.get("ocena", {}).get("pkm_pkt", ocena.PKM_PKT))
+        ocena.PKM_LIMIT = CFG.get("ocena", {}).get("pkm_limit", ocena.PKM_LIMIT)
         self.p = mock.patch.object(ocena, "okolica", lambda *a, **k: None)   # bez danych OSM
         self.p.start()
 
@@ -71,8 +73,9 @@ class Ranking(unittest.TestCase):
 
     def test_sama_pkm_nie_spelnia_warunku_dojazdu(self):
         r = ocen(oferta(district="Ujeścisko-Łostowice", price=600000, lat=54.3100 + 200 * M, lon=18.6300))
-        self.assertLessEqual(r["parts"]["dojazd"], 10)
-        self.assertLessEqual(r["score"], 50)
+        self.assertLessEqual(r["parts"]["dojazd"], ocena.PKM_PKT[0])
+        self.assertLess(ocena.PKM_PKT[0], 24)              # mniej niż tramwaj/SKM do 11 min
+        self.assertLessEqual(r["score"], ocena.PKM_LIMIT)
         self.assertTrue(any("planowana PKM" in n for n in r["notes"]))
 
     def test_budzet_zalezy_od_strefy(self):

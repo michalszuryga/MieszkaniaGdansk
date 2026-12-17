@@ -451,6 +451,8 @@
   },
   "ocena": {
     "kwota_pelne_pkt_do": 650000,
+    "pkm_pkt": [18, 14, 9],
+    "pkm_limit": 65,
     "_uwaga": "Kwota (koszt całkowity) do tej wartości daje pełne 20 z 35 pkt za cenę; liniowo do 0 przy cena_max strefy."
   }
 }

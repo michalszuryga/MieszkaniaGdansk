@@ -124,8 +124,8 @@ def nearest(stops, lat, lon, typ, n=3, zasieg=1600):
 
 def transport(stops, lat, lon):
     """Najbliższy tramwaj, kolej (SKM/PKM), budowany tramwaj i planowana PKM Południe + punkty za dojazd (0–30),
-    wg drogi pieszej. Planowana PKM (zacznie jeździć za 3–4 lata) daje najwyżej 10 pkt i NIE spełnia warunku
-    dojazdu – oferta, która ma tylko PKM, dostaje najwyżej 50 pkt. Budowany tramwaj liczy się jak tramwaj, trochę mniej."""
+    wg drogi pieszej. Planowana PKM (zacznie jeździć za 3–4 lata) daje mniej punktów (PKM_PKT) i NIE spełnia
+    warunku dojazdu – oferta, która ma tylko PKM, dostaje najwyżej PKM_LIMIT pkt. Budowany tramwaj liczy się jak tramwaj, trochę mniej."""
     if lat is None or lon is None:
         return dict(tram=None, kolej=None, pkm=None, budowa=None, pts=10, ok=None, cap=None, blisko=None)
     tr, ko, pk = nearest(stops, lat, lon, "tramwaj"), nearest(stops, lat, lon, "kolej"), nearest(stops, lat, lon, "pkm_planowana")
