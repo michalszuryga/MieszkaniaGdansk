@@ -319,7 +319,74 @@ def powiadom(title, msg):
         subprocess.run(["osascript", "-e", f'display notification "{msg}" with title "{title}" sound name "Glass"'], check=False)
 
 
-def wyslij_mail(subject, body):
+def mail_podsumowanie(today, ch, view, wt_drops, app_url):
+    """Krótki mail HTML: tylko oferty w limicie (nowe i obniżki), każda wysłana raz (plik stanu wyslane_mailem.json)."""
+    import html as H
+    p = os.path.join(DATA, "wyslane_mailem.json")
+    try:
+        sent = json.load(open(p, encoding="utf-8"))
+    except (OSError, ValueError):
+        sent = {}
+    e = H.escape
+    wiersze = []   # (sekcja, sortowanie, id, html)
+
+    def dojazd(x):
+        t = [f"{n} {max(1, round(x[k][0] / 80))} min" for k, n in (("tram", "tramwaj"), ("kolej", "SKM"))
+             if x.get(k) and x[k][0] < 2000]
+        return ", ".join(t) or "daleko"
+
+    for v in view:
+        if not (v["active"] and v["in_limit"]) or v["score"] <= 0:
+            continue
+        url = next((s["url"] for s in v["sources"] if s.get("active")), v["sources"][0]["url"])
+        opis = (f"{e(v['district'] or '')} · {v['area']:.0f} m², {v['rooms']} pok., p. {v['floor']}, "
+                f"{v['year'] or '?'} r. · {dojazd(v)}{' · parking' if v.get('parking') else ''}")
+        if v["first_seen"] == today:
+            wid, kol = "w:" + v["key"], f"{zl(v['price'])} zł"
+            wiersze.append(("Nowe – rynek wtórny", -v["score"], wid, v["score"], url, v["title"], opis, kol))
+        elif v in wt_drops:
+            d = v["drop"]
+            wid = f"w:{v['key']}:{d['now']}"
+            kol = f"{zl(d['prev'])} → <b>{zl(d['now'])}</b> zł ({(d['now'] - d['prev']) / d['prev'] * 100:+.1f}%)"
+            wiersze.append(("Obniżki – rynek wtórny", -v["score"], wid, v["score"], url, v["title"], opis, kol))
+    for r in ch["new"]:
+        if r.get("in_limit"):
+            wiersze.append(("Nowe u deweloperów", -(r.get("score") or 0), "p:" + r["key"], r.get("score", ""), r["url"],
+                            f"{r['investment']} – {r['name']}", f"{r['size']:.0f} m², p. {r['floor']} · {dojazd(r)}",
+                            f"{zl(r['price'])} zł"))
+    for r, prev in ch["drops"]:
+        if r.get("in_limit"):
+            wiersze.append(("Obniżki u deweloperów", (r["price"] - prev) / prev, f"p:{r['key']}:{r['price']}", r.get("score", ""),
+                            r["url"], f"{r['investment']} – {r['name']}", f"{r['size']:.0f} m², p. {r['floor']} · {dojazd(r)}",
+                            f"{zl(prev)} → <b>{zl(r['price'])}</b> zł ({(r['price'] - prev) / prev * 100:+.1f}%)"))
+    wiersze = [w for w in wiersze if w[2] not in sent]
+    if not wiersze:
+        return False
+    body, tekst = [], []
+    for sek in ("Nowe – rynek wtórny", "Obniżki – rynek wtórny", "Nowe u deweloperów", "Obniżki u deweloperów"):
+        ws = sorted([w for w in wiersze if w[0] == sek], key=lambda w: w[1])
+        if not ws:
+            continue
+        body.append(f"<h3 style='margin:18px 0 6px'>{sek} ({len(ws)})</h3><table cellpadding=5 style='border-collapse:collapse'>")
+        for _, _, _, sc, url, tyt, opis, kol in ws:
+            body.append(f"<tr style='border-bottom:1px solid #e3e7ee'><td style='text-align:right;color:#666'>{sc}</td>"
+                        f"<td><a href=\"{e(url)}\">{e(tyt[:90])}</a><br><span style='color:#666;font-size:12px'>{opis}</span></td>"
+                        f"<td style='text-align:right;white-space:nowrap'>{kol}</td></tr>")
+            tekst.append(f"{sc} | {tyt[:90]} | {url}")
+        body.append("</table>")
+    link = f"<p><a href=\"{e(app_url)}\">Otwórz pełny raport</a></p>" if app_url else ""
+    tresc = (f"<div style='font:14px Arial,sans-serif;color:#1d2430'>{link}<p style='color:#666'>Tylko oferty w Twoim limicie; "
+             f"liczba z lewej to ocena 0–100.</p>{''.join(body)}</div>")
+    n_new = sum(1 for w in wiersze if w[0].startswith("Nowe"))
+    tyt = f"Mieszkania Gdańsk: {n_new} nowych w limicie, {len(wiersze) - n_new} obniżek"
+    if wyslij_mail(tyt, "\n".join(tekst), tresc):
+        for w in wiersze:
+            sent[w[2]] = today
+        json.dump(sent, open(p, "w", encoding="utf-8"), ensure_ascii=False)
+    return True
+
+
+def wyslij_mail(subject, body, html_body=None):
     """Mail z podsumowaniem (GitHub Actions): SMTP_USER / SMTP_PASSWORD (Gmail, hasło aplikacji), SUMMARY_TO."""
     import smtplib
     from email.message import EmailMessage
@@ -330,6 +397,8 @@ def wyslij_mail(subject, body):
     m = EmailMessage()
     m["Subject"], m["From"], m["To"] = subject, user, to
     m.set_content(body)
+    if html_body:
+        m.add_alternative(html_body, subtype="html")
     with smtplib.SMTP_SSL(os.environ.get("SMTP_HOST", "smtp.gmail.com"), 465, timeout=60) as s:
         s.login(user, pwd)
         s.send_message(m)
@@ -403,10 +472,10 @@ def main(argv):
         chmura.pobierz_stan()          # baza i pliki z poprzedniego uruchomienia (Supabase Storage)
     con = connect()
     if w_chmurze and "--pomin-jesli-zrobione" in argv:
-        # zapasowy przebieg w GitHub Actions: jeśli laptop domowy już dziś pobrał wszystko (razem z trojmiasto.pl) – nic nie rób
-        done = [json.loads(e or "[]") for (e,) in con.execute("SELECT errors FROM runs WHERE date=?", (today,))]
-        if any(not any("trojmiasto" in x for x in errs) for errs in done):
-            print("Dzisiejsze pobranie już było (laptop domowy) – pomijam.")
+        # zapasowy przebieg w GitHub Actions: jeśli dziś już było pobranie (laptop domowy, Mac albo wcześniejszy
+        # przebieg GitHuba – crony GitHuba potrafią się spóźnić i odpalić dwa razy) – nic nie rób
+        if con.execute("SELECT 1 FROM runs WHERE date=?", (today,)).fetchone():
+            print("Dzisiejsze pobranie już było – pomijam.")
             return 0
     only_report = "--tylko-raport" in argv
     errors = []
@@ -508,11 +577,9 @@ def main(argv):
         chmura.wyslij_stan()
         dashboard.write_web(os.path.join(ROOT, "web", "index.html"), os.environ["SUPABASE_URL"],
                             os.environ.get("SUPABASE_PUBLISHABLE_KEY", ""))
-        if not only_report and (wt_new or wt_drops or ch["new"] or ch["drops"]):
-            tyt = f"Mieszkania Gdańsk: {len(wt_new) + len(ch['new'])} nowych, {len(wt_drops) + len(ch['drops'])} obniżek"
-            app_url = os.environ.get("APP_URL", "")
+        if not only_report:
             try:
-                wyslij_mail(tyt, (f"Raport: {app_url}\n\n" if app_url else "") + md)
+                mail_podsumowanie(today, ch, view, wt_drops, os.environ.get("APP_URL", ""))
             except Exception as ex:  # noqa: BLE001
                 print("mail nie wyszedł:", ex)
     if "--otworz" in argv:

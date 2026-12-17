@@ -8,6 +8,12 @@ liczy koszt całkowity, ratę kredytu i ocenę 0–100, i pokazuje wszystko w ra
 
 ## Jak to działa
 
+Pobieranie: laptop domowy albo Mac właściciela (launchd 8:00, `--chmura`) – tylko te maszyny pobierają
+trojmiasto.pl. GitHub Actions to zapas: `--pomin-jesli-zrobione` pomija przebieg, jeśli dziś było już
+jakiekolwiek pobranie (crony GitHuba spóźniają się o wiele godzin i potrafią odpalić dwa razy).
+Mail: krótka tabela HTML, tylko oferty w limicie (nowe i obniżki), każda wysłana raz. Ogłoszenia
+z nierealną ceną (< 7 000 zł/m² albo < 250 tys.) dostają ocenę 0 i notkę „podejrzana cena”.
+
 ```
 laptop domowy 24/7 (główne pobieranie, ok. 7:00)        GitHub Actions (zapas, ok. 9:00/10:00)
    python3 -I app/monitor.py --chmura                     python -I app/monitor.py --pomin-jesli-zrobione
@@ -20,6 +26,7 @@ laptop domowy 24/7 (główne pobieranie, ok. 7:00)        GitHub Actions (zapas,
                         db/poi_osm.json       – punkty OpenStreetMap do „życia okolicy”
                         db/oceny_claude.json  – oceny opisów ogłoszeń (agent AI)
                         db/do_oceny.json      – kandydaci do oceny przez agenta
+                        db/wyslane_mailem.json – oferty już wysłane mailem (każda idzie raz)
                         db/zmiany.md          – dziennik zmian
                         web/raport.json       – dane raportu (czytają tylko zalogowani członkowie)
                       Tabele: mieszkania_members (kto ma dostęp), mieszkania_stan (ulubione, notatki, 👎…)

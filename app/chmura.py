@@ -22,7 +22,8 @@ DATA = os.path.join(ROOT, "dane")
 
 # pliki stanu skryptu: (nazwa w Storage, plik lokalny w dane/)
 STAN = [("db/mieszkania.db", "mieszkania.db"), ("db/poi_osm.json", "poi_osm.json"),
-        ("db/oceny_claude.json", "oceny_claude.json"), ("db/zmiany.md", "zmiany.md")]
+        ("db/oceny_claude.json", "oceny_claude.json"), ("db/zmiany.md", "zmiany.md"),
+        ("db/wyslane_mailem.json", "wyslane_mailem.json")]
 
 
 def zaladuj_env():
@@ -104,6 +105,7 @@ def wyslij_dane_raportu(data):
 
 
 if __name__ == "__main__":
+    zaladuj_env()
     a = sys.argv[1:]
     if a[:1] == ["pobierz"] and len(a) == 3:
         print("ok" if pobierz(a[1], a[2]) else "brak pliku")

@@ -475,6 +475,11 @@ def nearest(stops, lat, lon, types):
     return best
 
 
+def podejrzana_cena(r):
+    """Cena nierealna dla Gdańska: poniżej 7 000 zł/m² albo poniżej 250 tys. zł."""
+    return bool(r["price"] and r["area"] and (r["price"] / r["area"] < 7000 or r["price"] < 250000))
+
+
 def score(r, c, medians, stops, kc):
     """0–100: koszt za m² na tle mediany dzielnicy (35), dojazd (30), wielkość (15), wiek (10), dodatki (10), minus ryzyka."""
     extras = set(json.loads(r["extras"] or "[]"))
@@ -535,6 +540,9 @@ def score(r, c, medians, stops, kc):
         total = min(total, t["cap"])    # Twój warunek: komunikacja w zasięgu spaceru (pieszo do 1,6 km -> max 40, dalej max 25)
         notes.append("daleko od tramwaju/kolei" if t["cap"] > 25 else "bardzo daleko od tramwaju/kolei/PKM")
     total = ocena.budzet_cap(total, k, notes)
+    if podejrzana_cena(r):
+        total = 0                       # „300 m² za 300 tys.”, „59 m² za 119 900 zł” – błąd w ogłoszeniu, licytacja albo oszustwo
+        notes.insert(0, "podejrzana cena – sprawdź ogłoszenie")
     return dict(score=total, parts={a: round(b) for a, b in parts.items()}, adj_ppm=cost_ppm, median=med,
                 ratio=ratio, tram=t["tram"], kolej=t["kolej"], pkm=t["pkm"], parking=has_parking, notes=notes, koszt=k, zycie=z)
 
