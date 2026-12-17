@@ -12,6 +12,7 @@ import re
 import time
 import urllib.parse
 import urllib.request
+import urllib.error
 
 import ocena
 
@@ -447,10 +448,55 @@ def collect_and_store(con, cfg, today):
                 ERRORS.append(f"rynek wtórny / szczegóły {f['url']}: {type(e).__name__}: {e}")
             time.sleep(1.2)
         con.commit()
-    for k, src in con.execute("SELECT key, source FROM wt_listings WHERE active=1 AND COALESCE(pinned, 0)=0").fetchall():
-        if k not in seen and src in ok_sources:
+    # Ogłoszenie, którego nie ma w przejrzanych stronach wyników, NIE musi być zdjęte – starsze ogłoszenia
+    # spadają poza limit stron. Zanim oznaczymy je jako zniknięte, otwieramy je i sprawdzamy (z limitem na przebieg).
+    budget = c.get("sprawdz_znikniete_max", 150)
+    rows = con.execute("SELECT key, source, url FROM wt_listings WHERE active=1 AND COALESCE(pinned, 0)=0 "
+                       "ORDER BY last_seen").fetchall()
+    for k, src, url in rows:
+        if k in seen or src not in ok_sources:
+            continue
+        if budget <= 0:
+            break                       # reszta zostaje aktywna i będzie sprawdzona przy kolejnym przebiegu
+        budget -= 1
+        live = still_live(src, url)
+        if live is False:
             con.execute("UPDATE wt_listings SET active=0, gone_date=? WHERE key=?", (today, k))
+        elif live:
+            con.execute("UPDATE wt_listings SET last_seen=? WHERE key=?", (today, k))
+        time.sleep(1.0)
     con.commit()
+
+
+def still_live(source, url):
+    """True = ogłoszenie nadal wystawione, False = zdjęte / sprzedane, None = nie wiadomo (błąd sieci, blokada)."""
+    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept-Language": "pl-PL,pl;q=0.9"})
+    try:
+        with urllib.request.urlopen(req, timeout=40) as r:
+            final, body = r.geturl(), r.read().decode("utf-8", "replace")
+    except urllib.error.HTTPError as e:
+        return False if e.code in (404, 410) else None
+    except OSError:
+        return None
+    if source == "otodom":
+        return '"status":"active"' in body
+    if source == "trojmiasto":
+        return "zablokowane" not in final       # zdjęte ogłoszenie: 404 albo przekierowanie na …/zablokowane-ogl….html
+    return None
+
+
+def napraw_znikniete(con, od, limit=600):
+    """Jednorazowa naprawa: ogłoszenia błędnie oznaczone jako zniknięte (spadły poza przeglądane strony wyników)."""
+    rows = con.execute("""SELECT key, source, url FROM wt_listings WHERE active=0 AND gone_date>=? AND COALESCE(pinned,0)=0
+                          ORDER BY gone_date DESC LIMIT ?""", (od, limit)).fetchall()
+    wrocilo = []
+    for k, src, url in rows:
+        if still_live(src, url):
+            con.execute("UPDATE wt_listings SET active=1, gone_date=NULL WHERE key=?", (k,))
+            wrocilo.append(k)
+        time.sleep(1.0)
+    con.commit()
+    return wrocilo
 
 
 # ----------------------------------------------------------------------------- ocena

@@ -14,6 +14,9 @@ jakiekolwiek pobranie (crony GitHuba spóźniają się o wiele godzin i potrafi�
 Ocena opisów ogłoszeń: w tym samym workflow, Claude Code (`anthropics/claude-code-action`, model Sonnet)
 z sekretem `CLAUDE_CODE_OAUTH_TOKEN` (token z `claude setup-token`, subskrypcja właściciela – nie płatne API);
 instrukcja w `app/ocena_claude.md`. Krok z Claude nie widzi kluczy Supabase ani SMTP. Bez sekretu krok się pomija.
+Zniknięcie ogłoszenia: brak w przejrzanych stronach wyników nie wystarcza (starsze ogłoszenia spadają poza
+limit stron) – skrypt otwiera ogłoszenie i oznacza je jako zniknięte dopiero przy 404/410/„zablokowane”
+(`rynek_wtorny.still_live`, limit `sprawdz_znikniete_max` na przebieg).
 Mail: krótka tabela HTML, tylko oferty w limicie (nowe i obniżki), każda wysłana raz. Ogłoszenia
 z nierealną ceną (< 7 000 zł/m² albo < 250 tys.) dostają ocenę 0 i notkę „podejrzana cena”.
 
