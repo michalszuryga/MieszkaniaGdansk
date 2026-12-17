@@ -36,7 +36,7 @@ svg.sp{vertical-align:middle}
 .tabs button.on{background:var(--acc);border-color:var(--acc);color:var(--bg)}
 .prog{display:inline-block;width:90px;height:8px;border-radius:4px;background:var(--line);vertical-align:middle;overflow:hidden;margin-right:6px}.prog i{display:block;height:100%;background:var(--acc)}
 .wsc{display:inline-block;min-width:34px;text-align:center;border-radius:6px;padding:2px 6px;font-weight:700;color:#fff}
-.src{font-size:11.5px;color:var(--mut)}.rev{white-space:normal;font-size:12.5px;max-width:380px;margin-top:3px}
+.src{font-size:11.5px;color:var(--mut)}details.rcn{margin-top:3px;font-size:12px}details.rcn summary{cursor:pointer;color:var(--mut)}details.rcn summary:hover{color:var(--acc)}table.mini{min-width:0;width:auto;margin-top:4px;font-size:11.5px}table.mini th,table.mini td{padding:2px 6px;position:static;cursor:default}table.mini tr.to td{background:var(--chip)}.sold{display:block;font-size:11.5px;color:var(--down);white-space:nowrap}.rev{white-space:normal;font-size:12.5px;max-width:380px;margin-top:3px}
 .net{display:block;font-size:11.5px;color:var(--mut)}td.tt{white-space:normal;min-width:230px;max-width:340px}td.wr{white-space:normal;min-width:140px}
 .am{white-space:normal;font-size:12.5px;margin-top:3px;max-width:420px}td.inv{min-width:300px;white-space:normal}
 a.hist{font-size:11px;color:var(--mut);margin-left:4px}
@@ -186,6 +186,18 @@ P.forEach(r=>{if(r.source==='deweloperuch'&&r.history.length){const d=r.history[
 W.forEach(x=>{if(!x.listed){if(x.first_seen>D.wtFirst)x.listed=x.first_seen;else x.listedPre=D.wtFirst}});
 P.concat(W).forEach(x=>x.since=x.listed||x.listedPre);
 const fmtD=s=>s?s.slice(8,10)+'.'+s.slice(5,7)+'.'+s.slice(0,4):'';
+// ---------- ceny transakcyjne (RCN): budynek oferty, sprzedaż zniknętych
+const RCNDO=D.rcnDo||'', RI=D.rcnInw||{};
+const rcnOf=x=>x?(x.kind==='p'||(!x.sources&&x.investment)?RI[x.investment]:x.rcn):null;
+const mr=s=>s?s.slice(5,7)+'.'+s.slice(0,4):'';
+const tys=v=>v==null?'–':v>=1e6?(v/1e6).toLocaleString('pl-PL',{maximumFractionDigits:2})+' mln':Math.round(v/1000)+' tys.';
+const rcnTr=t=>`${mr(t.d)}: ${t.pow.toLocaleString('pl-PL',{maximumFractionDigits:1})} m², p. ${t.p??'?'}, ${tys(t.cena)} zł (${fmt(t.ppm)} zł/m²${t.dod?' za sam lokal':''})${t.ryn==='pierwotny'?' od dewelopera':''}`;
+function rcnBox(x){const r=rcnOf(x);if(!r)return'';const dev=x.kind==='p'||!x.sources;
+ if(!r.n_all)return dev?'':`<div class="src">RCN: brak transakcji w ${dev?'najbliższym budynku':'budynku'} (dane do ${mr(RCNDO)})</div>`;
+ const head=`${dev?'Transakcje w najbliższym budynku':'Transakcje w budynku'}${r.przybl&&!dev?' (przybl.)':''}: ${r.n} w 5 lat${r.n_all>r.n?` (+${r.n_all-r.n} starszych)`:''}, ostatnia ${rcnTr(r.last)}`;
+ const rows=r.lista.map(t=>`<tr class="${t.to?'to':''}"><td>${fmtD(t.d)}</td><td class="n">${t.pow.toFixed(2)}</td><td class="n">${t.p??'?'}</td><td class="n">${t.izb??''}</td><td class="n">${fmt(t.cena)}</td><td class="n">${fmt(t.ppm)}</td><td>${t.ryn==='pierwotny'?'od dewelopera':t.ryn==='wtorny'?'wtórny':''}${t.dod?' · w tym '+fmt(t.dod)+' zł poza lokalem (garaż, miejsce, komórka…)':''}${t.n>1?' · jeden akt na '+t.n+' lokale':''}${t.to?' · <b>metraż i piętro jak w ofercie</b>':''}</td></tr>`).join('');
+ return `<details class="rcn"><summary>${esc(head)}</summary><div class="src">${esc(r.adres||'')}${r.przybl?` – <b>${dev?'najbliższy budynek z transakcjami, nie budynek inwestycji':'budynek przybliżony'}</b>${r.odl!=null?' ('+r.odl+' m od punktu oferty)':''}`:''} · akty notarialne z Rejestru Cen Nieruchomości; <b>dane do ${mr(RCNDO)}</b> (rejestr jest opóźniony) · sprawdzone ${fmtD(r.pobrano)}</div><table class="mini"><tr><th>Akt</th><th>m²</th><th>p.</th><th>izby</th><th>Cena zł</th><th>zł/m²</th><th></th></tr>${rows}</table></details>`}
+const soldTxt=x=>{const s=x&&x.rcn&&x.rcn.sprzedane;return s?`<span class="sold" title="Akt ${fmtD(s.d)}: ${s.pow} m², p. ${s.p??'?'}, ${fmt(s.cena)} zł${s.dod?' (w tym '+fmt(s.dod)+' zł poza lokalem: garaż, miejsce, komórka…)':''}, ${fmt(s.ppm)} zł/m² za lokal. RCN, dane do ${mr(RCNDO)}.${s.pewne?'':' Kilka podobnych lokali w budynku – dopasowanie niepewne.'}">sprzedane za ${tys(s.cena)} (akt ${s.d.slice(0,7)})${s.pewne?'':'?'}</span>`:''};
 const ileDni=s=>{const n=Math.round((day(D.today)-day(s))/864e5);return n<=0?'dziś':n===1?'wczoraj':n<60?n+' dni':Math.round(n/30.4)+' mies.'};
 const sinceCell=x=>x.listed?`<td class="n" title="w ofercie od ${fmtD(x.listed)}">${fmtD(x.listed)}<span class="net">${ileDni(x.listed)}</span></td>`
  :`<td class="n mut" title="dokładna data nieznana – oferta była już ${fmtD(x.listedPre)}, przy pierwszym pobraniu">≤ ${fmtD(x.listedPre)}</td>`;
@@ -341,7 +353,7 @@ function renderBest(){const ry=$('bRyn').value,pk=$('bPok').value,inw=$('bInw').
  const bm=+$('bMin').value;$('bMinV').textContent=bm;
  const ad=$('bAdd').value;v=v.filter(x=>addOk(x,ad)&&(x.score??0)>=bm&&(!ry||x.kind===ry)&&(!pk||(pk==='2'?x.rooms===2:(x.rooms||0)>=3)));
  v=doSort(v,'tb-best').slice(0,ad?1e9:n);$('bCount').textContent=v.length+' ofert';
- $('tb-best').innerHTML=v.map(x=>`<tr class="${x.in_limit?'':'over'}"><td>${favBtn(x)}</td><td class="n">${scBadge(x)}</td><td class="tt">${tlink(x)}<div class="src">${x.kind==='p'?(isInw(x)?'apartament inwestycyjny':'od dewelopera'):'rynek wtórny · '+x.sources.map(s=>s.source).join(', ')}${x.year?' · '+x.year+' r.':''}</div>${x.review?`<div class="rev"><b>Claude – ${esc(x.review.verdict||'')}:</b> ${esc(x.review.text)}</div>`:''}</td>
+ $('tb-best').innerHTML=v.map(x=>`<tr class="${x.in_limit?'':'over'}"><td>${favBtn(x)}</td><td class="n">${scBadge(x)}</td><td class="tt">${tlink(x)}<div class="src">${x.kind==='p'?(isInw(x)?'apartament inwestycyjny':'od dewelopera'):'rynek wtórny · '+x.sources.map(s=>s.source).join(', ')}${x.year?' · '+x.year+' r.':''}</div>${rcnBox(x)}${x.review?`<div class="rev"><b>Claude – ${esc(x.review.verdict||'')}:</b> ${esc(x.review.text)}</div>`:''}</td>
   <td class="n">${fmt(x.price)}</td>${rataCell(x)}<td class="n">${x.area.toFixed(1)}</td><td class="n">${x.rooms??'?'}</td><td class="n">${x.floor??'?'}</td>${sinceCell(x)}<td class="wr">${esc(x.district||'')}</td><td class="src wr">${dojazd(x)}</td><td class="wr">${(x.kind==='p'?(x.snotes||[]):x.notes).map(n=>`<span class="chip warn">${esc(n)}</span>`).join(' ')}${x.gym?' <span class="chip gym">siłownia</span>':''}</td></tr>`).join('')}
 
 // ---------- deweloperzy / apartamenty
@@ -400,12 +412,12 @@ function renderWt(){const q=nq($('wQ').value),dd=$('wDist').value,mn=+$('wMin').
  $('tb-wt').innerHTML=v.map(x=>{const srcs=x.sources.map(s=>`<a href="${s.url}" target="_blank">${s.source}</a>${s.seller?' · '+esc(String(s.seller).slice(0,22)):''}${x.sources.length>1?' '+fmt(s.price):''}`).join('<br>');
   const pc=x.ratio?Math.round((x.ratio-1)*100):null;
   const chips=[x.pinned?'<span class="chip" title="dodane ręcznie (config: rynek_wtorny.obserwowane) – pokazywane mimo filtrów">dodane ręcznie</span>':'',x.parking?'<span class="chip">parking</span>':'',...x.notes.map(n=>`<span class="chip warn">${esc(n)}</span>`),x.drop&&x.drop.now<x.drop.prev?`<span class="chip down">obniżka ${pct(x.drop.now/x.drop.prev-1)}</span>`:'',ago(x.first_seen,3)&&x.first_seen!==D.wtFirst?'<span class="chip">nowe</span>':''].join(' ');
-  return `<tr class="${x.in_limit?'':'over'}"><td>${favBtn(x)}</td><td class="n">${scBadge(x)}</td><td class="tt">${tlink(x)}<div class="src">${srcs}</div>${x.review?`<div class="rev"><b>Claude – ${esc(x.review.verdict||'')}:</b> ${esc(x.review.text)}</div>`:''}</td>
+  return `<tr class="${x.in_limit?'':'over'}"><td>${favBtn(x)}</td><td class="n">${scBadge(x)}</td><td class="tt">${tlink(x)}<div class="src">${srcs}</div>${rcnBox(x)}${x.review?`<div class="rev"><b>Claude – ${esc(x.review.verdict||'')}:</b> ${esc(x.review.text)}</div>`:''}</td>
   <td class="n">${fmt(x.price)}</td><td class="n">${fmt(x.ppm)}${pc!=null?`<span class="net ${pc<0?'down':pc>8?'up':''}" title="koszt za m² (z PCC/prowizją/wykończeniem, bez parkingu) vs mediana transakcji w dzielnicy">${pc>0?'+':''}${pc}% vs dzielnica</span>`:''}</td>${rataCell(x)}
   <td class="n">${x.area.toFixed(1)}</td><td class="n">${x.rooms??'?'}</td><td class="n">${x.floor??'?'}${x.floors?'/'+x.floors:''}</td><td class="n">${x.year??'?'}</td>
   <td class="wr">${esc(x.district||'')}<div class="src">${esc(x.street||'')}</div></td><td class="src wr">${dojazd(x)}</td><td class="wr">${chips}</td>${sinceCell(x)}<td><button class="ib" data-hide="${x.key}" title="Ukryj">✕</button></td></tr>`}).join('')}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-hide]');if(!b)return;HID[b.dataset.hide]=1;LS.set('wtHidden',HID);renderWt();renderBest()});
-$('wGone').innerHTML=W.filter(x=>!x.active&&x.gone_date&&ago(x.gone_date,30)).sort((a,b)=>b.gone_date.localeCompare(a.gone_date)).slice(0,40).map(x=>`<li><span class="mut">${x.gone_date}</span> · <a href="${x.url}" target="_blank">${esc(x.title)}</a> · ${x.area.toFixed(1)} m², ostatnio ${fmt(x.price)} zł</li>`).join('')||'<li class="mut">Nic.</li>';
+$('wGone').innerHTML=W.filter(x=>!x.active&&x.gone_date&&ago(x.gone_date,30)).sort((a,b)=>b.gone_date.localeCompare(a.gone_date)).slice(0,40).map(x=>`<li><span class="mut">${x.gone_date}</span> · <a href="${x.url}" target="_blank">${esc(x.title)}</a> · ${x.area.toFixed(1)} m², ostatnio ${fmt(x.price)} zł${soldTxt(x)?' · '+soldTxt(x):''}</li>`).join('')||'<li class="mut">Nic.</li>';
 
 // ---------- moja lista
 // ---------- kopia zapasowa Mojej listy (plik JSON) – na wypadek wyczyszczenia danych przeglądarki
@@ -438,8 +450,8 @@ function renderFav(){bkInfo();const fi=Object.entries(FAVI).sort((a,b)=>a[1].add
  {const {k,d}=sortState['tb-fav'];items.sort((A,B)=>{if(!A.x)return 1;if(!B.x)return -1;const p=A.s[k],q=B.s[k];if(p==null)return 1;if(q==null)return -1;return(typeof p==='string'?p.localeCompare(q,'pl'):p-q)*d})}
  $('tb-fav').innerHTML=items.length?items.map(({f,x,id,s})=>{if(!x)return `<tr><td>${favBtn({id})}</td><td colspan="11" class="mut">oferta już niedostępna (${id})</td></tr>`;
   const gone=x.active===false;const ch=f.price&&x.price?x.price/f.price-1:null;
-  return `<tr class="${gone?'over':''}"><td>${favBtn(x)}</td><td class="n">${scBadge(x)}</td><td class="tt"><a href="${x.url||(x.sources&&x.sources[0].url)||''}" target="_blank">${esc(x.title)}</a><div class="src">${x.kind==='p'?'od dewelopera':'rynek wtórny'} · dodane ${f.added}${gone?' · <b>zniknęło z oferty</b>':''}</div></td>
-  <td class="n">${fmt(x.price)}</td><td class="n">${fmt(s.ppm)}</td><td class="n ${ch<0?'down':ch>0?'up':''}">${ch==null||Math.abs(ch)<1e-4?'–':pct(ch)}</td>${rataCell(x)}<td class="n">${(x.area||0).toFixed(1)}</td><td class="n">${x.rooms??'?'}</td><td class="wr">${esc(x.district||'')}</td><td class="n">${fmtD(f.added)}</td>
+  return `<tr class="${gone?'over':''}"><td>${favBtn(x)}</td><td class="n">${scBadge(x)}</td><td class="tt"><a href="${x.url||(x.sources&&x.sources[0].url)||''}" target="_blank">${esc(x.title)}</a><div class="src">${x.kind==='p'?'od dewelopera':'rynek wtórny'} · dodane ${f.added}${gone?' · <b>zniknęło z oferty</b>':''}</div>${rcnBox(x)}</td>
+  <td class="n">${fmt(x.price)}${gone?soldTxt(x):''}</td><td class="n">${fmt(s.ppm)}</td><td class="n ${ch<0?'down':ch>0?'up':''}">${ch==null||Math.abs(ch)<1e-4?'–':pct(ch)}</td>${rataCell(x)}<td class="n">${(x.area||0).toFixed(1)}</td><td class="n">${x.rooms??'?'}</td><td class="wr">${esc(x.district||'')}</td><td class="n">${fmtD(f.added)}</td>
   <td><textarea class="note" data-note="${id}" rows="2" placeholder="np. obejrzane, zadzwonić…">${esc(f.note||'')}</textarea></td></tr>`}).join(''):'<tr><td colspan="12" class="mut">Pusto – kliknij ☆ przy ofercie.</td></tr>';
  document.querySelectorAll('textarea[data-note]').forEach(t=>t.oninput=()=>{FAV[t.dataset.note].note=t.value;LS.set('fav',FAV)})}
 
@@ -496,7 +508,7 @@ renderAll();
 show((location.hash||'').slice(1)&&TABS.some(t=>t[0]===location.hash.slice(1))?location.hash.slice(1):LS.get('tab','best'));
 // ---------- stan źródeł
 $('health').innerHTML=`<b>Stan źródeł:</b> ostatnie pobranie ${esc(D.lastRun||'?')}. `+(D.errors.length?`<span class="err">Problemy (${D.errors.length}):</span><ul>${D.errors.map(e=>`<li class="err">${esc(e)}</li>`).join('')}</ul>`:'wszystkie źródła odpowiedziały poprawnie.')+
- ` Dane: deweloperuch.pl, strony deweloperów, dane.gov.pl, Otodom, trojmiasto.pl, OpenStreetMap; mediany transakcji: RCN przez deweloperuch.pl.`;
+ ` Dane: deweloperuch.pl, strony deweloperów, dane.gov.pl, Otodom, trojmiasto.pl, OpenStreetMap; mediany transakcji: RCN przez deweloperuch.pl; ceny transakcyjne przy ofertach: Rejestr Cen Nieruchomości (geoportal.gov.pl), akty do ${mr(RCNDO)||'?'}.`;
 </script></body></html>"""
 
 

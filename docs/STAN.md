@@ -14,6 +14,7 @@ Dokument przekazania dla nowych czatów i agentów. Czytaj po `AGENTS.md` i `REA
 | Strona | GitHub Pages https://michalszuryga.github.io/MieszkaniaGdansk/ | — | logowanie kodem z maila; dane z Supabase Storage `web/raport.json` |
 | Baza i stan | Supabase, projekt `mieszkania-gdansk`, bucket `mieszkania` (`db/…`) | — | Mac i GitHub pracują na **jednej** bazie w chmurze |
 | Ulubione, „nie interesuje”, ukryte | Supabase, tabela `mieszkania_stan`, scope `wspolne` | — | wgrane 2026-12-17 z kopii `~/Downloads/moja-lista-2026-11-29.json` (lokalnie u właściciela) |
+| Ceny transakcyjne (RCN) | w każdym przebiegu pobierania (Mac, GitHub) – `app/rcn.py` | do 60 zapytań WFS na przebieg | czy geoportal wpuszcza serwery GitHuba – nie sprawdzone; błąd trafia do „Problemy”, Mac i tak dociąga |
 | Mail z nowościami | z przebiegu w chmurze (`mail_podsumowanie`) | gdy są nowości w limicie | tabela HTML, każda oferta raz (`db/wyslane_mailem.json`) |
 | Laptop domowy 24/7 | jeszcze nie skonfigurowany | — | ma przejąć pobieranie z trojmiasto.pl (`docs/LAPTOP.md`) |
 
@@ -33,6 +34,11 @@ Dokument przekazania dla nowych czatów i agentów. Czytaj po `AGENTS.md` i `REA
     otwiera ogłoszenie i oznacza je dopiero przy 404/410/„zablokowane”. Naprawa wsteczna przywróciła 168 ogłoszeń
     (log: `dane/naprawa_znikniete.log`).
   - Ocena Claude przeniesiona do GitHub Actions (`app/ocena_claude.md`, model Sonnet, krok bez dostępu do sekretów).
+  - **Ceny transakcyjne z RCN** (`app/rcn.py`): przy ofertach rynku wtórnego „Transakcje w budynku” (szczegóły po
+    kliknięciu), przy lokalach deweloperów – najbliższy budynek z transakcjami (zwykle brak, bo budynki nowe);
+    w „Moja lista” przy zniknętych ulubionych „sprzedane za X (akt RRRR-MM)”. Pobierane w zwykłym przebiegu: do 60
+    zapytań WFS (odstęp 1,5 s), obszar odświeżany co 30 dni; kolejność: aktywne w limicie wg oceny → zniknięte z oceną
+    50+ → inwestycje → reszta. Tabele `rcn_lokale`, `rcn_zapytania` w tej samej bazie. Błąd RCN nie przerywa przebiegu.
 
 ## Znane pułapki
 
@@ -46,7 +52,15 @@ Dokument przekazania dla nowych czatów i agentów. Czytaj po `AGENTS.md` i `REA
   `https://mapy.geoportal.gov.pl/wss/service/rcn` (warstwa `ms:lokale`: `LOK_ADRES`, `LOK_POW_UZYT`, `LOK_NR_KOND`,
   `LOK_LICZBA_IZB`, `TRAN_CENA_BRUTTO`, `DOK_DATA`, `TRAN_RODZAJ_RYNKU`; BBOX w `urn:ogc:def:crs:EPSG::4326`
   kolejność lat,lon; działa `SORTBY=DOK_DATA DESC`). Stan na 2026-12: najnowsze akty dla Gdańska ze stycznia–lutego
-  2026 – dane nie są na bieżąco. Brak numeru lokalu – dopasowanie po budynku + metrażu + piętrze.
+  2026 – dane nie są na bieżąco. Szczegóły z wdrożenia (`app/rcn.py`):
+  - Odpowiedź ma punkty w **EPSG:2180** (`<gml:pos>północ wschód</gml:pos>`); `SRSNAME=…4326` zwraca 0 wyników.
+    Filtr `FILTER` (FES 2.0: BBOX + `LOK_FUNKCJA=mieszkalna` + `DOK_DATA>=` + `LOK_ADRES` LIKE) działa tylko z kopertą
+    w EPSG:2180 – stąd własne przeliczenie WGS84 → 2180 (`rcn.do_2180`).
+  - `LOK_NR_KOND` to numer kondygnacji od **1 = parter** → piętro = kondygnacja − 1 (sprawdzone: w Gdańsku ok. 1900
+    lokali na kond. 1, kilkanaście na 0; oferta „ostatnie, 4. piętro” przy Wielkopolskiej 70 = kond. 5 w RCN).
+  - `LOK_ID_LOKALU` = `<id budynku>_BUD.<nr lokalu>_LOK` – numer lokalu jest, ale ogłoszenia go nie podają.
+  - `TRAN_CENA_BRUTTO` obejmuje cały akt (np. lokal + miejsce w garażu), `LOK_CENA_BRUTTO` sam lokal; zł/m² liczymy
+    z ceny lokalu. Pomijamy udziały (≠ 1/1), sprzedaże nie-`wolnyRynek` i ceny < 3 000 zł/m².
 - Raport „Co mnie ominęło” (`Co mnie ominelo *.html`, poza repo) generował jednorazowy skrypt w scratchpadzie
   czatu – nie jest częścią aplikacji.
 
@@ -54,8 +68,11 @@ Dokument przekazania dla nowych czatów i agentów. Czytaj po `AGENTS.md` i `REA
 
 1. **Właściciel:** dodać sekret `CLAUDE_CODE_OAUTH_TOKEN` (z `claude setup-token`, najlepiej prywatne konto
    Claude) i uruchomić workflow z „Tylko odśwież raport”. Potem wstrzymać zadanie „rynek-wtorny-ocena-opisow” na Macu.
-2. **Ceny transakcyjne z RCN** (zlecone 2026-12-17, osobny czat): transakcje w tym samym budynku przy ofercie oraz
-   comiesięczne wyszukiwanie transakcji dla zniknięłych ulubionych.
+2. **Ceny transakcyjne z RCN** – zrobione 2026-12-17. Do obserwacji: pierwsze przebiegi w chmurze (czas +1,5–2,5 min,
+   baza rośnie o ok. 2 MB na 60 obszarów); pełne pokrycie ofert zajmie ok. tygodnia. „Sprzedane za…” pojawi się dopiero,
+   gdy RCN dogoni daty zniknięć (ogłoszenia śledzimy od 2026-11, a rejestr kończy się na 01.2026). Do rozważenia:
+   lepsze dopasowanie budynku dla ogłoszeń bez numeru (np. numer z opisu), ograniczenie listy aktów, jeśli raport.json
+   urośnie za bardzo.
 3. **Recenzja projektu** (osobny czat): ocena całości, porady, propozycje zmian.
 4. Laptop domowy wg `docs/LAPTOP.md` – wtedy chmura nie zależy od Maca.
 5. Do sprawdzenia przez właściciela: logowanie partnerki na stronie; czy lista ulubionych w chmurze zgadza się

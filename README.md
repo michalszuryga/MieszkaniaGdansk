@@ -56,6 +56,7 @@ laptop domowy 24/7 (główne pobieranie, ok. 7:00)        GitHub Actions (zapas,
 | Otodom | rynek wtórny | dane z `__NEXT_DATA__` na stronach ogłoszeń |
 | trojmiasto.pl | rynek wtórny (sporo ofert prywatnych, często tylko tam) | **tylko z domowego internetu** |
 | OpenStreetMap | przystanki, trasy piesze (routing.openstreetmap.de), Nominatim, Overpass | z pamięcią w bazie, z limitem zapytań |
+| Rejestr Cen Nieruchomości (RCN, geoportal) | ceny transakcyjne z aktów: transakcje w budynku oferty, cena sprzedaży zniknętych ogłoszeń | `app/rcn.py`; WFS, do 60 zapytań na przebieg, każdy obszar odświeżany co 30 dni; **dane opóźnione** (2026-12: akty do stycznia 2026) |
 
 Duplikaty tego samego mieszkania z kilku portali są łączone w jedną ofertę (`rynek_wtorny.build_view`).
 
@@ -66,6 +67,7 @@ Duplikaty tego samego mieszkania z kilku portali są łączone w jedną ofertę 
 | `app/monitor.py` | punkt wejścia: pobieranie, zapis, raport, powiadomienia/mail |
 | `app/rynek_wtorny.py` | Otodom + trojmiasto.pl, łączenie duplikatów, statystyki przebiegu |
 | `app/ocena.py` | ocena 0–100 (cena, dojazd, wielkość, wiek, dodatki, okolica), koszt całkowity, rata |
+| `app/rcn.py` | ceny transakcyjne z RCN: pobieranie (tabele `rcn_lokale`, `rcn_zapytania`), dopasowanie budynku i sprzedaży |
 | `app/zycie.py` | „życie okolicy” z OpenStreetMap (sypialnia / spokojnie / żywo / tętniąco) |
 | `app/dashboard.py` | raport HTML (`write` – plik lokalny, `write_web` – strona z logowaniem Supabase) |
 | `app/chmura.py` | wymiana plików z Supabase Storage (sama biblioteka standardowa) |
@@ -83,6 +85,7 @@ Wymagania: Python 3.9+ (tylko biblioteka standardowa, uruchamiać z `-I`), `curl
 python3 -I app/monitor.py --chmura                 # pełny przebieg ze stanem w Supabase (laptop domowy)
 python3 -I app/monitor.py --chmura --tylko-raport  # bez pobierania: przelicz raport (np. po nowych ocenach)
 python3 -I app/monitor.py                          # tryb lokalny (bez Supabase): dane/mieszkania.db, dane/raport.html
+python3 -I app/monitor.py --tylko-raport --rcn     # lokalnie: dociągnij porcję cen transakcyjnych z RCN bez pobierania ofert
 python3 -I app/chmura.py pobierz db/mieszkania.db /tmp/kopia.db   # kopia bazy z chmury do podglądu
 ```
 
@@ -105,6 +108,11 @@ SUMMARY_TO=...                                # adres odbiorcy
   Prywatne dla osoby: co przejrzała (`seen`, `lastVisit`), ustawienia kredytu. Zakładka i suwaki – w przeglądarce.
 - Zapis wspólnych map scala zmiany drugiej osoby (3-stronnie), więc równoległa edycja nic nie gubi.
 - Oferty **nie znikają same** z panelu nowości – zostają, dopóki ktoś nie kliknie „✓ przejrzane”.
+- Ceny transakcyjne (RCN): przy ofercie linia „Transakcje w budynku: N w 5 lat, ostatnia MM.RRRR: …”, po kliknięciu
+  lista aktów (data, m², piętro, cena, zł/m² samego lokalu). Budynek po adresie (ulica + numer); gdy ogłoszenie nie
+  podaje numeru – najbliższy budynek przy tej ulicy, oznaczony „przybl.”. W „Moja lista” przy zniknętym ogłoszeniu:
+  „sprzedane za X (akt RRRR-MM)” – akt w tym budynku, metraż ±1,5 m², to samo piętro, nie wcześniej niż 14 dni przed
+  zniknięciem. Zawsze widać datę aktu i „dane do MM.RRRR” – rejestr jest opóźniony o wiele miesięcy.
 
 ## Konfiguracja od zera
 

@@ -536,6 +536,19 @@ def main(argv):
         if not wt_first and not only_report:
             wt_new, wt_drops, wt_good = wt_changes(view, today, wt_cfg)
 
+    # --- ceny transakcyjne z RCN (budynek oferty; sprzedaż zniknętych ogłoszeń); błąd RCN nie psuje przebiegu
+    rcn_inw, rcn_do = {}, None
+    try:
+        import rcn
+        if not only_report or "--rcn" in argv:
+            rcn.odswiez(con, rcn.kolejka(view, rows, cfg), today, limit=wt_cfg.get("rcn_zapytan_max", rcn.LIMIT_ZAPYTAN))
+            errors += rcn.ERRORS
+        rcn_inw = rcn.dopisz(con, view, rows, today)
+        rcn_do = rcn.najnowszy_akt(con)
+        con.commit()
+    except Exception as ex:  # noqa: BLE001
+        errors.append(f"RCN (ceny transakcyjne): {ex}")
+
     if not only_report:
         md = report_md(ch, today, first_run, n_watch, errors)
         if wt_cfg.get("wlaczony"):
@@ -552,7 +565,7 @@ def main(argv):
         errors = json.loads(last[1] or "[]")
     extra = dict(kredyt=cfg.get("kredyt", {}), mediany=cfg.get("mediany_dzielnic", {}),
                  stops=rynek_wtorny.load_stops(), info=cfg.get("inwestycje_info", {}),
-                 lastRun=last[0] if last else None,
+                 lastRun=last[0] if last else None, rcnInw=rcn_inw, rcnDo=rcn_do,
                  runStats=rynek_wtorny.run_stats(con, cfg, view) if wt_cfg.get("wlaczony") else None)
     html_path = dashboard.write(rows, crit, today, errors, os.path.join(DATA, "raport.html"), invs,
                                 cfg.get("kryteria_inwestycyjne"), view, wt_cfg, extra)
