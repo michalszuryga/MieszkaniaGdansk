@@ -93,6 +93,8 @@ def init_db(con):
         con.execute("ALTER TABLE wt_listings ADD COLUMN olon REAL")
     if "listed" not in cols:  # data pierwszego wystawienia na portalu (Otodom: createdAtFirst)
         con.execute("ALTER TABLE wt_listings ADD COLUMN listed TEXT")
+    if "photos" not in cols:  # adresy 3–4 pierwszych zdjęć z portalu (JSON), do miniatur w raporcie
+        con.execute("ALTER TABLE wt_listings ADD COLUMN photos TEXT")
     if "pinned" not in cols:  # ogłoszenie dodane ręcznie (config: rynek_wtorny.obserwowane) – pokazywane mimo filtrów
         con.execute("ALTER TABLE wt_listings ADD COLUMN pinned INTEGER DEFAULT 0")
 
@@ -125,10 +127,29 @@ def otodom_search(cfg):
                             district=district, street=street,
                             rent=int((x.get("rentPrice") or {}).get("value") or 0) or None,
                             listed=(x.get("createdAtFirst") or x.get("dateCreated") or "")[:10] or None,
-                            seller="prywatny" if x.get("isPrivateOwner") else (ag.get("name") or "biuro")))
+                            seller="prywatny" if x.get("isPrivateOwner") else (ag.get("name") or "biuro"),
+                            photos=_photos([i.get("url") or i.get("medium") or i.get("large") for i in x.get("images") or []
+                                            if isinstance(i, dict)])))
         page += 1
         time.sleep(1.5)
     return out
+
+
+FOTO_MAX = 4
+
+
+def _photos(urls):
+    """JSON z maks. 4 adresami zdjęć (tylko https), None gdy brak."""
+    out = []
+    for u in urls:
+        if isinstance(u, str) and u.startswith("https://") and u not in out:
+            out.append(u)
+    return json.dumps(out[:FOTO_MAX]) if out else None
+
+
+def _otodom_ad_photos(ad):
+    return _photos([i.get("url") or i.get("medium") or i.get("large") or i.get("small") for i in ad.get("images") or []
+                    if isinstance(i, dict) and not i.get("isFloorPlan")])
 
 
 def otodom_details(rec):
@@ -145,7 +166,8 @@ def otodom_details(rec):
                 lat=co.get("latitude"), lon=co.get("longitude"), olat=co.get("latitude"), olon=co.get("longitude"),
                 ownership=",".join(tg.get("Building_ownership") or []) or None,
                 extras=json.dumps(tg.get("Extras_types") or []), descr=desc,
-                rent=int(_num(tg.get("Rent"))) if _num(tg.get("Rent")) else rec.get("rent"), details_ok=1)
+                rent=int(_num(tg.get("Rent"))) if _num(tg.get("Rent")) else rec.get("rent"), details_ok=1,
+                photos=_otodom_ad_photos(ad))
 
 
 OTO_FLOOR_NO = {"ground_floor": 0, "floor_1": 1, "floor_2": 2, "floor_3": 3, "floor_4": 4, "floor_5": 5, "floor_6": 6,
@@ -178,7 +200,7 @@ def otodom_full(url):
                lat=co.get("latitude"), lon=co.get("longitude"), olat=co.get("latitude"), olon=co.get("longitude"),
                ownership=",".join(tg.get("Building_ownership") or []) or None,
                extras=json.dumps(tg.get("Extras_types") or []), descr=desc,
-               rent=int(num("Rent")) if num("Rent") else None, details_ok=1)
+               rent=int(num("Rent")) if num("Rent") else None, details_ok=1, photos=_otodom_ad_photos(ad))
     return rec
 
 
@@ -208,7 +230,8 @@ def fetch_pinned(con, cfg, today, only_new=False):
         key = f"otodom|{f['ext_id']}"
         fix_location(con, f, f)
         cols = ["source", "ext_id", "url", "title", "price", "area", "rooms", "floor", "floors", "year", "district", "street",
-                "lat", "lon", "ownership", "extras", "rent", "seller", "descr", "details_ok", "loc", "olat", "olon", "listed"]
+                "lat", "lon", "ownership", "extras", "rent", "seller", "descr", "details_ok", "loc", "olat", "olon", "listed",
+                "photos"]
         if con.execute("SELECT 1 FROM wt_listings WHERE key=?", (key,)).fetchone():
             con.execute("UPDATE wt_listings SET " + ", ".join(f"{k}=?" for k in cols) +
                         ", pinned=1, active=1, gone_date=NULL, last_seen=? WHERE key=?", [f.get(k) for k in cols] + [today, key])
@@ -226,12 +249,28 @@ def fetch_pinned(con, cfg, today, only_new=False):
 TRM_LIST = "https://ogloszenia.trojmiasto.pl/nieruchomosci-sprzedam-rynek-wtorny/f1i,1,wi,100,o1,1.html?strona={page}"
 
 
+def _trm_articles(t):
+    """Lista ogłoszeń z HTML strony wyników (układ od XII 2026: <article id="ogl-…">, bez JSON-LD Product)."""
+    out = []
+    for a in re.split(r'<article id="ogl-', t)[1:]:
+        a = a[:a.find("</article>")]
+        m = re.search(r'class="list__item__content__title__name[^"]*"[^>]*href=\'([^\']+)\'[^>]*>(.*?)</a>', a, re.S)
+        pr = re.search(r'list__item__price__value[^>]*>\s*<span>([^<]+)</span>', a)
+        if not m or not pr:
+            continue
+        fot = re.findall(r'(?:data-src|src)="(https://s-trojmiasto\.pl/ogloszenia/foto/[^"]+?_900x700\.jpg)"', a)
+        if not fot:
+            fot = re.findall(r'src="(https://s-trojmiasto\.pl/ogloszenia/foto/[^"]+?\.jpg)"', a)
+        out.append(dict(url=m.group(1), name=_text(m.group(2)), price=pr.group(1), photos=fot))
+    return out
+
+
 def trojmiasto_search(cfg):
     c = cfg["rynek_wtorny"]
     out, seen = [], set()
     for page in range(1, c.get("trojmiasto_strony_max", 8) + 1):
         t = _get(TRM_LIST.format(page=page))
-        offers = []
+        offers = _trm_articles(t)
         for m in re.finditer(r'<script type="application/ld\+json">(.*?)</script>', t, re.S):
             try:
                 d = json.loads(m.group(1))
@@ -240,6 +279,8 @@ def trojmiasto_search(cfg):
             if d.get("@type") == "Product":
                 offers += (d.get("offers") or {}).get("offers") or []
         if not offers:
+            if page == 1:   # pusta pierwsza strona = zmiana wyglądu portalu, nie brak ogłoszeń – trzeba to zobaczyć
+                raise RuntimeError("brak ogłoszeń na 1. stronie wyników – zmienił się wygląd strony?")
             break
         for o in offers:
             mid = re.search(r"ogl(\d+)\.html", o.get("url", ""))
@@ -250,7 +291,7 @@ def trojmiasto_search(cfg):
             if price > c["obserwuj_do_ceny"]:
                 continue
             out.append(dict(source="trojmiasto", ext_id=mid.group(1), url=o["url"], title=html.unescape(o.get("name") or ""),
-                            price=int(price)))
+                            price=int(price), photos=_photos(o.get("photos") or [])))
         time.sleep(1.5)
     return out
 
@@ -270,7 +311,7 @@ def trojmiasto_details(rec):
     txt = _text(t)
 
     def field(label, pat=r"([^|]+)"):
-        m = re.search(re.escape(label) + r"\s*\|[\s|]*" + pat, txt)
+        m = re.search(re.escape(label) + r":?\s*\|[\s|]*" + pat, txt)
         return m.group(1).strip() if m else None
 
     loc = re.search(r"Lokalizacja\s*\|[\s|]*([^|]+)\|[\s|]*([^|]+)\|[\s|]*([^|]+)\|", txt)
@@ -284,8 +325,12 @@ def trojmiasto_details(rec):
             d = json.loads(m.group(1))
         except ValueError:
             continue
-        if d.get("@type") == "Product":
+        if d.get("@type") in ("Product", "Offer") and d.get("description"):
             desc = html.unescape(d.get("description") or "")
+    if not desc:          # układ od XII 2026: opis tylko w HTML
+        m = re.search(r'<div class="ogl__description">(.*?)</div>', t, re.S)
+        desc = html.unescape(re.sub(r"<br\s*/?>", ". ", re.sub(r"<(?!br)[^>]+>", "", m.group(1)))) if m else ""
+        desc = re.sub(r"(\.\s*){2,}", ". ", desc)
     fl = field("Piętro")
     floor = 0 if fl and "parter" in fl.lower() else (int(_num(fl)) if _num(fl) is not None else None)
     rooms = _num(field("Liczba pokoi"))
@@ -305,6 +350,7 @@ def trojmiasto_details(rec):
                 district=loc.group(2).strip() if loc else None, street=_street_or_none(loc.group(3)) if loc else None,
                 ownership="cooperative_ownership" if "spółdziel" in low else None, extras=json.dumps(extras),
                 descr=re.sub(r"\s+", " ", desc)[:3000], details_ok=1, city=city,
+                photos=_photos(re.findall(r'https://s-trojmiasto\.pl/ogloszenia/foto/[^"\'\s]+?_900x700\.jpg', t)),
                 seller="biuro" if re.search(r"biuro nieruchomo|agencj|prowizj", low) else None)
 
 
@@ -419,17 +465,19 @@ def collect_and_store(con, cfg, today):
         row = con.execute("SELECT details_ok FROM wt_listings WHERE key=?", (key,)).fetchone()
         if row is None:
             con.execute("""INSERT INTO wt_listings(key, source, ext_id, url, title, price, area, rooms, floor, district,
-                           street, rent, seller, first_seen, last_seen, active) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,1)""",
+                           street, rent, seller, photos, first_seen, last_seen, active) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,1)""",
                         (key, f["source"], f["ext_id"], f["url"], f.get("title"), f["price"], f.get("area"), f.get("rooms"),
-                         f.get("floor"), f.get("district"), f.get("street"), f.get("rent"), f.get("seller"), today, today))
+                         f.get("floor"), f.get("district"), f.get("street"), f.get("rent"), f.get("seller"), f.get("photos"),
+                         today, today))
             details_ok = 0
         else:
             details_ok = row[0]
             # tytuł i adres (slug) biura często zmieniają – odświeżamy, żeby raport i wyszukiwarka pokazywały aktualne
             con.execute("""UPDATE wt_listings SET price=?, area=COALESCE(?, area), rooms=COALESCE(?, rooms),
                            floor=COALESCE(?, floor), title=COALESCE(NULLIF(?, ''), title), url=COALESCE(NULLIF(?, ''), url),
-                           last_seen=?, gone_date=NULL, active=1 WHERE key=?""",
-                        (f["price"], f.get("area"), f.get("rooms"), f.get("floor"), f.get("title"), f.get("url"), today, key))
+                           photos=COALESCE(?, photos), last_seen=?, gone_date=NULL, active=1 WHERE key=?""",
+                        (f["price"], f.get("area"), f.get("rooms"), f.get("floor"), f.get("title"), f.get("url"),
+                         f.get("photos"), today, key))
         if f.get("listed"):
             con.execute("UPDATE wt_listings SET listed=? WHERE key=? AND (listed IS NULL OR listed>?)",
                         (f["listed"], key, f["listed"]))
@@ -447,7 +495,7 @@ def collect_and_store(con, cfg, today):
                     continue
                 fix_location(con, det, f)
                 cols = ["area", "rooms", "floor", "floors", "year", "district", "street", "lat", "lon", "ownership",
-                        "extras", "rent", "seller", "descr", "details_ok", "loc", "olat", "olon"]
+                        "extras", "rent", "seller", "descr", "details_ok", "loc", "olat", "olon", "photos"]
                 vals = [det.get(k) for k in cols]
                 con.execute("UPDATE wt_listings SET " + ", ".join(f"{k}=COALESCE(?, {k})" for k in cols) + " WHERE key=?",
                             vals + [key])
@@ -455,6 +503,7 @@ def collect_and_store(con, cfg, today):
                 ERRORS.append(f"rynek wtórny / szczegóły {f['url']}: {type(e).__name__}: {e}")
             time.sleep(1.2)
         con.commit()
+    uzupelnij_zdjecia(con, c.get("zdjecia_uzupelnij_max", 40), c["obserwuj_do_ceny"])
     # Ogłoszenie, którego nie ma w przejrzanych stronach wyników, NIE musi być zdjęte – starsze ogłoszenia
     # spadają poza limit stron. Zanim oznaczymy je jako zniknięte, otwieramy je i sprawdzamy (z limitem na przebieg).
     budget = c.get("sprawdz_znikniete_max", 150)
@@ -472,6 +521,29 @@ def collect_and_store(con, cfg, today):
         elif live:
             con.execute("UPDATE wt_listings SET last_seen=? WHERE key=?", (today, k))
         time.sleep(1.0)
+    con.commit()
+
+
+def uzupelnij_zdjecia(con, limit, cena_max=850000):
+    """Zdjęcia dla aktywnych ogłoszeń sprzed F1 (spoza dzisiejszych stron wyników): najlepsze ceny najpierw, limit na przebieg."""
+    rows = con.execute("""SELECT key, source, url FROM wt_listings WHERE active=1 AND details_ok=1 AND photos IS NULL
+                          AND price<=? ORDER BY first_seen DESC LIMIT ?""", (cena_max, limit)).fetchall()
+    for k, src, url in rows:
+        try:
+            t = _get(url, tries=1)
+            if src == "otodom":
+                m = re.search(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', t, re.S)
+                ad = json.loads(m.group(1))["props"]["pageProps"].get("ad") if m else None
+                ph = _otodom_ad_photos(ad) if ad else None
+            else:
+                ph = _photos(re.findall(r'https://s-trojmiasto\.pl/ogloszenia/foto/[^"\'\s]+?_900x700\.jpg', t))
+            con.execute("UPDATE wt_listings SET photos=? WHERE key=?", (ph or "[]", k))   # „[]” = sprawdzone, brak zdjęć
+        except urllib.error.HTTPError as e:
+            if e.code in (404, 410):     # zdjęte – zniknięcie oznaczy still_live; tu tylko nie próbujemy w kółko
+                con.execute("UPDATE wt_listings SET photos='[]' WHERE key=?", (k,))
+        except Exception:  # noqa: BLE001 – zdjęcia to dodatek; błąd sieci = spróbujemy przy kolejnym przebiegu
+            pass
+        time.sleep(1.2)
     con.commit()
 
 
@@ -668,7 +740,7 @@ def score(r, c, medians, stops, kc):
         total = 0                       # „300 m² za 300 tys.”, „59 m² za 119 900 zł” – błąd w ogłoszeniu, licytacja albo oszustwo
         notes.insert(0, "podejrzana cena – sprawdź ogłoszenie")
     return dict(score=total, parts={a: round(b) for a, b in parts.items()}, adj_ppm=cost_ppm, median=med,
-                ratio=ratio, tram=t["tram"], kolej=t["kolej"], pkm=t["pkm"], budowa=t["budowa"], strefa=sl, atuty=at, parking=has_parking, notes=notes, koszt=k, zycie=z)
+                ratio=ratio, tram=t["tram"], kolej=t["kolej"], pkm=t["pkm"], budowa=t["budowa"], strefa=sl, cena_max=sc.get("cena_max") or ocena.BUDZET, atuty=at, parking=has_parking, notes=notes, koszt=k, zycie=z)
 
 
 def passes(r, c, hard=True):
@@ -761,7 +833,10 @@ def build_view(con, cfg, today):
             in_limit=passes(best, c, hard=True), first_seen=first, listed=listed, drop=drop, history=hist,
             sources=[dict(source=r["source"], url=r["url"], price=r["price"], seller=r["seller"], active=bool(r["active"]))
                      for r in sorted(g, key=lambda r: r["price"])],
-            review=rv, descr=(best["descr"] or "")[:1200], pinned=any(r.get("pinned") for r in g)))
+            review=rv, descr=(best["descr"] or "")[:1200], pinned=any(r.get("pinned") for r in g),
+            photos=next((json.loads(r["photos"]) for r in sorted(g, key=lambda r: (not r["active"], r["price"]))
+                         if r.get("photos") and r["photos"] != "[]"), []),
+            cena_max=best.get("cena_max")))
     out.sort(key=lambda x: -x["score"])
     return out
 

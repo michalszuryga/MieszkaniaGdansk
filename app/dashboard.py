@@ -42,7 +42,7 @@ svg.sp{vertical-align:middle}
 a.hist{font-size:11px;color:var(--mut);margin-left:4px}
 .ib{cursor:pointer;border:none;background:none;font:inherit;color:var(--mut);padding:0 2px;font-size:15px}.ib.on{color:#d9a400}
 .ib.dis{font-size:13px;filter:grayscale(1);opacity:.35}.ib.dis.on{filter:none;opacity:1}tr.disl>td{opacity:.45}tr.disl>td:first-child{opacity:1}
-.why{font-size:11px;color:var(--up);max-width:110px;white-space:normal;line-height:1.2}
+.fot{display:flex;gap:4px;margin:4px 0 2px}.fot img{width:92px;height:66px;object-fit:cover;border-radius:4px;background:var(--chip)} .ib.wn{font-size:14px}.ib.wn:not(.on){filter:grayscale(1);opacity:.35} .why{font-size:11px;color:var(--up);max-width:110px;white-space:normal;line-height:1.2}
 .newb{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.3px;color:#fff;background:#d9480f;border-radius:3px;padding:1px 4px;margin-right:3px;cursor:pointer;vertical-align:middle}
 .newb.cheap{background:#1f7a4d}tr.isnew>td{background:rgba(217,72,15,.07)}tr.isnew>td:first-child{box-shadow:inset 3px 0 #d9480f}
 .news{border:2px solid #d9480f;border-radius:10px;padding:10px 14px;margin:10px 0;background:rgba(217,72,15,.05)}.news[hidden]{display:none}
@@ -162,7 +162,7 @@ const scBadge=x=>x.score==null?'<span class="mut">–</span>':`<span class="wsc"
 const KC=D.kredyt||{};let K=Object.assign({wk:KC.wklad_wlasny||200000,pr:KC.oprocentowanie_proc||5.35,la:KC.lata||25},LS.get('kredyt',{}));
 $('kWk').value=K.wk;$('kPr').value=K.pr;$('kLa').value=K.la;
 function rata(total){if(!total)return null;const kw=Math.max(0,total-K.wk),i=K.pr/100/12,n=K.la*12;return kw<=0?0:kw*i/(1-Math.pow(1+i,-n))}
-const kosztTip=k=>k?`cena ${fmt(k.cena)}${k.pcc?' + PCC '+fmt(k.pcc):''}${k.prowizja?' + prowizja '+fmt(k.prowizja):''}${k.wykonczenie?' + wykończenie '+fmt(k.wykonczenie):''} = ${fmt(k.total)} zł`:'';
+const kosztTip=k=>k?`cena ${fmt(k.cena)}${k.pcc?' + PCC '+fmt(k.pcc):''}${k.prowizja?' + prowizja '+fmt(k.prowizja):''}${k.wykonczenie?' + wykończenie '+fmt(k.wykonczenie):''}${k.remont?' + remont (🔨) '+fmt(k.remont):''} = ${fmt(k.total)} zł`:'';
 
 // ---------- dane
 const atp=x=>(x.atuty||[]).reduce((a,b)=>a+(b.p||0),0);
@@ -176,6 +176,9 @@ const P=D.flats.filter(r=>r.active).map(r=>{const h=r.history;const first=h.leng
 const W=(D.wt||[]).map(x=>Object.assign(x,{id:'w:'+x.key,kind:'w',url:x.sources[0].url,ppm:x.price/x.area,dist:Math.min(x.tram?x.tram[0]:1e9,x.kolej?x.kolej[0]:1e9,x.budowa?x.budowa[0]:1e9),notes:x.notes||[],atuty:x.atuty||[],atp:atp(x)}));
 const adr=x=>x.kind==='p'?[x.investment+(x.name?' – '+x.name:''),x.district].filter(Boolean).join(', '):([x.street,x.district].filter(Boolean).join(', ')||'(adres nieznany)');
 const tlink=x=>x.kind==='p'?`<a href="${uu(x.url)}" target="_blank"><b>${esc(adr(x))}</b></a>`:`<a href="${uu(x.url)}" target="_blank"><b>${esc(adr(x))}</b></a> <span class="mut">– ${esc((x.title||'').slice(0,70))}</span>`;
+// miniatury zdjęć z portalu (ładowane bezpośrednio z portalu, bez wysyłania adresu raportu)
+// Otodom (olxcdn): mała wersja zdjęcia przez ;s=…, żeby na telefonie nie ładować 1200 px
+const fotki=x=>x.photos&&x.photos.length?`<div class="fot">${x.photos.slice(0,3).map(u=>`<a href="${uu(x.url||(x.sources&&x.sources[0].url))}" target="_blank"><img src="${uu(/olxcdn\.com\/.*\/image$/.test(u)?u+';s=276x200':u)}" loading="lazy" referrerpolicy="no-referrer" alt="" onerror="this.parentNode.remove()"></a>`).join('')}</div>`:'';
 const recalc=()=>{P.concat(W).forEach(x=>x.rata=x.koszt?rata(x.koszt.total):null)};recalc();
 const isInw=r=>r.typ==='inwestycyjny';
 const devRows=P.filter(r=>!isInw(r)), inwRows=P.filter(isInw), wtAct=W.filter(x=>x.active);
@@ -259,9 +262,27 @@ let DIS=LS.get('dislike',{});
   cp(SEEN,'seen','w:'+x.key,al.map(k=>'w:'+k));cp(FAV,'fav','w:'+x.key,al.map(k=>'w:'+k));
   cp(DIS,'dislike','w:'+x.key,al.map(k=>'w:'+k));cp(HID,'wtHidden',x.key,al)});
  Object.entries(ch).forEach(([n,st])=>LS.set(n,st))})();
+// 😍/😐/🔨 ocena wnętrza (wspólna dla pary): WN[id]={v:'ladne'|'moze'|'remont', date}. Tylko rynek wtórny.
+// 😍 = premia w ocenie; 🔨 = koszt generalnego remontu doliczony do kosztu całkowitego (rata, punkty za kwotę, budżet strefy).
+let WN=LS.get('wnetrze',{});
+const WNC=Object.assign({remont_zl_m2:2500,ladne_pkt:8,kwota_pelne:650000},D.wnetrze||{});
+const WNI={ladne:'😍',moze:'😐',remont:'🔨'},WNT={ladne:'ładne',moze:'może być',remont:'do remontu'},WNO=[null,'ladne','moze','remont'];
+const wnBtn=x=>{if(!x||x.kind!=='w')return '';const w=WN[x.id];
+ return `<button class="ib wn ${w?'on':''}" data-wn="${esc(x.id)}" title="${w?'Wnętrze: '+WNT[w.v]+(w.v==='remont'?' (+'+fmt(WNC.remont_zl_m2)+' zł/m² do kosztu)':w.v==='ladne'?' (+'+WNC.ladne_pkt+' pkt)':'')+' – kliknij, żeby zmienić':'Oceń wnętrze (klikaj): 😍 ładne → 😐 może być → 🔨 do remontu → bez oceny'}">${w?WNI[w.v]:'😍'}</button>`};
+function applyWn(){W.forEach(x=>{if(x.score0===undefined){x.score0=x.score;x.koszt0=x.koszt;x.parts0=x.parts}
+ x.score=x.score0;x.koszt=x.koszt0;x.parts=x.parts0;const w=WN[x.id];if(!w||x.score==null)return;
+ if(w.v==='ladne'){x.score=Math.min(100,x.score+WNC.ladne_pkt);x.parts=Object.assign({},x.parts0,{wnetrze:WNC.ladne_pkt})}
+ if(w.v==='remont'&&x.koszt0&&x.area){const r=Math.round(x.area*WNC.remont_zl_m2),t0=x.koszt0.total,t1=t0+r,lim=x.cena_max||800000,KP=WNC.kwota_pelne;
+  const kw=t=>t<=KP?20:lim>KP?Math.max(0,20*(lim-t)/(lim-KP)):0;const d=Math.round(kw(t0)-kw(t1));
+  let sc=x.score-d;if(t1>lim*1.05)sc=Math.min(sc,35);else if(t1>lim)sc=Math.min(sc,50);
+  x.score=Math.max(0,sc);x.koszt=Object.assign({},x.koszt0,{remont:r,total:t1});x.parts=Object.assign({},x.parts0,{wnetrze:x.score-x.score0})}})}
+applyWn();recalc();
+document.addEventListener('click',e=>{const b=e.target.closest('[data-wn]');if(!b)return;const id=b.dataset.wn,cur=WN[id]?WN[id].v:null;
+ const nx=WNO[(WNO.indexOf(cur)+1)%WNO.length];if(nx)WN[id]={v:nx,date:D.today};else delete WN[id];
+ LS.set('wnetrze',WN);applyWn();recalc();renderAll()});
 const disOf=x=>x&&(DIS[x.id]||(x.investment&&DIS['inv:'+x.investment])||(x.name&&x.available!=null&&DIS['inv:'+x.name])||(x.same_as&&DIS[x.same_as.id]))||null;
 const disBtn=(id,x)=>{const d=DIS[id],inh=!d&&disOf(x);return `<button class="ib dis ${d||inh?'on':''}" data-dis="${esc(id)}" title="${d?'Nie podoba mi się'+(d.why?': '+esc(d.why):'')+' – kliknij, żeby cofnąć':inh?'Nie podoba mi się cała inwestycja'+(inh.why?': '+esc(inh.why):''):'Nie podoba mi się – przesuń na koniec listy'}">👎</button>${(d||inh)&&(d||inh).why?`<div class="why">${esc((d||inh).why)}</div>`:''}`};
-const favBtn=x=>newBadge(x)+`<button class="ib ${FAV[x.id]?'on':''}" data-fav="${x.id}" title="Moja lista">${FAV[x.id]?'★':'☆'}</button>`+(x.id?disBtn(x.id,x):'');
+const favBtn=x=>newBadge(x)+`<button class="ib ${FAV[x.id]?'on':''}" data-fav="${x.id}" title="Moja lista">${FAV[x.id]?'★':'☆'}</button>`+(x.id?disBtn(x.id,x):'')+wnBtn(x);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-dis]');if(!b)return;const id=b.dataset.dis;
  if(DIS[id])delete DIS[id];else{const why=prompt('Co Ci się nie podoba? (opcjonalnie – np. „sypialnia”, „ciemne”, „za mały balkon”)','');if(why===null)return;DIS[id]={date:D.today,why:why.trim()};if(!id.startsWith('inv:'))markSeen([id])}
  LS.set('dislike',DIS);renderAll()});
@@ -359,7 +380,7 @@ function renderBest(){const ry=$('bRyn').value,pk=$('bPok').value,inw=$('bInw').
  const bm=+$('bMin').value;$('bMinV').textContent=bm;
  const ad=$('bAdd').value;v=v.filter(x=>addOk(x,ad)&&(x.score??0)>=bm&&(!ry||x.kind===ry)&&(!pk||(pk==='2'?x.rooms===2:(x.rooms||0)>=3)));
  v=doSort(v,'tb-best').slice(0,ad?1e9:n);$('bCount').textContent=v.length+' ofert';
- $('tb-best').innerHTML=v.map(x=>`<tr class="${x.in_limit?'':'over'}"><td>${favBtn(x)}</td><td class="n">${scBadge(x)}</td><td class="tt">${tlink(x)}<div class="src">${x.kind==='p'?(isInw(x)?'apartament inwestycyjny':'od dewelopera'):'rynek wtórny · '+x.sources.map(s=>s.source).join(', ')}${x.year?' · '+x.year+' r.':''}</div>${rcnBox(x)}${x.review?`<div class="rev"><b>Claude – ${esc(x.review.verdict||'')}:</b> ${esc(x.review.text)}</div>`:''}</td>
+ $('tb-best').innerHTML=v.map(x=>`<tr class="${x.in_limit?'':'over'}"><td>${favBtn(x)}</td><td class="n">${scBadge(x)}</td><td class="tt">${tlink(x)}${fotki(x)}<div class="src">${x.kind==='p'?(isInw(x)?'apartament inwestycyjny':'od dewelopera'):'rynek wtórny · '+x.sources.map(s=>s.source).join(', ')}${x.year?' · '+x.year+' r.':''}</div>${rcnBox(x)}${x.review?`<div class="rev"><b>Claude – ${esc(x.review.verdict||'')}:</b> ${esc(x.review.text)}</div>`:''}</td>
   <td class="n">${fmt(x.price)}</td>${rataCell(x)}<td class="n">${x.area.toFixed(1)}</td><td class="n">${x.rooms??'?'}</td><td class="n">${x.floor??'?'}</td>${sinceCell(x)}<td class="wr">${esc(x.district||'')}</td><td class="src wr">${dojazd(x)}</td><td class="wr">${atutyHtml(x)}</td><td class="wr">${(x.kind==='p'?(x.snotes||[]):x.notes).map(n=>`<span class="chip warn">${esc(n)}</span>`).join(' ')}</td></tr>`).join('')}
 
 // ---------- deweloperzy / apartamenty
@@ -422,7 +443,7 @@ function renderWt(){const q=$('wQ').value,dd=$('wDist').value,mn=+$('wMin').valu
  $('tb-wt').innerHTML=v.map(x=>{const srcs=x.sources.map(s=>`<a href="${uu(s.url)}" target="_blank">${s.source}</a>${s.seller?' · '+esc(String(s.seller).slice(0,22)):''}${x.sources.length>1?' '+fmt(s.price):''}`).join('<br>');
   const pc=x.ratio?Math.round((x.ratio-1)*100):null;
   const chips=[x.pinned?'<span class="chip" title="dodane ręcznie (config: rynek_wtorny.obserwowane) – pokazywane mimo filtrów">dodane ręcznie</span>':'',...x.notes.map(n=>`<span class="chip warn">${esc(n)}</span>`),x.drop&&x.drop.now<x.drop.prev?`<span class="chip down">obniżka ${pct(x.drop.now/x.drop.prev-1)}</span>`:'',ago(x.first_seen,3)&&x.first_seen!==D.wtFirst?'<span class="chip">nowe</span>':''].join(' ');
-  return `<tr class="${x.in_limit?'':'over'}"><td>${favBtn(x)}</td><td class="n">${scBadge(x)}</td><td class="tt">${tlink(x)}<div class="src">${srcs}</div>${rcnBox(x)}${x.review?`<div class="rev"><b>Claude – ${esc(x.review.verdict||'')}:</b> ${esc(x.review.text)}</div>`:''}</td>
+  return `<tr class="${x.in_limit?'':'over'}"><td>${favBtn(x)}</td><td class="n">${scBadge(x)}</td><td class="tt">${tlink(x)}<div class="src">${srcs}</div>${fotki(x)}${rcnBox(x)}${x.review?`<div class="rev"><b>Claude – ${esc(x.review.verdict||'')}:</b> ${esc(x.review.text)}</div>`:''}</td>
   <td class="n">${fmt(x.price)}</td><td class="n">${fmt(x.ppm)}${pc!=null?`<span class="net ${pc<0?'down':pc>8?'up':''}" title="zł/m² (z wykończeniem, bez parkingu) vs mediana ofert z budynków od 2000 r. w dzielnicy">${pc>0?'+':''}${pc}% vs dzielnica</span>`:''}</td>${rataCell(x)}
   <td class="n">${x.area.toFixed(1)}</td><td class="n">${x.rooms??'?'}</td><td class="n">${x.floor??'?'}${x.floors?'/'+x.floors:''}</td><td class="n">${x.year??'?'}</td>
   <td class="wr">${esc(x.district||'')}<div class="src">${esc(x.street||'')}</div></td><td class="src wr">${dojazd(x)}</td><td class="wr">${atutyHtml(x)}</td><td class="wr">${chips}</td>${sinceCell(x)}<td><button class="ib" data-hide="${x.key}" title="Ukryj">✕</button></td></tr>`}).join('')}
@@ -460,7 +481,7 @@ function renderFav(){bkInfo();const fi=Object.entries(FAVI).sort((a,b)=>a[1].add
  {const {k,d}=sortState['tb-fav'];items.sort((A,B)=>{if(!A.x)return 1;if(!B.x)return -1;const p=A.s[k],q=B.s[k];if(p==null)return 1;if(q==null)return -1;return(typeof p==='string'?p.localeCompare(q,'pl'):p-q)*d})}
  $('tb-fav').innerHTML=items.length?items.map(({f,x,id,s})=>{if(!x)return `<tr><td>${favBtn({id})}</td><td colspan="13" class="mut">oferta już niedostępna (${id})</td></tr>`;
   const gone=x.active===false;const ch=f.price&&x.price?x.price/f.price-1:null;
-  return `<tr class="${gone?'over':''}"><td>${favBtn(x)}</td><td class="n">${scBadge(x)}</td><td class="tt"><a href="${uu(x.url||(x.sources&&x.sources[0].url)||'')}" target="_blank">${esc(x.title)}</a><div class="src">${x.kind==='p'?'od dewelopera':'rynek wtórny'} · dodane ${f.added}${gone?' · <b>zniknęło z oferty</b>':''}</div>${rcnBox(x)}</td>
+  return `<tr class="${gone?'over':''}"><td>${favBtn(x)}</td><td class="n">${scBadge(x)}</td><td class="tt"><a href="${uu(x.url||(x.sources&&x.sources[0].url)||'')}" target="_blank">${esc(x.title)}</a><div class="src">${x.kind==='p'?'od dewelopera':'rynek wtórny'} · dodane ${f.added}${gone?' · <b>zniknęło z oferty</b>':''}</div>${fotki(x)}${rcnBox(x)}</td>
   <td class="n">${fmt(x.price)}${gone?soldTxt(x):''}</td><td class="n">${fmt(s.ppm)}</td><td class="n ${ch<0?'down':ch>0?'up':''}">${ch==null||Math.abs(ch)<1e-4?'–':pct(ch)}</td>${rataCell(x)}<td class="n">${(x.area||0).toFixed(1)}</td><td class="n">${x.rooms??'?'}</td><td class="wr">${esc(x.district||'')}</td><td class="src wr">${dojazd(x)}</td><td class="wr">${atutyHtml(x)} ${(x.kind==='p'?(x.snotes||[]):(x.notes||[])).map(n=>`<span class="chip warn">${esc(n)}</span>`).join(' ')}</td><td class="n">${fmtD(f.added)}</td>
   <td><textarea class="note" data-note="${id}" rows="2" placeholder="np. obejrzane, zadzwonić…">${esc(f.note||'')}</textarea></td></tr>`}).join(''):'<tr><td colspan="14" class="mut">Pusto – kliknij ☆ przy ofercie.</td></tr>';
  document.querySelectorAll('textarea[data-note]').forEach(t=>t.oninput=()=>{FAV[t.dataset.note].note=t.value;LS.set('fav',FAV)})}
@@ -558,7 +579,7 @@ const sb=supabase.createClient(__SUPA_URL__,__SUPA_KEY__);
 const $$=id=>document.getElementById(id);
 const view=id=>{['lgBox','lgLoad'].forEach(x=>$$(x).style.display=x===id?'':'none')};
 // klucze wspólne (lista pary) i prywatne (co kto przejrzał); reszta (zakładka, suwaki) zostaje w przeglądarce
-const SH=new Set(['fav','favInv','invNote','dislike','wtHidden']), ME=new Set(['seen','lastVisit','kredyt','lastBackup']);
+const SH=new Set(['fav','favInv','invNote','dislike','wtHidden','wnetrze']), ME=new Set(['seen','lastVisit','kredyt','lastBackup']);
 const clone=v=>v==null?v:JSON.parse(JSON.stringify(v));
 async function boot(session){
  view('lgLoad');

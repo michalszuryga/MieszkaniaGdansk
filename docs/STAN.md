@@ -67,6 +67,18 @@ Dokument przekazania dla nowych czatów i agentów. Czytaj po `AGENTS.md` i `REA
       z 10/8/5 pkt i limitu 50 do **18/14/9 pkt i limitu 65** (tanie oferty przy PKM wracają na ok. 60–70 pkt,
       drogie peryferia nadal nisko przez budżet strefy C).
     - Moja lista: kolumny „Dojazd” (ze strefą) oraz „Atuty i uwagi”.
+  - **trojmiasto.pl: od ok. 7.12 nie pobierało się nic** – portal zmienił listę wyników (zniknął JSON-LD
+    „Product”), a parser przy pustej stronie po cichu kończył. Teraz czyta HTML (`<article id="ogl-…">`,
+    `_trm_articles`), a pusta 1. strona to błąd w „Problemach”. Opis ogłoszenia: z `<div class="ogl__description">`.
+    Ogłoszenia z 7–17.12 dociągną się tylko, jeśli są jeszcze na przeglądanych stronach (10 stron).
+  - **F1 – zdjęcia:** kolumna `wt_listings.photos` (JSON, do 4 adresów; Otodom z wyników i strony ogłoszenia, bez
+    rzutów; trojmiasto z listy i strony). Starsze ogłoszenia uzupełniane po 40 na przebieg
+    (`rynek_wtorny.zdjecia_uzupelnij_max`). Raport: 3 miniatury przy ofercie (Rynek wtórny, Najlepsze, Moja lista),
+    ładowane wprost z portalu (`referrerpolicy=no-referrer`, Otodom w małym rozmiarze `;s=276x200`).
+  - **F2 – ocena wnętrza:** przycisk przy ☆ (rynek wtórny), klikanie: 😍 ładne → 😐 może być → 🔨 do remontu → bez.
+    Wspólny klucz `wnetrze` w `mieszkania_stan`. Działa w przeglądarce: 😍 +8 pkt, 🔨 dolicza 2 500 zł/m² do kosztu
+    całkowitego (rata, punkty za kwotę, budżet strefy) – `config.json` → `wnetrze`. Skrypt w Pythonie tych ocen
+    nie czyta (mail, ranking dla Claude ich nie uwzględniają).
     - Ranking przed zmianą: 7 z 10 najlepszych to Orunia Górna/Łostowice/Niepołomicka z planowaną PKM (79–89 pkt);
       po zmianie spadły na 35–55, a górę zajmują oferty do 650 tys. przy tramwaju i Siedlce/Wrzeszcz.
     - Bezpieczeństwo Actions: odcisk plików przed/po kroku z Claude i walidacja ocen (`app/sprawdz_oceny.py`);
@@ -119,7 +131,8 @@ Dokument przekazania dla nowych czatów i agentów. Czytaj po `AGENTS.md` i `REA
 3. **Recenzja projektu** (`docs/RECENZJA-2026-12.md`): zrobione szybkie wygrane i nowe kryteria (K1–K3, K5, K6, S1).
    Do zrobienia: oficjalne lokalizacje przystanków Nowej Politechnicznej (teraz przybliżone), dostrojenie wag po tygodniu oglądania („było/jest”),
    blokada zapisu bazy (W2, razem z laptopem domowym), uczciwy User-Agent (S2), szum deweloperów (S5),
-   lżejsza strona na telefon (S6), funkcje F1–F8. Analiza RCN: `Analiza RCN 2026-12.html` poza repo.
+   lżejsza strona na telefon (S6), funkcje F3–F8. Po ok. 20 ocenach wnętrza (😍/🔨) agent przygotowuje
+   `docs/gust.md` (co się podoba, czego unikać, z linkami) – czytać oceny z Supabase (`mieszkania_stan`, klucz `wnetrze`). Analiza RCN: `Analiza RCN 2026-12.html` poza repo.
 4. Laptop domowy wg `docs/LAPTOP.md` – wtedy chmura nie zależy od Maca.
 5. Do sprawdzenia przez właściciela: logowanie partnerki na stronie; czy lista ulubionych w chmurze zgadza się
    z lokalną (ew. nowsza kopia przez „Moja lista → Wczytaj kopię”).

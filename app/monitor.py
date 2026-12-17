@@ -584,7 +584,7 @@ def main(argv):
     last = con.execute("SELECT finished, errors FROM runs ORDER BY finished DESC LIMIT 1").fetchone()
     if only_report and last:
         errors = json.loads(last[1] or "[]")
-    extra = dict(kredyt=cfg.get("kredyt", {}), mediany=cfg.get("mediany_dzielnic", {}),
+    extra = dict(wnetrze=dict(cfg.get("wnetrze", {}), kwota_pelne=ocena.KWOTA_PELNE), kredyt=cfg.get("kredyt", {}), mediany=cfg.get("mediany_dzielnic", {}),
                  stops=rynek_wtorny.load_stops(), info=cfg.get("inwestycje_info", {}),
                  lastRun=last[0] if last else None, rcnInw=rcn_inw, rcnDo=rcn_do,
                  runStats=rynek_wtorny.run_stats(con, cfg, view) if wt_cfg.get("wlaczony") else None)

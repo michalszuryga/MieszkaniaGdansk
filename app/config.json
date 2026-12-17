@@ -449,6 +449,11 @@
       "cena_max": 650000
     }
   },
+  "wnetrze": {
+    "remont_zl_m2": 2500,
+    "ladne_pkt": 8,
+    "_uwaga": "Ocena wnętrza w raporcie (przycisk przy ☆, rynek wtórny): 🔨 dolicza generalny remont (zł/m²) do kosztu całkowitego, 😍 dodaje punkty."
+  },
   "ocena": {
     "kwota_pelne_pkt_do": 650000,
     "pkm_pkt": [18, 14, 9],

@@ -133,6 +133,31 @@ class Znikniecia(unittest.TestCase):
         self.assertIsNone(self.sprawdz(self.URL, "<html>zgoda na cookies</html>"))   # nie wiadomo ≠ zdjęte
 
 
+class Trojmiasto(unittest.TestCase):
+    """Układ listy wyników od XII 2026 (bez JSON-LD Product) – zmiana wcześniej po cichu zatrzymała pobieranie."""
+    HTML = """<article id="ogl-66608251" data-id="66608251" class="list__item">
+      <img class="lazy" data-src="https://s-trojmiasto.pl/ogloszenia/foto/1/2/100_0_x_900x700.jpg">
+      <div class="list__item__price"><p class="list__item__price__value "><span> 649 000 zł </span></p></div>
+      <h2><a title="2 pokoje" class="list__item__content__title__name link" href='https://ogloszenia.trojmiasto.pl/x-ogl66608251.html'>2 pokoje z balkonem</a></h2>
+      </article>"""
+
+    def test_lista(self):
+        a = rynek_wtorny._trm_articles(self.HTML)
+        self.assertEqual(len(a), 1)
+        self.assertTrue(a[0]["url"].endswith("ogl66608251.html"))
+        self.assertEqual(rynek_wtorny._num(a[0]["price"]), 649000)
+        self.assertEqual(len(a[0]["photos"]), 1)
+
+    def test_pusta_strona_to_blad(self):
+        with mock.patch.object(rynek_wtorny, "_get", lambda *a, **k: "<html>inny wygląd</html>"):
+            with self.assertRaises(RuntimeError):
+                rynek_wtorny.trojmiasto_search({"rynek_wtorny": {"obserwuj_do_ceny": 850000}})
+
+    def test_zdjecia(self):
+        self.assertIsNone(rynek_wtorny._photos(["http://x", None]))
+        self.assertEqual(len(json.loads(rynek_wtorny._photos([f"https://x/{i}" for i in range(9)]))), 4)
+
+
 class OcenyClaude(unittest.TestCase):
     def test_walidacja(self):
         do = {"ogloszenia": [{"key": "a"}]}
