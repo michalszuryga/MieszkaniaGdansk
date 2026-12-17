@@ -41,7 +41,7 @@ Dokument przekazania dla nowych czatów i agentów. Czytaj po `AGENTS.md` i `REA
   - **Ceny transakcyjne z RCN** (`app/rcn.py`): przy ofertach rynku wtórnego „Transakcje w budynku” (szczegóły po
     kliknięciu), przy lokalach deweloperów – najbliższy budynek z transakcjami (zwykle brak, bo budynki nowe);
     w „Moja lista” przy zniknętych ulubionych „sprzedane za X (akt RRRR-MM)”. Pobierane w zwykłym przebiegu: do 60
-    zapytań WFS (odstęp 1,5 s), obszar odświeżany co 30 dni; kolejność: aktywne w limicie wg oceny → zniknięte z oceną
+    zapytań WFS (odstęp 1,5 s), obszar odświeżany co 30 dni (od 17.12 inaczej – patrz niżej); kolejność: aktywne w limicie wg oceny → zniknięte z oceną
     50+ → inwestycje → reszta. Tabele `rcn_lokale`, `rcn_zapytania` w tej samej bazie. Błąd RCN nie przerywa przebiegu.
   - RCN: zamiast odświeżania obszarów co 30 dni – raz w tygodniu jedno zapytanie (`rcn.sprawdz_stan`, ok. 0,5 s) o
     najnowsze `TRAN_WERSJA_ID` (data wgrania) dla TERYT 2261. Gdy się zmieni, wszystkie obszary w `rcn_zapytania`
@@ -127,7 +127,7 @@ Dokument przekazania dla nowych czatów i agentów. Czytaj po `AGENTS.md` i `REA
    Claude) i uruchomić workflow z „Tylko odśwież raport”. Potem wstrzymać zadanie „rynek-wtorny-ocena-opisow” na Macu.
 2. **Ceny transakcyjne z RCN** – zrobione 2026-12-17. Do obserwacji: pierwsze przebiegi w chmurze (czas +1,5–2,5 min,
    baza rośnie o ok. 2 MB na 60 obszarów); pełne pokrycie ofert zajmie ok. tygodnia. „Sprzedane za…” pojawi się dopiero,
-   gdy RCN dogoni daty zniknięć (ogłoszenia śledzimy od 2026-11, a rejestr kończy się na 01.2026). Do rozważenia:
+   gdy RCN dogoni daty zniknięć (ogłoszenia śledzimy od 2026-11, a rejestr kończy się na akcie z 05.02.2026, ostatnie wgranie 27.02.2026). Do rozważenia:
    lepsze dopasowanie budynku dla ogłoszeń bez numeru (np. numer z opisu), ograniczenie listy aktów, jeśli raport.json
    urośnie za bardzo.
 3. **Recenzja projektu** (`docs/RECENZJA-2026-12.md`): zrobione szybkie wygrane i nowe kryteria (K1–K3, K5, K6, S1).
@@ -153,3 +153,7 @@ Projekt ma własny folder `~/MieszkaniaGdansk` – nowe czaty Claude otwieraj w 
 - **Rozwój aplikacji** – jedna funkcja na czat (np. RCN), na końcu aktualizacja tego pliku.
 - **Recenzja** – tylko czytanie i raport, bez zmian w kodzie.
 - **Laptop domowy** – konfiguracja wg `docs/LAPTOP.md`.
+
+Wyniki analiz (poza kodem): `Analiza RCN 2026-12.html` (poza repo; ile można urwać z ceny: typowo 1–3%,
+przy ofertach ≥10% ponad akty z ulicy 7–12%; hala w aktach ok. 30–40 tys.; u deweloperów cena aktu ≈ cennik),
+`docs/ANALIZA-INWESTYCJI-2026-12-17.md` (inwestycje w budżecie, m.in. Leśna Góra, Warszawska IV, Pas Startowy).
