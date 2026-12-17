@@ -91,6 +91,8 @@ Dokument przekazania dla nowych czatów i agentów. Czytaj po `AGENTS.md` i `REA
 
 ## Znane pułapki
 
+- deweloperuch.pl zaniża liczbę pokoi (zgaduje z metrażu, niekonsekwentnie) – nie używać jej; patrz K7 w `docs/RECENZJA-2026-12.md`.
+
 - trojmiasto.pl zwraca 403 serwerom GitHuba – **nie obchodzić** (bez proxy/VPN/udawania przeglądarki).
 - Crony GitHuba potrafią się spóźnić o kilka–kilkanaście godzin i opuścić dzień. W publicznym repo GitHub
   **wyłącza crony po 60 dniach bez commitów** – wtedy zapasowe pobieranie po cichu staje (włączyć w zakładce Actions).
@@ -129,8 +131,8 @@ Dokument przekazania dla nowych czatów i agentów. Czytaj po `AGENTS.md` i `REA
    lepsze dopasowanie budynku dla ogłoszeń bez numeru (np. numer z opisu), ograniczenie listy aktów, jeśli raport.json
    urośnie za bardzo.
 3. **Recenzja projektu** (`docs/RECENZJA-2026-12.md`): zrobione szybkie wygrane i nowe kryteria (K1–K3, K5, K6, S1).
-   **NAJPILNIEJSZE – K7:** liczba pokoi u deweloperów jest błędna w ok. 61% lokali (zgadywana z metrażu przez
-   deweloperucha; „tanie 2-pok.” to często kawalerki) – brać liczbę pokoi ze stron deweloperów albo oznaczać jako niepewną.
+   K7: liczba pokoi w naszej bazie (`app/pokoje.json`) jest dobra (Zaspa Wysoko 173/173, GreenLine 66/66 zgodne
+   ze stronami deweloperów). **Nie brać liczby pokoi z deweloperucha** – zaniża ją. Przed obejrzeniem sprawdzać rzut u dewelopera.
    K8: odległości do przystanków bywają mylące (położenie przybliżone). Wyniki przeglądu inwestycji z 17.12
    (m.in. Leśna Góra, Pas Startowy, Przyjemne IV): `docs/ANALIZA-INWESTYCJI-2026-12-17.md`.
    Do zrobienia: oficjalne lokalizacje przystanków Nowej Politechnicznej (teraz przybliżone), dostrojenie wag po tygodniu oglądania („było/jest”),
