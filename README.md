@@ -56,7 +56,7 @@ laptop domowy 24/7 (główne pobieranie, ok. 7:00)        GitHub Actions (zapas,
 | Otodom | rynek wtórny | dane z `__NEXT_DATA__` na stronach ogłoszeń |
 | trojmiasto.pl | rynek wtórny (sporo ofert prywatnych, często tylko tam) | **tylko z domowego internetu** |
 | OpenStreetMap | przystanki, trasy piesze (routing.openstreetmap.de), Nominatim, Overpass | z pamięcią w bazie, z limitem zapytań |
-| Rejestr Cen Nieruchomości (RCN, geoportal) | ceny transakcyjne z aktów: transakcje w budynku oferty, cena sprzedaży zniknętych ogłoszeń | `app/rcn.py`; WFS, do 60 zapytań na przebieg, każdy obszar odświeżany co 30 dni; **dane opóźnione** (2026-12: akty do stycznia 2026) |
+| Rejestr Cen Nieruchomości (RCN, geoportal) | ceny transakcyjne z aktów: transakcje w budynku oferty, cena sprzedaży zniknętych ogłoszeń | `app/rcn.py`; WFS, do 60 zapytań na przebieg; raz w tygodniu 1 zapytanie o ostatnie wgranie danych dla Gdańska – obszary pobierane ponownie dopiero, gdy urząd coś dograł (zapas: co 180 dni); **dane opóźnione** (2026-12: najnowszy akt 05.02.2026, ostatnie wgranie 27.02.2026) |
 
 Duplikaty tego samego mieszkania z kilku portali są łączone w jedną ofertę (`rynek_wtorny.build_view`).
 

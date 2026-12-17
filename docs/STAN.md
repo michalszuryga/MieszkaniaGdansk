@@ -14,7 +14,7 @@ Dokument przekazania dla nowych czatów i agentów. Czytaj po `AGENTS.md` i `REA
 | Strona | GitHub Pages https://michalszuryga.github.io/MieszkaniaGdansk/ | — | logowanie kodem z maila; dane z Supabase Storage `web/raport.json` |
 | Baza i stan | Supabase, projekt `mieszkania-gdansk`, bucket `mieszkania` (`db/…`) | — | Mac i GitHub pracują na **jednej** bazie w chmurze |
 | Ulubione, „nie interesuje”, ukryte | Supabase, tabela `mieszkania_stan`, scope `wspolne` | — | wgrane 2026-12-17 z kopii `~/Downloads/moja-lista-2026-11-29.json` (lokalnie u właściciela) |
-| Ceny transakcyjne (RCN) | w każdym przebiegu pobierania (Mac, GitHub) – `app/rcn.py` | do 60 zapytań WFS na przebieg | czy geoportal wpuszcza serwery GitHuba – nie sprawdzone; błąd trafia do „Problemy”, Mac i tak dociąga |
+| Ceny transakcyjne (RCN) | w każdym przebiegu pobierania (Mac, GitHub) – `app/rcn.py` | do 60 zapytań WFS na przebieg; co 7 dni 1 zapytanie o nowe dane (`rcn_stan`) | czy geoportal wpuszcza serwery GitHuba – nie sprawdzone; błąd trafia do „Problemy”, Mac i tak dociąga |
 | Mail z nowościami | z przebiegu w chmurze (`mail_podsumowanie`) | gdy są nowości w limicie | tabela HTML, każda oferta raz (`db/wyslane_mailem.json`) |
 | Laptop domowy 24/7 | jeszcze nie skonfigurowany | — | ma przejąć pobieranie z trojmiasto.pl (`docs/LAPTOP.md`) |
 
@@ -39,6 +39,10 @@ Dokument przekazania dla nowych czatów i agentów. Czytaj po `AGENTS.md` i `REA
     w „Moja lista” przy zniknętych ulubionych „sprzedane za X (akt RRRR-MM)”. Pobierane w zwykłym przebiegu: do 60
     zapytań WFS (odstęp 1,5 s), obszar odświeżany co 30 dni; kolejność: aktywne w limicie wg oceny → zniknięte z oceną
     50+ → inwestycje → reszta. Tabele `rcn_lokale`, `rcn_zapytania` w tej samej bazie. Błąd RCN nie przerywa przebiegu.
+  - RCN: zamiast odświeżania obszarów co 30 dni – raz w tygodniu jedno zapytanie (`rcn.sprawdz_stan`, ok. 0,5 s) o
+    najnowsze `TRAN_WERSJA_ID` (data wgrania) dla TERYT 2261. Gdy się zmieni, wszystkie obszary w `rcn_zapytania`
+    są oznaczane do ponownego pobrania (60 na przebieg); bez zmian – tylko nowe obszary, zapas co 180 dni. Stan w
+    tabeli `rcn_stan`. Jednorazowa analiza „ile można urwać” (`Analiza RCN 2026-12.html`, poza repo).
 
 ## Znane pułapki
 
@@ -52,7 +56,10 @@ Dokument przekazania dla nowych czatów i agentów. Czytaj po `AGENTS.md` i `REA
   `https://mapy.geoportal.gov.pl/wss/service/rcn` (warstwa `ms:lokale`: `LOK_ADRES`, `LOK_POW_UZYT`, `LOK_NR_KOND`,
   `LOK_LICZBA_IZB`, `TRAN_CENA_BRUTTO`, `DOK_DATA`, `TRAN_RODZAJ_RYNKU`; BBOX w `urn:ogc:def:crs:EPSG::4326`
   kolejność lat,lon; działa `SORTBY=DOK_DATA DESC`). Stan na 2026-12: najnowsze akty dla Gdańska ze stycznia–lutego
-  2026 – dane nie są na bieżąco. Szczegóły z wdrożenia (`app/rcn.py`):
+  2026 – dane nie są na bieżąco (dokładnie: najnowszy akt 2026-02-05, ostatnie wgranie 2026-02-27; sąsiednie gminy
+  mają już akty z IX 2026 – opóźnia się Gdańsk). Szczegóły z wdrożenia (`app/rcn.py`):
+  - `TRAN_WERSJA_ID` = data wgrania rekordu; do wykrywania nowych danych lepsza niż `DOK_DATA` (urząd dogrywa też
+    starsze akty). Filtr `TERYT=2261` odcina okoliczne gminy. Stronicowanie: `STARTINDEX` + `SORTBY=gid ASC`.
   - Odpowiedź ma punkty w **EPSG:2180** (`<gml:pos>północ wschód</gml:pos>`); `SRSNAME=…4326` zwraca 0 wyników.
     Filtr `FILTER` (FES 2.0: BBOX + `LOK_FUNKCJA=mieszkalna` + `DOK_DATA>=` + `LOK_ADRES` LIKE) działa tylko z kopertą
     w EPSG:2180 – stąd własne przeliczenie WGS84 → 2180 (`rcn.do_2180`).

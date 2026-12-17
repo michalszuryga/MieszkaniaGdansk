@@ -5,8 +5,10 @@ mieszkalnych z małego obszaru wokół jej położenia i wybieramy budynek ofert
 numeru nie znamy – najbliższy budynek przy tej ulicy (wtedy wynik jest oznaczony jako przybliżony).
 Dla zniknętych ogłoszeń szukamy transakcji tego samego mieszkania (budynek, metraż ±1,5 m², piętro, akt po zniknięciu).
 
-Zapytania są zapamiętywane w bazie (rcn_zapytania) i odświeżane co ~30 dni; limit zapytań na przebieg i odstęp
-między nimi. Dane publiczne RCN dla Gdańska są opóźnione (stan 2026-12: najnowsze akty ze stycznia–lutego 2026).
+Zapytania są zapamiętywane w bazie (rcn_zapytania); limit zapytań na przebieg i odstęp między nimi. Raz w tygodniu
+jedno tanie zapytanie sprawdza datę ostatniego wgrania danych dla Gdańska (TRAN_WERSJA_ID, TERYT 2261); obszary
+pobieramy ponownie dopiero wtedy, gdy urząd coś dograł (zapas: co ODSWIEZ_DNI). Dane publiczne RCN dla Gdańska są
+opóźnione (stan 2026-12: najnowszy akt 2026-02-05, ostatnie wgranie 2026-02-27).
 """
 import datetime as dt
 import math
@@ -19,7 +21,10 @@ URL = "https://mapy.geoportal.gov.pl/wss/service/rcn"
 UA = "MieszkaniaGdansk-monitor/1.0 (uzytek prywatny)"
 ERRORS = []
 
-ODSWIEZ_DNI = 30        # jak często pytać ponownie o ten sam obszar
+ODSWIEZ_DNI = 180       # zapas: ponowne pytanie o obszar nawet bez nowych danych w rejestrze
+SPRAWDZ_STAN_DNI = 7    # jak często sprawdzać, czy urząd dograł dane dla Gdańska
+TERYT = "2261"          # Gdańsk (miasto na prawach powiatu)
+BBOX_GDANSK = ((54.27, 18.42), (54.45, 18.95))   # (lat, lon) narożników – z zapasem, zawężone filtrem TERYT
 LIMIT_ZAPYTAN = 60      # nowych zapytań na jeden przebieg
 ODSTEP_S = 1.5          # przerwa między zapytaniami
 LAT_WSTECZ = 10         # ile lat transakcji pobierać
@@ -98,6 +103,7 @@ def init_db(con):
         x REAL, y REAL, n_lok INTEGER, pobrano TEXT);
     CREATE INDEX IF NOT EXISTS rcn_lokale_xy ON rcn_lokale(x, y);
     CREATE TABLE IF NOT EXISTS rcn_zapytania(q TEXT PRIMARY KEY, data TEXT, n INTEGER, ok INTEGER);
+    CREATE TABLE IF NOT EXISTS rcn_stan(klucz TEXT PRIMARY KEY, wartosc TEXT, sprawdzono TEXT);
     """)
 
 
@@ -170,6 +176,52 @@ def pobierz(x, y, r, slowo, od):
     return out
 
 
+def stan_gdanska():
+    """Jedno tanie zapytanie: (ostatnie wgranie = TRAN_WERSJA_ID, data aktu) najnowszego rekordu lokalu mieszkalnego
+    z Gdańska. Sortujemy po wersji, nie po DOK_DATA – urząd dogrywa też starsze akty."""
+    (la1, lo1), (la2, lo2) = BBOX_GDANSK
+    x1, y1 = do_2180(la1, lo1)
+    x2, y2 = do_2180(la2, lo2)
+    f = _filtr((x1 + x2) / 2, (y1 + y2) / 2, max(abs(x2 - x1), abs(y2 - y1)) / 2, "", "2000-01-01").replace(
+        "</fes:And>", "<fes:PropertyIsEqualTo><fes:ValueReference>TERYT</fes:ValueReference>"
+                      f"<fes:Literal>{TERYT}</fes:Literal></fes:PropertyIsEqualTo></fes:And>")
+    params = dict(SERVICE="WFS", VERSION="2.0.0", REQUEST="GetFeature", TYPENAMES="ms:lokale", COUNT="1",
+                  SORTBY="TRAN_WERSJA_ID DESC", FILTER=f)
+    req = urllib.request.Request(URL + "?" + urllib.parse.urlencode(params), headers={"User-Agent": UA})
+    with urllib.request.urlopen(req, timeout=60) as resp:
+        body = resp.read().decode("utf-8", "replace")
+    if "ExceptionReport" in body[:2000]:
+        raise RuntimeError(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", body))[:200])
+    wersja = _pole(body, "TRAN_WERSJA_ID")
+    if not wersja:
+        raise RuntimeError("brak TRAN_WERSJA_ID w odpowiedzi")
+    return wersja, _pole(body, "DOK_DATA")[:10]
+
+
+def sprawdz_stan(con, today, dni=SPRAWDZ_STAN_DNI):
+    """Co `dni` dni pyta RCN o ostatnie wgranie danych dla Gdańska. Gdy urząd coś dograł – oznacza wszystkie obszary
+    do ponownego pobrania. Zwraca True, jeśli wykonano zapytanie (liczy się do limitu przebiegu)."""
+    row = con.execute("SELECT wartosc, sprawdzono FROM rcn_stan WHERE klucz='wersja'").fetchone()
+    if row and row[1] and row[1] > (dt.date.fromisoformat(today) - dt.timedelta(days=dni)).isoformat():
+        return False
+    wersja, akt = stan_gdanska()
+    if row and row[0] and wersja != row[0]:
+        con.execute("UPDATE rcn_zapytania SET data=''")             # nowe dane w rejestrze – odśwież wszystko
+    con.execute("INSERT OR REPLACE INTO rcn_stan VALUES('wersja',?,?)", (wersja, today))
+    con.execute("INSERT OR REPLACE INTO rcn_stan VALUES('akt',?,?)", (akt, today))
+    con.commit()
+    return True
+
+
+def stan(con):
+    """{'wersja': ostatnie wgranie, 'akt': data aktu z ostatnio wgranego rekordu, 'sprawdzono': data sprawdzenia}."""
+    init_db(con)
+    out = {}
+    for k, w, s in con.execute("SELECT klucz, wartosc, sprawdzono FROM rcn_stan"):
+        out[k], out["sprawdzono"] = w, s
+    return out
+
+
 # ----------------------------------------------------------------------------- co pytać
 DOKLADNE = ("dokladne", "nieznane")
 PRZYBLIZONE = ("ulica", "ulica_dluga")
@@ -203,6 +255,12 @@ def odswiez(con, oferty, today, limit=LIMIT_ZAPYTAN, dni=ODSWIEZ_DNI, odstep=ODS
     granica = (dt.date.fromisoformat(today) - dt.timedelta(days=dni)).isoformat()
     od = f"{int(today[:4]) - LAT_WSTECZ}-01-01"
     zrobione, bledy = 0, 0
+    try:
+        if sprawdz_stan(con, today):
+            zrobione = 1
+    except Exception as e:  # noqa: BLE001
+        bledy += 1
+        ERRORS.append(f"RCN (sprawdzenie nowych danych): {e}")
     for o in oferty:
         if zrobione >= limit or bledy >= 3:
             break
