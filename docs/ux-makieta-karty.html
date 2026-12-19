@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Makieta: jedna karta oferty – Mieszkania Gdańsk</title>
+<!-- Makieta do recenzji UX (docs/UX-RECENZJA-2026-12.md). Statyczne dane z dane/raport.json z 19.12.2026.
+     Nie jest częścią aplikacji. Zdjęcia ładują się z portali (bez nich widać szare pola). -->
+<style>
+:root{--bg:#f7f7f5;--card:#fff;--ink:#1c1c1a;--mut:#62625d;--line:#e4e3de;--acc:#2f5d8a;--ok:#1f7a4d;--bad:#b3412e;--warn:#8a6a1f;--chip:#eef2f6;--new:#c2410c;
+ --s1:#1f7a4d;--s2:#3c7d6e;--s3:#8a6a1f;--s4:#6b6b66}
+@media (prefers-color-scheme:dark){:root{--bg:#141413;--card:#1d1d1b;--ink:#ecebe6;--mut:#a3a29c;--line:#2e2d2a;--acc:#7fb0e0;--ok:#5cc28c;--bad:#e5806c;--warn:#d7b16a;--chip:#232a31;--new:#f08a4b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+.wrap{max-width:1240px;margin:0 auto;padding:24px 16px 60px}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:19px;margin:34px 0 6px}h3{font-size:15px;margin:22px 0 8px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.4px}
+.lead{color:var(--mut);max-width:860px;margin:0 0 8px}
+.lvl{display:inline-block;font-size:12px;font-weight:700;border:1px solid var(--line);border-radius:6px;padding:1px 7px;margin-right:6px;background:var(--card)}
+
+/* ---------- elementy wspólne karty (ten sam zestaw klas na każdym poziomie) */
+.sc{display:inline-flex;align-items:center;justify-content:center;min-width:38px;height:26px;border-radius:7px;font-weight:700;font-size:14px;color:#fff;font-variant-numeric:tabular-nums}
+.sc.s1{background:var(--s1)}.sc.s2{background:var(--s2)}.sc.s3{background:var(--s3)}.sc.s4{background:var(--s4)}
+.z{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:1px 6px;border:1.5px solid}
+.z.A{color:var(--ok);border-color:var(--ok)}.z.B{color:var(--acc);border-color:var(--acc)}.z.C{color:var(--warn);border-color:var(--warn)}
+.nb{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.3px;color:#fff;background:var(--new);border-radius:4px;padding:1px 5px}
+.nb.ch{background:var(--ok)}
+.adr{font-weight:700;color:var(--ink);text-decoration:none}.adr:hover{color:var(--acc)}
+.sub{color:var(--mut);font-size:13px}
+.facts{font-variant-numeric:tabular-nums}.facts b{font-weight:600}
+.dj{font-size:13.5px}.dj .ok{color:var(--ok);font-weight:600}.dj .pl{color:var(--warn);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.c{font-size:12.5px;border-radius:14px;padding:1px 8px;white-space:nowrap}
+.c.at{color:var(--ok);border:1px solid var(--ok)}.c.uw{color:var(--bad);background:color-mix(in srgb,var(--bad) 9%,transparent)}.c.more{color:var(--mut);background:var(--chip)}
+.price{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
+.kc{font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}.kc b{color:var(--ink);font-weight:600}
+.vd{display:inline-block;font-size:12px;font-weight:700;border-radius:5px;padding:1px 6px}
+.vd.w{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}.vd.r{background:var(--chip);color:var(--mut)}
+.act{display:flex;gap:2px}
+.act button{width:40px;height:40px;border:1px solid transparent;border-radius:10px;background:none;font-size:19px;cursor:pointer;color:var(--mut);line-height:1}
+.act button:hover{background:var(--chip)}.act button.on{color:#c99700}
+.act button[aria-pressed=false].em{opacity:.75}
+.ph{background:var(--chip) center/cover no-repeat;border-radius:8px;flex:none;display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:12px;text-align:center;overflow:hidden}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.more-btn{font:inherit;font-size:13.5px;color:var(--acc);background:none;border:0;padding:6px 0;cursor:pointer}
+
+/* ---------- K: kompaktowy wiersz (nowości, zmiany cen, popup mapy) */
+.k{display:grid;grid-template-columns:64px 40px minmax(220px,1.3fr) 1.3fr 1fr 1.1fr auto;gap:10px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line);background:var(--card)}
+.k:last-child{border-bottom:0}
+.k .ph{width:64px;height:48px}
+.k .l1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.k .price{font-size:15px}
+.k .chips{flex-wrap:nowrap;overflow:hidden}
+.list{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+
+/* ---------- P: pełna karta (Oferty, Rynek wtórny, Od deweloperów, Moja lista) */
+.p{display:grid;grid-template-columns:300px 1fr 215px;gap:16px;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:10px}
+.p.new{box-shadow:inset 4px 0 var(--new)}
+.p .phs{display:grid;grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr;gap:4px;height:170px}
+.p .phs .ph:first-child{grid-row:1/3}
+.p .hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.p .main>*{margin:0 0 6px}
+.p .side{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.p .side .act{margin-top:auto}
+.cl{font-size:13.5px}.cl .tx{color:var(--mut)}
+
+/* ---------- R: rozwinięcie (szczegóły) */
+.r{grid-column:1/-1;border-top:1px dashed var(--line);padding-top:12px;display:none;grid-template-columns:1fr 1fr;gap:18px}
+.p.open .r{display:grid}
+.r h4{margin:0 0 6px;font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.4px}
+.bars{display:grid;grid-template-columns:90px 1fr 54px;gap:4px 8px;font-size:13px;align-items:center}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}.bar i.neg{background:var(--bad)}
+.r table{border-collapse:collapse;font-size:12.5px;width:100%}.r td,.r th{padding:3px 6px;border-bottom:1px solid var(--line);text-align:left}.r td.n{text-align:right;font-variant-numeric:tabular-nums}
+textarea{width:100%;font:inherit;font-size:13.5px;border:1px solid var(--line);border-radius:8px;padding:6px;background:var(--bg);color:var(--ink)}
+
+/* ---------- telefon: te same znaczniki, inny układ (media query; w makiecie wymuszone ramką .phone) */
+.phones{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start}
+.phone{width:375px;border:10px solid #222;border-radius:34px;background:var(--bg);overflow:hidden;flex:none}
+.phone .scr{height:760px;overflow-y:auto;padding:0 0 20px}
+.phone .top{position:sticky;top:0;z-index:2;background:var(--card);border-bottom:1px solid var(--line);padding:10px 12px 0}
+.phone .top b{font-size:16px}
+.tabsm{display:flex;gap:4px;overflow-x:auto;margin-top:8px;scrollbar-width:none}
+.tabsm a{flex:none;padding:8px 12px;font-size:14px;font-weight:600;color:var(--mut);border-bottom:3px solid transparent;text-decoration:none}
+.tabsm a.on{color:var(--acc);border-color:var(--acc)}
+.tabsm a .cnt{background:var(--new);color:#fff;border-radius:9px;font-size:11px;padding:0 6px;margin-left:3px}
+.fbar{display:flex;gap:6px;overflow-x:auto;padding:10px 12px;scrollbar-width:none}
+.fbar span{flex:none;border:1px solid var(--line);background:var(--card);border-radius:18px;padding:7px 12px;font-size:13.5px}
+.fbar span.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.phone .k{grid-template-columns:72px 1fr;gap:3px 10px;padding:10px 12px}
+.phone .k .ph{grid-row:1/4;width:72px;height:72px}
+.phone .k .l1{white-space:normal}
+.phone .k .chips{flex-wrap:wrap}
+.phone .k .sc{display:none}
+.phone .k .c1,.phone .k .c2,.phone .k .c3{grid-column:2}.phone .k .c4{display:none}
+.phone .k .actk{grid-column:1/3}.phone .k .actk .act{justify-content:flex-start!important;gap:6px}.phone .k .actk button{width:44px;height:40px}
+.phone .k .l1 .scm{display:inline-flex}
+.scm{display:none;margin-right:6px;vertical-align:1px}
+.phone .p{display:block;padding:0;margin:10px 10px 12px;overflow:hidden}
+.phone .p .phs{display:flex;height:200px;overflow-x:auto;scroll-snap-type:x mandatory;gap:2px;border-radius:0}
+.phone .p .phs .ph{flex:0 0 88%;scroll-snap-align:start;border-radius:0}
+.phone .p .main,.phone .p .side{padding:0 14px}
+.phone .p .main{padding-top:10px}
+.phone .p .side{text-align:left;align-items:stretch;flex-direction:column;padding-bottom:6px}
+.phone .p .pr{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;order:-1}
+.phone .p .side .act{border-top:1px solid var(--line);margin:8px -14px 0;padding:4px 8px;justify-content:space-between}
+.phone .p .side .act button{width:auto;min-width:44px;height:44px;font-size:14px;padding:0 10px;display:flex;align-items:center;gap:5px}
+.phone .p .side .act button span{font-size:20px}
+.phone .p .r{display:none;padding:12px 14px;grid-template-columns:1fr}
+.phone .p.open .r{display:grid}
+.phone .p .side .desk{display:none}
+.mob{display:none}.phone .mob{display:inline}
+.note{background:#fff8e6;border:1px solid #ecd9a6;border-radius:10px;padding:10px 14px;font-size:13.5px;color:#5b4a1d;max-width:900px}
+@media (prefers-color-scheme:dark){.note{background:#2a2414;border-color:#4a3d1c;color:#e9d9ac}}
+table.spec{border-collapse:collapse;font-size:13.5px;margin-top:8px;background:var(--card)}table.spec td,table.spec th{border:1px solid var(--line);padding:5px 9px;text-align:left;vertical-align:top}
+</style></head><body><div class="wrap">
+
+<h1>Jedna karta oferty – makieta</h1>
+<p class="lead">Propozycja z recenzji UX (<code>docs/UX-RECENZJA-2026-12.md</code>). Jedna funkcja <code>oferta(x, poziom)</code>
+i jeden zestaw klas CSS daje trzy poziomy szczegółowości. Mieszkanie od dewelopera i ogłoszenie z rynku wtórnego mają
+ten sam układ i te same pola w tej samej kolejności. Gdy pola brakuje, w jego miejscu jest szare pole albo „–”. Dane statyczne z <code>dane/raport.json</code> (19.12.2026).</p>
+<div class="note"><b>Kolejność informacji w każdej karcie</b> (od najważniejszej): ocena → <b>adres i strefa</b> → <b>cena i koszt całkowity</b> → metraż, pokoje,
+piętro, rok → <b>dojazd</b> (najbliższy tramwaj/SKM w minutach) → atuty (zielone) i uwagi (czerwone) → werdykt Claude → transakcje RCN.
+Akcje są zawsze w tym samym miejscu i w tej samej kolejności: ☆ lista · 👎 nie podoba się · 😍 wnętrze · ✓ przejrzane.</div>
+
+<h2><span class="lvl">K</span>Poziom kompaktowy – jeden wiersz</h2>
+<p class="lead">Do panelu „Nowe od ostatniej wizyty”, list zmian cen i zniknięć, popupu mapy oraz listy inwestycji w Mojej liście. Musi pokazać strefę, dojazd i najważniejszy atut lub uwagę, bo od tego zależy, czy warto kliknąć.</p>
+<h3>Komputer</h3>
+<div class="list" id="kDesk"></div>
+
+<h2><span class="lvl">P</span>Poziom pełny – karta</h2>
+<p class="lead">Do zakładek z ofertami (Oferty, Rynek wtórny, Od deweloperów) i Mojej listy. Zastępuje 13–16 kolumn tabeli. Sortowanie przez listę „Sortuj: ocena / cena / koszt / zł/m² / dojazd / data” nad wynikami zamiast klikania w nagłówki. <b>Kliknij „Szczegóły”</b>, żeby zobaczyć poziom R.</p>
+<h3>Komputer</h3>
+<div id="pDesk"></div>
+
+<h2><span class="lvl">R</span>Poziom rozwinięty – szczegóły</h2>
+<p class="lead">Ta sama karta po kliknięciu „Szczegóły”. Na komputerze rozwija się w miejscu, a na telefonie otwiera jako pełny ekran z adresem <code>#o=&lt;id&gt;</code>, który można wysłać partnerce. Zawiera rozbicie oceny jako paski (dziś dostępne tylko po najechaniu kursorem), rozbicie kosztu, pełny tekst Claude, akty RCN, historię ceny, źródła i wspólną notatkę.</p>
+<p class="sub">Przykład rozwiniętej karty jest wyżej (pierwsza karta ma otwarte szczegóły).</p>
+
+<h2>Telefon (375 px)</h2>
+<p class="lead">Te same znaczniki, inny układ przez CSS (media query). Zakładki są przyklejone u góry, filtry to przewijane „pigułki”, a panel nowości jest osobną zakładką z licznikiem i nie spycha ofert o 4 ekrany w dół.</p>
+<div class="phones">
+ <div><h3>Zakładka „Nowe” – poziom K</h3><div class="phone"><div class="scr" id="ph1"></div></div></div>
+ <div><h3>Zakładka „Oferty” – poziom P</h3><div class="phone"><div class="scr" id="ph2"></div></div></div>
+</div>
+
+<h2>Które pola na którym poziomie</h2>
+<table class="spec">
+<tr><th>Pole</th><th>K</th><th>P</th><th>R</th><th>Uwagi</th></tr>
+<tr><td>Zdjęcie</td><td>1 miniatura</td><td>3 (główne duże)</td><td>wszystkie, galeria</td><td>deweloper: szare pole z nazwą inwestycji (później wizualizacja inwestycji)</td></tr>
+<tr><td>Ocena</td><td>liczba</td><td>liczba</td><td>+ paski rozbicia</td><td>kolory: 75+ / 60–74 / 45–59 / poniżej 45 szary, nie czerwony</td></tr>
+<tr><td>Adres, dzielnica, strefa A/B/C</td><td>✓</td><td>✓</td><td>✓</td><td>u dewelopera: inwestycja + lokal, dzielnica</td></tr>
+<tr><td>Cena · koszt całkowity · rata</td><td>cena + koszt</td><td>cena, zł/m² (vs dzielnica), koszt, rata</td><td>+ rozbicie kosztu</td><td>koszt widoczny, a nie tylko w podpowiedzi</td></tr>
+<tr><td>m² · pokoje · piętro · rok · czynsz</td><td>m², pok., piętro</td><td>wszystkie</td><td>wszystkie</td><td>„?” gdy nie znane</td></tr>
+<tr><td>Dojazd</td><td>najbliższy (ikona + min)</td><td>do 2 przystanków + okolica</td><td>wszystkie przystanki z metrami</td><td>PKM zawsze z dopiskiem „plan.”</td></tr>
+<tr><td>Atuty / uwagi</td><td>1 + „+N”</td><td>wszystkie</td><td>+ punkty</td><td>zielone / czerwone, te same ikony wszędzie</td></tr>
+<tr><td>Claude</td><td>ikona werdyktu</td><td>werdykt + 1 zdanie</td><td>pełny tekst</td><td></td></tr>
+<tr><td>RCN</td><td>–</td><td>1 linia</td><td>tabela aktów</td><td></td></tr>
+<tr><td>NOWE / TANIEJ, ☆ 👎 😍 ✓</td><td>✓</td><td>✓</td><td>✓</td><td>zawsze w tym samym miejscu</td></tr>
+<tr><td>Historia ceny, w ofercie od, źródła</td><td>–</td><td>„od 14.12 (5 dni)”, obniżka</td><td>wykres, źródła</td><td></td></tr>
+<tr><td>Notatka pary</td><td>–</td><td>1 linia, jeśli jest</td><td>pole edycji</td><td>dziś tylko w Mojej liście</td></tr>
+</table>
+</div>
+
+<script>
+// ---------- dane przykładowe (dane/raport.json, 19.12.2026)
+const O=[
+ {id:'w:myśliwska',kind:'w',score:90,nowe:false,adr:'Myśliwska',dz:'Piecki-Migowo',strefa:'B',tytul:'Wyjątkowe Mieszkanie Z Imponującym Tarasem | Gdańsk Morena',
+  cena:560000,m2:38.77,pok:2,pietro:'1/3',rok:2011,czynsz:750,ppm:14444,vsdz:-16,koszt:{cena:560000,pcc:11200,prowizja:11200,total:582400},rata:2314,od:'14.12.2026 (5 dni)',
+  dj:[['🚋','Piekarnicza',627,'ok'],['🚧','tramwaj w budowie Jaśkowa Dolina',1092,'']],okolica:'żywo · 13 lokali · park',
+  atuty:['🅿 parking w cenie','☀ balkon / taras ok. 20 m²'],uwagi:['wysoki czynsz 19 zł/m²','możliwa prowizja'],
+  claude:['w','warte obejrzenia','Myśliwska Park (Morena): 2 pokoje, 38,8 m² plus zadaszony taras ok. 20 m², 1. piętro, 2011, winda, własne miejsce naziemne, pełna własność; ok. 630 m do tramwaju Piekarnicza, cena 560 tys. zł (14,4 tys./m²). Minus: metraż na samej granicy minimum, agencja (prowizja?), czynsz 750 zł dość wysoki jak na 39 m². Sprawdzić, czy taras jest w KW jako część lokalu oraz hałas od strony ulicy.'],
+  rcn:'9 transakcji w 5 lat (budynek przybl., Myśliwska 22B), ostatnia 11.2024: 30,2 m², p. 2, 480 tys. zł (15 889 zł/m²)',
+  parts:{cena:[34,35],strefa:[5,10],dojazd:[24,30],wielkość:[7,15],wiek:[7,10],dodatki:[8,10],atuty:[-3,10],okolica:[3,6]},
+  zrodla:'otodom (Estate Polska) 560 000 · trojmiasto 560 000',
+  fot:['https://ireland.apollo.olxcdn.com/v1/files/eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJmbiI6InppZWMxeDdybDJudy1FQ09TWVNURU0iLCJ3IjpbeyJmbiI6ImVudmZxcWUxYXk0azEtQVBMIiwicyI6IjE2IiwiYSI6IjAiLCJwIjoiMTAsLTEwIn1dfQ.lNtKjQiW7OSqcnxMX8U0nEOZOXSTzSE85GCE9gL2kXI/image;s=552x400',
+   'https://ireland.apollo.olxcdn.com/v1/files/eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJmbiI6Im9remY5aDl3NWUzMDMtRUNPU1lTVEVNIiwidyI6W3siZm4iOiJlbnZmcXFlMWF5NGsxLUFQTCIsInMiOiIxNiIsImEiOiIwIiwicCI6IjEwLC0xMCJ9XX0.UCtBAQI8xLGDUQejerfkP9EBo1lSd6cZ8hnrr0aRWkc/image;s=276x200',
+   'https://ireland.apollo.olxcdn.com/v1/files/eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJmbiI6Inl1cjZreDJ5ZDNzNy1FQ09TWVNURU0iLCJ3IjpbeyJmbiI6ImVudmZxcWUxYXk0azEtQVBMIiwicyI6IjE2IiwiYSI6IjAiLCJwIjoiMTAsLTEwIn1dfQ.5YuvP03BjFmD-ViA-ymY9J5L3BkkkshHR35_a41OO5s/image;s=276x200'],fav:true},
+ {id:'w:wielkopolska',kind:'w',score:60,nowe:true,adr:'Wielkopolska',dz:'Łostowice',strefa:'C',tytul:'Mieszkanie 2 pokoje ul. Wielkopolska Gdańsk Południe',
+  cena:629000,m2:40,pok:2,pietro:'4/4',rok:2021,czynsz:null,ppm:15725,vsdz:15,koszt:{cena:629000,pcc:12580,total:641580},rata:2672,od:'19.12.2026 (dziś)',
+  dj:[['🚆','PKM Łostowice (plan.)',501,'pl'],['🚋','Łostowice Świętokrzyska',2856,'']],okolica:'spokojnie · 8 lokali',
+  atuty:['🅿 parking','📦 komórka','☀ balkon'],uwagi:['tylko planowana PKM','położenie niepewne (długa ulica)'],claude:null,
+  rcn:'49 transakcji w 5 lat (budynek przybl., Wielkopolska 70), ostatnia 03.2025: 61,9 m², p. 4, 569 tys. zł od dewelopera',
+  parts:{cena:[22,35],strefa:[0,10],dojazd:[14,30],wielkość:[7,15],wiek:[10,10],dodatki:[10,10],atuty:[0,10],okolica:[-3,6]},zrodla:'trojmiasto 629 000',
+  fot:['https://s-trojmiasto.pl/ogloszenia/foto/66610000/66606691/100001777_10_Mieszkanie-2-pokoje-ul-Wielkopolska-Gdansk-Poludn_900x700.jpg',
+   'https://s-trojmiasto.pl/ogloszenia/foto/66610000/66606691/100001778_1_Mieszkanie-2-pokoje-ul-Wielkopolska-Gdansk-Poludn_900x700.jpg',
+   'https://s-trojmiasto.pl/ogloszenia/foto/66610000/66606691/100001779_2_Mieszkanie-2-pokoje-ul-Wielkopolska-Gdansk-Poludn_900x700.jpg']},
+ {id:'p:platynowe-a34',kind:'p',score:77,nowe:false,adr:'Osiedle Platynowe – A.34',dz:'Orunia Górna',strefa:'B',tytul:'od dewelopera · stan deweloperski',
+  cena:586648,m2:38.17,pok:null,pietro:'2',rok:'nowe (2027)',czynsz:null,ppm:15369,vsdz:39,koszt:{cena:586648,wykonczenie:61072,total:647720},rata:2709,od:'22.11.2025 (13 mies.)',
+  dj:[['🚋','Łostowice Świętokrzyska',814,'ok'],['🚆','PKM Orunia Górna (plan.)',735,'pl']],okolica:'żywo · 11 lokali',
+  atuty:['🏋 siłownia na osiedlu'],uwagi:['podwyżka +4,5% od 1. ceny','długo w ofercie – negocjuj'],claude:null,rcn:'brak transakcji w budynku (nowy)',
+  parts:{cena:[20,35],strefa:[5,10],dojazd:[24,30],wielkość:[7,15],wiek:[10,10],dodatki:[4,10],atuty:[4,10],okolica:[3,6]},zrodla:'deweloperuch.pl · historia ceny',fot:[]},
+];
+const fmt=n=>n==null?'–':Math.round(n).toLocaleString('pl-PL'), tys=n=>Math.round(n/1000)+' tys.';
+const scc=s=>s>=75?'s1':s>=60?'s2':s>=45?'s3':'s4';
+const min=m=>Math.max(1,Math.round(m/80))+' min';
+const ph=(x,i,cls='')=>x.fot[i]?`<div class="ph ${cls}"><img src="${x.fot[i]}" loading="lazy" referrerpolicy="no-referrer" alt="" onerror="this.remove()"></div>`:`<div class="ph ${cls}">${i===0?(x.kind==='p'?'🏗 '+x.adr.split(' – ')[0]:'brak zdjęć'):''}</div>`;
+const akcje=(x,mob)=>`<div class="act">`+[['☆','Lista',x.fav?'★':'☆',x.fav],['👎','Nie',null],...(x.kind==='w'?[['😍','Wnętrze',null]]:[]),['✓','Przejrzane',null]]
+ .map(([i,t,alt,on])=>`<button class="${on?'on':''} ${i==='😍'?'em':''}" title="${t}" aria-pressed="${!!on}"><span>${alt||i}</span>${mob?'':''}<span class="mob" style="font-size:13px">${t}</span></button>`).join('')+`</div>`;
+const strefa=x=>`<span class="z ${x.strefa}" title="strefa ${x.strefa}: ${{A:'Dolny Taras',B:'do 11 min do tramwaju/SKM',C:'peryferia / tylko PKM'}[x.strefa]}">${x.strefa}</span>`;
+const dj1=x=>{const d=x.dj[0];return `<span class="dj"><span class="${d[3]}">${d[0]} ${min(d[2])}</span> ${d[1]}</span>`};
+const djAll=x=>x.dj.map(d=>`<span class="${d[3]}">${d[0]} ${min(d[2])}</span> ${d[1]}`).join(' · ')+` <span class="sub">· okolica: ${x.okolica}</span>`;
+const nb=x=>x.nowe?'<span class="nb">NOWE</span> ':'';
+const facts=x=>`<span class="facts"><b>${String(x.m2).replace('.',',')} m²</b> · ${x.pok??'?'} pok. · piętro ${x.pietro} · ${x.rok}${x.czynsz?' · czynsz '+fmt(x.czynsz)+' zł':''}</span>`;
+const chips=(x,max)=>{const a=x.atuty.map(t=>`<span class="c at">${t}</span>`),u=x.uwagi.map(t=>`<span class="c uw">⚠ ${t}</span>`);let all=u.slice(0,1).concat(a,u.slice(1));
+ if(max&&all.length>max){const n=all.length-max;all=all.slice(0,max).concat(`<span class="c more">+${n}</span>`)}return `<div class="chips">${all.join('')}</div>`};
+
+// K – wiersz kompaktowy
+const K=x=>`<div class="k">${ph(x,0)}<div class="c4"><span class="sc ${scc(x.score)}">${x.score}</span></div>
+ <div class="c1 l1"><span class="sc ${scc(x.score)} scm">${x.score}</span>${nb(x)}<a class="adr" href="#">${x.adr}</a>, <span class="sub">${x.dz}</span> ${strefa(x)}</div>
+ <div class="c2 facts"><span class="price" style="font-size:15px">${tys(x.cena)}</span> <span class="kc">koszt ${tys(x.koszt.total)}</span> · ${String(x.m2).replace('.',',')} m² · ${x.pok??'?'} pok. · p. ${x.pietro}</div>
+ <div class="c3">${dj1(x)}</div><div class="c3" style="min-width:0">${chips(x,1)}</div>
+ <div class="actk">${akcje(x).replace('class="act"','class="act" style="justify-content:flex-end"').replace(/<span class="mob"[^<]*<\/span>/g,'')}</div></div>`;
+
+// P – pełna karta (+ R po rozwinięciu)
+const P=(x,open)=>`<article class="p ${x.nowe?'new':''} ${open?'open':''}">
+ <div class="phs">${ph(x,0)}${ph(x,1)}${ph(x,2)}</div>
+ <div class="main">
+  <div class="hd"><span class="sc ${scc(x.score)}">${x.score}</span>${nb(x)}<a class="adr" href="#" style="font-size:17px">${x.adr}</a><span class="sub">${x.dz}</span>${strefa(x)}</div>
+  <div class="sub">${x.tytul}</div>
+  <div>${facts(x)}</div>
+  <div class="dj">${djAll(x)}</div>
+  ${chips(x)}
+  ${x.claude?`<div class="cl"><span class="vd ${x.claude[0]}">Claude: ${x.claude[1]}</span> <span class="tx">${x.claude[2].slice(0,120)}…</span></div>`:''}
+  <div class="sub">🧾 RCN: ${x.rcn}</div>
+  <button class="more-btn" onclick="this.closest('.p').classList.toggle('open')">${open?'Zwiń szczegóły ▴':'Szczegóły ▾'}</button>
+ </div>
+ <div class="side">
+  <div class="pr"><div class="price">${fmt(x.cena)} zł</div>
+  <div class="kc">${fmt(x.ppm)} zł/m²</div><div class="kc"><span style="color:${x.vsdz<0?'var(--ok)':x.vsdz>8?'var(--bad)':'inherit'}">${x.vsdz>0?'+':''}${x.vsdz}% vs dzielnica</span></div>
+  <div class="kc">koszt całkowity <b>${tys(x.koszt.total)}</b></div>
+  <div class="kc">rata <b>${fmt(x.rata)} zł</b></div></div>
+  <div class="kc desk">w ofercie od ${x.od}</div>
+  ${akcje(x)}
+ </div>
+ <div class="r">
+  <div><h4>Dlaczego ${x.score} pkt</h4><div class="bars">${Object.entries(x.parts).map(([k,[v,m]])=>`<span>${k}</span><span class="bar"><i class="${v<0?'neg':''}" style="width:${Math.abs(v)/m*100}%"></i></span><span class="sub">${v>0?'+':''}${v} / ${m}</span>`).join('')}</div>
+   <h4 style="margin-top:14px">Koszt całkowity</h4><div class="kc">cena ${fmt(x.koszt.cena)}${x.koszt.pcc?' + PCC '+fmt(x.koszt.pcc):''}${x.koszt.prowizja?' + prowizja '+fmt(x.koszt.prowizja):''}${x.koszt.wykonczenie?' + wykończenie '+fmt(x.koszt.wykonczenie):''} = <b>${fmt(x.koszt.total)} zł</b> → rata ${fmt(x.rata)} zł (wkład 200 tys., 25 lat)</div>
+   <h4 style="margin-top:14px">Źródła</h4><div class="kc">${x.zrodla} · w ofercie od ${x.od}</div></div>
+  <div>${x.claude?`<h4>Claude – ${x.claude[1]}</h4><p class="cl tx" style="margin:0 0 12px">${x.claude[2]}</p>`:''}
+   <h4>Transakcje w budynku (RCN, dane do 02.2026)</h4><table><tr><th>Akt</th><th>m²</th><th>p.</th><th>cena</th><th>zł/m²</th></tr><tr><td>22.11.2024</td><td class="n">30,21</td><td class="n">2</td><td class="n">480 000</td><td class="n">15 889</td></tr><tr><td>…</td><td></td><td></td><td></td><td></td></tr></table>
+   <h4 style="margin-top:14px">Nasza notatka</h4><textarea rows="2" placeholder="np. obejrzane 21.12, zadzwonić o czynsz…"></textarea></div>
+ </div>
+</article>`;
+
+document.getElementById('kDesk').innerHTML=[O[1],O[0],O[2]].map(K).join('');
+document.getElementById('pDesk').innerHTML=P(O[0],true)+P(O[2])+P(O[1]);
+const naglowek=(on)=>`<div class="top"><b>Mieszkania Gdańsk</b> <span class="sub">· 19.12 · ● źródła OK</span><nav class="tabsm">${[['Nowe','13'],['Oferty'],['Inwestycje'],['Mapa'],['Moja lista','9']].map(([t,c])=>`<a class="${t===on?'on':''}">${t}${c?`<span class="cnt" style="${t==='Moja lista'?'background:var(--mut)':''}">${c}</span>`:''}</a>`).join('')}</nav></div>`;
+document.getElementById('ph1').innerHTML=naglowek('Nowe')+`<div class="fbar"><span class="on">W budżecie (9)</span><span>Wszystkie (13)</span><span>Taniej (0)</span><span>✓ Przejrzane wszystkie</span></div>
+ <div style="padding:0 12px 6px" class="sub"><b style="color:var(--ink)">Dziś, sobota 19.12</b> · 7 ofert</div><div class="list" style="margin:0 10px">${[O[1],O[0],O[2]].map(K).join('')}</div>`;
+document.getElementById('ph2').innerHTML=naglowek('Oferty')+`<div class="fbar"><span class="on">Strefa A+B</span><span>Dojazd ≤ 15 min</span><span>Od 60 pkt</span><span>2+ pok.</span><span>⚙ Filtry (3)</span></div>
+ <div style="padding:0 12px;display:flex;justify-content:space-between" class="sub"><span>48 ofert</span><span>Sortuj: <b style="color:var(--acc)">ocena ▾</b></span></div>`+P(O[0])+P(O[2]);
+</script></body></html>
