@@ -1,7 +1,7 @@
 # Stan projektu i dziennik decyzji
 
 Dokument przekazania dla nowych czatów i agentów. Czytaj po `AGENTS.md` i `README.md`. Aktualizuj go
-(sekcje „Co gdzie działa” i „Otwarte sprawy”) po każdej większej zmianie. Ostatnia aktualizacja: 2026-12-19.
+(sekcje „Co gdzie działa” i „Otwarte sprawy”) po każdej większej zmianie. Ostatnia aktualizacja: 2026-12-19 (UX).
 
 ## Co gdzie działa
 
@@ -97,6 +97,21 @@ Dokument przekazania dla nowych czatów i agentów. Czytaj po `AGENTS.md` i `REA
   tymczasowy + `os.replace` (`chmura.pobierz`). Testy: `tests/test_przebieg.py`. Nie chroni przed
   równoczesnym przebiegiem Maca i GitHuba (to dalej W2).
 
+- **2026-12-19 (UX, gałąź `ux-karta`)** – recenzja UX (`docs/UX-RECENZJA-2026-12.md`, makieta `docs/ux-makieta-karty.html`)
+  i pierwszy etap zmian w raporcie (`app/dashboard.py`, tylko szablon – Python i dane bez zmian):
+  - **Jedna karta oferty** `oferta(x,'K'|'P')` zamiast osobnych szablonów: nowości, „Inne zmiany od wczoraj”, Wszystkie
+    oferty, Rynek wtórny, Od deweloperów, Apartamenty, Moja lista, popup mapy. Wszędzie: ocena, adres + strefa A/B/C,
+    cena + **koszt całkowity** + rata, m²/pokoje/piętro/rok/czynsz, dojazd w minutach (PKM zawsze „plan.”), atuty
+    (zielone) i uwagi (czerwone), werdykt Claude, RCN, ☆ 👎 😍 ✓ ✕. „Szczegóły” rozwija rozbicie oceny (paski), koszt,
+    pełny tekst Claude, historię ceny, źródła i notatkę; „link do tej oferty” (`#o=<id>`).
+  - Tabele ofert zastąpione kartami (na telefonie w pionie, bez przewijania w bok), sortowanie listą „Sortuj”,
+    stronicowanie po 40. Zakładka **„Nowe”** z licznikiem (domyślna, gdy są nieprzejrzane); zakładki przyklejone u góry.
+    „Od wczoraj” zwinięte, bez dublowania nowości. Kropka „źródła OK / problemy” w nagłówku.
+  - Kolory: ocena < 45 szara (czerwony tylko dla ostrzeżeń), ciemniejsze NOWE i ocena 45–59 (kontrast).
+  - Wersja online i lokalna mają ten sam szablon; różnią się tylko tekstem „gdzie zapisuje się lista” (`ONLINE`).
+  - **Powrót do poprzedniego wyglądu:** tag `przed-ux-2026-12` (commit `48a334c`). Na `main` po scaleniu:
+    `git revert <commity UX>` albo `git checkout przed-ux-2026-12 -- app/dashboard.py` + commit + push.
+
 ## Znane pułapki
 
 - deweloperuch.pl zaniża liczbę pokoi (zgaduje z metrażu, niekonsekwentnie) – nie używać jej; patrz K7 w `docs/RECENZJA-2026-12.md`.
@@ -138,7 +153,10 @@ Dokument przekazania dla nowych czatów i agentów. Czytaj po `AGENTS.md` i `REA
    gdy RCN dogoni daty zniknięć (ogłoszenia śledzimy od 2026-11, a rejestr kończy się na akcie z 05.02.2026, ostatnie wgranie 27.02.2026). Do rozważenia:
    lepsze dopasowanie budynku dla ogłoszeń bez numeru (np. numer z opisu), ograniczenie listy aktów, jeśli raport.json
    urośnie za bardzo.
-3. **Recenzja projektu** (`docs/RECENZJA-2026-12.md`): zrobione szybkie wygrane i nowe kryteria (K1–K3, K5, K6, S1).
+3. **UX raportu** (`docs/UX-RECENZJA-2026-12.md`): zrobione Q1–Q12, S1–S3 (karta, telefon, szczegóły). Dalej: wspólny
+   pasek filtrów z filtrem strefy (S4), 5 zakładek zamiast 8 (S5), Moja lista ze statusami (S6), lżejszy `raport.json` (L1),
+   tabela Inwestycji na telefonie.
+4. **Recenzja projektu** (`docs/RECENZJA-2026-12.md`): zrobione szybkie wygrane i nowe kryteria (K1–K3, K5, K6, S1).
    K7: liczba pokoi w naszej bazie (`app/pokoje.json`) jest dobra (Zaspa Wysoko 173/173, GreenLine 66/66 zgodne
    ze stronami deweloperów). **Nie brać liczby pokoi z deweloperucha** – zaniża ją. Przed obejrzeniem sprawdzać rzut u dewelopera.
    K8: odległości do przystanków bywają mylące (położenie przybliżone). Wyniki przeglądu inwestycji z 17.12
@@ -147,13 +165,13 @@ Dokument przekazania dla nowych czatów i agentów. Czytaj po `AGENTS.md` i `REA
    blokada zapisu bazy (W2, razem z laptopem domowym), uczciwy User-Agent (S2), szum deweloperów (S5),
    lżejsza strona na telefon (S6), funkcje F3–F8. Po ok. 20 ocenach wnętrza (😍/🔨) agent przygotowuje
    `docs/gust.md` (co się podoba, czego unikać, z linkami) – czytać oceny z Supabase (`mieszkania_stan`, klucz `wnetrze`). Analiza RCN: `Analiza RCN 2026-12.html` poza repo.
-4. Laptop domowy wg `docs/LAPTOP.md` – wtedy chmura nie zależy od Maca.
-5. Do sprawdzenia przez właściciela: logowanie partnerki na stronie; czy lista ulubionych w chmurze zgadza się
+5. Laptop domowy wg `docs/LAPTOP.md` – wtedy chmura nie zależy od Maca.
+6. Do sprawdzenia przez właściciela: logowanie partnerki na stronie; czy lista ulubionych w chmurze zgadza się
    z lokalną (ew. nowsza kopia przez „Moja lista → Wczytaj kopię”). Uwaga: lokalny `dane/raport.html` trzyma
    ulubione w `localStorage` przeglądarki (osobno, bez synchronizacji); strona w chmurze – w `mieszkania_stan`
    (19.12: 34 ulubione, 17 inwestycji, 1 „nie interesuje”, ostatnia zmiana 17.12).
-6. Do decyzji: repo prywatne? (GitHub Pages dla prywatnego repo wymaga GitHub Pro albo innego hostingu).
-7. Kiedyś: przegląd ofert w Alicante (kryteria do ustalenia z właścicielem).
+7. Do decyzji: repo prywatne? (GitHub Pages dla prywatnego repo wymaga GitHub Pro albo innego hostingu).
+8. Kiedyś: przegląd ofert w Alicante (kryteria do ustalenia z właścicielem).
 
 ## Podział czatów (od 2026-12-17)
 
