@@ -1,7 +1,7 @@
 # Stan projektu i dziennik decyzji
 
 Dokument przekazania dla nowych czatów i agentów. Czytaj po `AGENTS.md` i `README.md`. Aktualizuj go
-(sekcje „Co gdzie działa” i „Otwarte sprawy”) po każdej większej zmianie. Ostatnia aktualizacja: 2026-12-17.
+(sekcje „Co gdzie działa” i „Otwarte sprawy”) po każdej większej zmianie. Ostatnia aktualizacja: 2026-12-19.
 
 ## Co gdzie działa
 
@@ -89,6 +89,14 @@ Dokument przekazania dla nowych czatów i agentów. Czytaj po `AGENTS.md` i `REA
     - Błędy OSM nie są już kasowane; `integrity` dla skryptów z CDN; linki z ogłoszeń tylko http(s).
     - Testy: `python3 -I -m unittest discover -s tests`.
 
+- **2026-12-19** – przebieg na Macu padał („database disk image is malformed”): po wybudzeniu Maca launchd
+  (pełny przebieg) i zadanie ocen Claude (`--tylko-raport`) ruszały naraz, a drugie pobierało bazę z chmury
+  i nadpisywało plik otwarty przez pierwsze. Skutek: od 18.12 tylko przebiegi GitHuba (403 z trojmiasto.pl) –
+  trojmiasto.pl nie pobierane od 7.12. Naprawa: blokada jednego przebiegu na komputerze
+  (`monitor.zablokuj`, `dane/.przebieg.lock` – drugi czeka do 45 min) i pobieranie z chmury przez plik
+  tymczasowy + `os.replace` (`chmura.pobierz`). Testy: `tests/test_przebieg.py`. Nie chroni przed
+  równoczesnym przebiegiem Maca i GitHuba (to dalej W2).
+
 ## Znane pułapki
 
 - deweloperuch.pl zaniża liczbę pokoi (zgaduje z metrażu, niekonsekwentnie) – nie używać jej; patrz K7 w `docs/RECENZJA-2026-12.md`.
@@ -141,7 +149,9 @@ Dokument przekazania dla nowych czatów i agentów. Czytaj po `AGENTS.md` i `REA
    `docs/gust.md` (co się podoba, czego unikać, z linkami) – czytać oceny z Supabase (`mieszkania_stan`, klucz `wnetrze`). Analiza RCN: `Analiza RCN 2026-12.html` poza repo.
 4. Laptop domowy wg `docs/LAPTOP.md` – wtedy chmura nie zależy od Maca.
 5. Do sprawdzenia przez właściciela: logowanie partnerki na stronie; czy lista ulubionych w chmurze zgadza się
-   z lokalną (ew. nowsza kopia przez „Moja lista → Wczytaj kopię”).
+   z lokalną (ew. nowsza kopia przez „Moja lista → Wczytaj kopię”). Uwaga: lokalny `dane/raport.html` trzyma
+   ulubione w `localStorage` przeglądarki (osobno, bez synchronizacji); strona w chmurze – w `mieszkania_stan`
+   (19.12: 34 ulubione, 17 inwestycji, 1 „nie interesuje”, ostatnia zmiana 17.12).
 6. Do decyzji: repo prywatne? (GitHub Pages dla prywatnego repo wymaga GitHub Pro albo innego hostingu).
 7. Kiedyś: przegląd ofert w Alicante (kryteria do ustalenia z właścicielem).
 

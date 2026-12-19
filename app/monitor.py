@@ -476,7 +476,28 @@ def wt_report_md(view, new, drops, today):
     return "\n".join(out) + "\n"
 
 
+def zablokuj(sciezka, czekaj_s=45 * 60):
+    """Jeden przebieg naraz na tym komputerze (launchd, zadanie ocen Claude, ręczne uruchomienie).
+
+    Drugi przebieg czeka na koniec pierwszego (zamiast nadpisać mu bazę w trakcie), a potem pobiera świeży stan
+    z chmury. Blokada znika sama, gdy proces się kończy (także po błędzie)."""
+    import fcntl
+    os.makedirs(os.path.dirname(sciezka), exist_ok=True)
+    f = open(sciezka, "w")
+    koniec = time.time() + czekaj_s
+    while True:
+        try:
+            fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            return f
+        except BlockingIOError:
+            if time.time() > koniec:
+                raise SystemExit("Inny przebieg trwa ponad %d min – przerywam." % (czekaj_s // 60))
+            print("Trwa inny przebieg – czekam…", flush=True)
+            time.sleep(15)
+
+
 def main(argv):
+    blokada = zablokuj(os.path.join(DATA, ".przebieg.lock"))  # noqa: F841 – trzymana do końca procesu
     cfg = load_config()
     crit = cfg["kryteria"]
     today = dt.date.today().isoformat()

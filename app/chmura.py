@@ -69,8 +69,12 @@ def pobierz(name, path):
             return False
         raise
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, "wb") as f:
+    # zapis przez plik tymczasowy + os.replace: proces, który ma otwarty stary plik (np. bazę SQLite), nigdy nie
+    # zobaczy pliku w połowie zapisu (2026-12-19: „database disk image is malformed” przy dwóch przebiegach naraz)
+    tmp = f"{path}.pobieranie-{os.getpid()}"
+    with open(tmp, "wb") as f:
         f.write(data)
+    os.replace(tmp, path)
     return True
 
 
