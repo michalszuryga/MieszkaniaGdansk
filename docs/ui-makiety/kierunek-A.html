@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Makieta UI – Kierunek A – „Bałtyk” – Mieszkania Gdańsk</title>
+<!-- Makieta wyglądu (grudzień 2026). Dane: prawdziwe oferty z dane/raport.json z 19.12.2026, zdjęcia ładowane z portali jak w raporcie.
+     Ten sam HTML co w makietach B i C – różnią się tylko tokenami i CSS. Motyw: przyciski u góry albo #jasny / #ciemny w adresie. -->
+<style>/* ===== strona makiety (poza aplikacją) */
+*{box-sizing:border-box}
+html,body{margin:0}
+body.mk{background:#e7e5e0;color:#222;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+html[data-theme=dark] body.mk{background:#1a1a1a;color:#ddd}
+.mk-intro{max-width:1560px;margin:0 auto;padding:28px 28px 8px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px 40px}
+.mk-intro h1{margin:0;font-size:26px;letter-spacing:-.01em}.mk-intro .lede{margin:6px 0 0;max-width:640px;color:#555}
+html[data-theme=dark] .mk-intro .lede{color:#aaa}
+.mk-sw{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.mk-sw span{display:flex;flex-direction:column;font-size:11px;color:#666;gap:3px;width:78px}
+.mk-sw span i{display:block;height:34px;border-radius:8px;border:1px solid rgba(0,0,0,.08)}
+html[data-theme=dark] .mk-sw span{color:#999}
+.mk-fonts{font-size:12.5px;color:#666;margin-top:10px}html[data-theme=dark] .mk-fonts{color:#999}
+.mk-theme{display:flex;gap:6px;margin-top:14px}.mk-theme button{font:inherit;font-size:13px;padding:6px 12px;border-radius:999px;border:1px solid #bbb;background:transparent;color:inherit;cursor:pointer}
+.mk-theme button.on{background:#222;color:#fff;border-color:#222}html[data-theme=dark] .mk-theme button.on{background:#eee;color:#111}
+.legend-app{border-radius:14px;padding:14px 16px;display:grid;gap:10px;align-content:start}
+.lg-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.lg-t{width:70px;font-size:12px;opacity:.7}
+.mk-stage{max-width:1560px;margin:0 auto;padding:12px 28px 40px;display:flex;gap:28px;align-items:flex-start}
+.frame{flex:none}.frame.desk{flex:1 1 auto;min-width:0}.frame.phone{width:375px}
+.frame-label{font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:#777;margin:0 0 8px 4px}
+.frame .app{border-radius:14px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.08),0 18px 48px -18px rgba(0,0,0,.35)}
+.frame.phone .app{border-radius:38px;border:10px solid #111;box-shadow:0 18px 48px -18px rgba(0,0,0,.45)}
+
+/* ===== aplikacja: struktura wspólna, wygląd w tokenach */
+.app,.legend-app{container:app/inline-size;background:var(--bg);color:var(--ink);font-family:var(--f-sans);font-size:var(--t-m);line-height:1.5;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+.app a{color:inherit;text-decoration:none}
+.app button,.legend-app button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+.i{width:1.2em;height:1.2em;flex:none;stroke:currentColor;fill:none;stroke-width:var(--icon-w,1.7);stroke-linecap:round;stroke-linejoin:round;vertical-align:-.22em}
+/* nagłówek */
+.hdr{background:var(--hdr-bg,var(--surface));color:var(--hdr-ink,var(--ink));border-bottom:var(--hdr-line,1px solid var(--line))}
+.hdr-in{display:flex;align-items:center;gap:20px;padding:14px 28px}
+.brand{display:flex;align-items:center;gap:10px}.brand .logo{width:28px;height:28px;color:var(--brand-mark,var(--brand))}
+.wm{font-family:var(--f-head);font-size:var(--t-xl);font-weight:var(--w-head,600);letter-spacing:var(--ls-head,0)}
+.meta{display:flex;gap:14px;align-items:center;color:var(--hdr-mut,var(--mut));font-size:var(--t-s)}.meta>span{display:inline-flex;gap:6px;align-items:center}
+.srcst{display:inline-flex;align-items:center;gap:6px;font-size:var(--t-s)!important;color:var(--hdr-mut,var(--mut))!important}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;background:var(--pos)}.dot.bad{background:var(--neg)}
+.hdr-r{margin-left:auto}
+.tabs{display:flex;gap:var(--tab-gap,4px);padding:0 28px;overflow-x:auto;scrollbar-width:none}
+.tabs a{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;padding:10px 12px;font-size:var(--t-s);font-weight:500;color:var(--tab-ink,var(--mut))}
+.tabs a i{font-style:normal;font-size:11px;font-weight:700;min-width:18px;height:18px;border-radius:9px;display:inline-grid;place-items:center;padding:0 5px;background:var(--new);color:var(--new-ink,#fff)}
+.tabs a i.n{background:var(--surface2);color:var(--ink2)}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px!important;border-radius:var(--r-btn,10px);border:1px solid var(--line)!important;background:var(--surface)!important;font-size:var(--t-s)!important;font-weight:500;white-space:nowrap}
+.btn.primary{background:var(--brand)!important;border-color:var(--brand)!important;color:var(--brand-ink)!important}
+.btn.ghost{border-color:transparent!important;background:transparent!important;color:var(--hdr-mut,var(--mut))!important}
+.btn.sm{padding:5px 10px!important;font-size:var(--t-xs)!important}
+.cnt-w{padding:24px 28px 36px;display:grid;gap:36px}.cnt-w>*,.news,.day,.klist,.of,.r>section{min-width:0}
+/* nowe */
+.news-hd{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:18px}
+.kick{margin:0 0 4px;font-size:var(--t-xs);font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--new)}
+.news h2,.list h2{margin:0;font-family:var(--f-head);font-size:var(--t-2xl);font-weight:var(--w-head,600);letter-spacing:var(--ls-head,0);line-height:1.15}
+.lead{margin:6px 0 0;color:var(--mut);font-size:var(--t-s)}.lead b{color:var(--ink)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.day{margin-top:22px}.day-hd{display:flex;align-items:baseline;justify-content:space-between;margin:0 0 10px}
+.day-hd h3{margin:0;font-size:var(--t-l);font-weight:600}.day-hd h3 span{font-weight:400;color:var(--mut);font-size:var(--t-s);margin-left:8px}
+.klist{display:grid;gap:var(--k-gap,10px)}
+/* karta – wspólne kawałki */
+.of{background:var(--surface);border:var(--card-border,1px solid var(--line));border-radius:var(--r-card,14px);box-shadow:var(--shadow,none);position:relative}
+.sc{flex:none;display:inline-grid;place-items:center;width:var(--sc-size,40px);height:var(--sc-size,40px);border-radius:var(--sc-r,50%);font-weight:700;font-size:var(--t-m);background:var(--s1);color:var(--s1i)}
+.sc.s4{background:var(--s4);color:var(--s4i)}.sc.s3{background:var(--s3);color:var(--s3i)}.sc.s2{background:var(--s2);color:var(--s2i)}
+.l1{display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap}
+.adr{font-family:var(--f-head);font-weight:var(--w-adr,600);font-size:var(--t-l);letter-spacing:var(--ls-head,0)}
+.adr .lok{font-family:var(--f-sans);font-weight:400;color:var(--mut);font-size:var(--t-s)}
+.l2{display:flex;align-items:center;gap:8px;color:var(--mut);font-size:var(--t-s);min-width:0;margin-top:2px}
+.l2 .dz{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}.l2 .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.l2 .sub:before{content:"· "}
+.z{display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;line-height:1;height:20px;min-width:20px;padding:0 5px;border-radius:var(--z-r,6px)}
+.z .zl{display:none}
+.st{display:inline-flex;align-items:center;gap:4px;font-size:var(--t-xs);font-weight:600;white-space:nowrap}
+.pr{font-size:var(--t-l);font-weight:700;font-family:var(--f-num)}
+.kc{display:block;font-size:var(--t-xs);color:var(--mut)}
+.facts{display:inline-flex;flex-wrap:wrap;gap:0;color:var(--ink2);font-size:var(--t-s)}.facts>span+span:before{content:"·";margin:0 7px;color:var(--mut)}
+.facts b{color:var(--ink);font-weight:600}
+.dj{display:inline-flex;align-items:center;gap:6px;font-size:var(--t-s);color:var(--ink2);white-space:nowrap}
+.dj .i{color:var(--pos)}.dj b{font-weight:600;color:var(--ink)}.dj .dn{color:var(--ink2)}.dj small{color:var(--mut);font-size:inherit}
+.dj.plan .i{color:var(--plan)}.dj.plan b{color:var(--plan)}.dj.far{color:var(--mut)}.dj.far .i{color:var(--mut)}.dj.life .i{color:var(--mut)}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{display:inline-flex;align-items:center;gap:5px;font-size:var(--t-xs);line-height:1;padding:5px 9px;border-radius:var(--r-chip,999px);white-space:nowrap;background:var(--surface2);color:var(--ink2)}
+.tag .i{width:14px;height:14px}.tag em{font-style:normal;font-weight:700;color:var(--pos)}
+.tag.at .i{color:var(--pos)}.tag.uw{background:var(--neg-soft);color:var(--neg)}.tag.more{color:var(--mut)}
+.vd{display:inline-flex;align-items:center;gap:5px;font-size:var(--t-xs);font-weight:600;padding:3px 8px;border-radius:var(--r-chip,999px);background:var(--surface2);color:var(--ink2);white-space:nowrap}
+.vd .i{width:14px;height:14px}.vd.v-yes{background:var(--pos-soft);color:var(--pos)}.vd.v-no{background:var(--neg-soft);color:var(--neg)}
+.cl{font-size:var(--t-s);color:var(--ink2);line-height:1.55}.cl .tx{color:var(--mut)}
+.rcn{display:flex;gap:8px;font-size:var(--t-xs);color:var(--mut)}.rcn .i{color:var(--mut);margin-top:1px}.rcn b{color:var(--ink2);font-weight:600}
+.act{display:flex;gap:2px}
+.ib{display:inline-flex!important;align-items:center;justify-content:center;gap:6px;width:38px;height:38px;border-radius:10px;color:var(--mut)!important}
+.ib span{display:none}.ib:hover{background:var(--surface2)!important;color:var(--ink)!important}
+.ib.on{color:var(--fav)!important}.ib.on .i{fill:currentColor}
+.legend-app .ib{width:auto;padding:0 10px!important}.legend-app .ib span{display:inline;font-size:var(--t-xs)}
+.more{display:inline-flex!important;align-items:center;gap:4px;font-size:var(--t-s)!important;color:var(--link)!important;font-weight:500;padding:6px 4px!important}
+.open .more .i{transform:rotate(180deg)}
+.ph{display:block;overflow:hidden;border-radius:var(--r-ph,10px);background:var(--surface2);position:relative}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--mut);text-align:center}
+.ph-empty .i{width:24px;height:24px;stroke-width:1.4}.ph-empty small{font-size:10.5px;line-height:1.2;padding:0 6px}
+/* K – wiersz */
+.of.k{display:grid;grid-template-columns:104px minmax(0,1fr) auto auto;grid-template-areas:"ph id pr ac" "ph meta meta ac";gap:6px 20px;align-items:center;padding:12px 14px 12px 12px}
+.k-ph{grid-area:ph;width:104px;height:78px}
+.k-id{grid-area:id;display:flex;gap:12px;align-items:center;min-width:0}.k-tt{min-width:0}
+.k-pr{grid-area:pr;text-align:right}
+.k-meta{grid-area:meta;display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap;padding-left:52px}
+.k-ac{grid-area:ac;display:flex;align-items:center;gap:6px;align-self:center}
+.of.k .r{grid-column:1/-1}
+.of.k .tags{flex-wrap:nowrap}
+/* R – szczegóły */
+.r{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:28px;border-top:1px solid var(--line);margin-top:8px;padding:18px 4px 6px}
+.r h4{margin:0 0 10px;font-size:var(--t-xs);font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.r section h4:not(:first-child){margin-top:20px}
+.bars{display:grid;gap:7px}.br{display:grid;grid-template-columns:96px 1fr 46px;gap:10px;align-items:center;font-size:var(--t-s)}
+.bar{height:6px;border-radius:3px;background:var(--surface2);overflow:hidden}.bar i{display:block;height:100%;background:var(--bar,var(--brand));border-radius:3px}.bar i.neg{background:var(--neg)}
+.bv{text-align:right;font-weight:600}.bv small{font-weight:400;color:var(--mut)}
+.cost{display:grid;grid-template-columns:1fr auto;gap:5px 12px;margin:0;font-size:var(--t-s)}.cost dt{color:var(--ink2)}.cost dd{margin:0;text-align:right}
+.cost .tot{border-top:1px solid var(--line);padding-top:6px;font-weight:700;color:var(--ink)}
+.djs{display:flex;flex-direction:column;gap:6px}
+.clf{margin:0;font-size:var(--t-s);color:var(--ink2);line-height:1.6}
+.hist{display:flex;align-items:center;gap:10px;font-size:var(--t-s)}.spark{flex:none}.spark polyline{fill:none;stroke:var(--brand);stroke-width:1.8;stroke-linejoin:round}
+.src{font-size:var(--t-s);color:var(--ink2);line-height:1.7}.src a{color:var(--link)!important}
+textarea{width:100%;font:inherit;font-size:var(--t-s);border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:8px 10px;resize:vertical}
+.lnk{display:inline-flex;align-items:center;gap:6px;margin-top:12px;font-size:var(--t-s);color:var(--link)!important}
+.mut{color:var(--mut)}.pos{color:var(--pos)}.neg{color:var(--neg)}
+/* lista + filtry */
+.list-hd{display:flex;align-items:baseline;gap:14px;margin-bottom:14px}.list-hd .cnt{color:var(--mut);font-size:var(--t-s)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.search{display:flex;align-items:center;gap:8px;flex:0 1 330px;padding:0 12px;height:38px;border-radius:var(--r-btn,10px);background:var(--surface);border:1px solid var(--line);color:var(--mut)}
+.search input{border:0;background:none;font:inherit;font-size:var(--t-s);color:var(--ink);width:100%;outline:none}
+.pill{display:inline-flex!important;align-items:center;gap:5px;height:38px;padding:0 13px!important;border-radius:var(--r-pill,999px);border:1px solid var(--line)!important;background:var(--surface)!important;font-size:var(--t-s)!important;white-space:nowrap}
+.pill .i{width:15px;height:15px;color:var(--mut)}.pill.on{border-color:var(--brand)!important;color:var(--brand)!important;background:var(--brand-soft)!important}.pill.on .i{color:var(--brand)}
+/* P – karta */
+.of.p{display:grid;grid-template-columns:300px minmax(0,1fr) 230px;gap:20px;padding:14px}
+.phs{display:grid;grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr;gap:4px;height:196px}.phs .p0{grid-row:1/3}
+.p-main{display:flex;flex-direction:column;gap:9px;min-width:0}
+.p-hd{display:flex;gap:12px;align-items:center}.p-hd .adr{font-size:var(--t-xl)}
+.djs{display:flex;flex-wrap:wrap;gap:6px 18px}.r .djs{flex-direction:column}
+.p-side{display:flex;flex-direction:column;align-items:flex-end;text-align:right;gap:4px}
+.pr-big{font-family:var(--f-num);font-size:var(--t-2xl);font-weight:700;line-height:1.1;letter-spacing:-.01em}.pr-big small{font-size:.6em;font-weight:500;color:var(--mut)}
+.ppm{font-size:var(--t-xs);color:var(--mut)}
+.kv{display:grid;grid-template-columns:auto auto;gap:3px 12px;margin:10px 0 0;font-size:var(--t-s)}.kv dt{color:var(--mut)}.kv dd{margin:0;font-weight:600}
+.p-side .act{margin-top:auto}
+/* ===== telefon (ten sam HTML, kontener < 560 px) */
+@container app (max-width:560px){
+ .hdr-in{padding:12px 16px;gap:10px;flex-wrap:wrap}.meta{width:100%;order:3;gap:10px;font-size:var(--t-xs)}.meta .m2{display:none}.meta>span,.srcst{white-space:nowrap}.kv dd{white-space:nowrap}
+ .hdr-r .btn span{display:none}.btn.ghost{padding:6px!important}
+ .tabs{padding:0 10px}
+ .cnt-w{padding:18px 12px 28px;gap:28px}
+ .news-hd{flex-direction:column;align-items:stretch;gap:12px}.btns{justify-content:flex-start}.btns .btn:first-child{display:none}
+ .news h2,.list h2{font-size:var(--t-xl)}
+ .of.k{grid-template-columns:84px minmax(0,1fr);grid-template-areas:"ph id" "ph pr" "meta meta" "ac ac";gap:6px 12px;padding:12px}
+ .k-ph{width:84px;height:84px}.k-pr{text-align:left;display:flex;gap:8px;align-items:baseline}.k-pr .kc{display:inline}
+ .k-id{align-items:flex-start;gap:8px}.of.k .sc{--sc-size:32px;font-size:var(--t-s)}
+ .k-meta{padding-left:0;gap:8px 14px}.of.k .tags{flex-wrap:wrap}
+ .k-ac{justify-content:space-between;border-top:1px solid var(--line);margin:4px -12px -6px;padding:4px 6px 0}
+ .k-ac .act{flex:1;justify-content:space-around}.ib{width:auto;height:46px;padding:0 4px!important;flex-direction:column;gap:2px}.ib span{display:block;font-size:10.5px;white-space:nowrap}
+ .k-ac .more,.p-side .more{flex-direction:column-reverse;gap:2px!important;font-size:10.5px!important;height:46px;padding:0 6px!important;color:var(--link)!important}
+ .r{grid-template-columns:1fr;gap:4px;padding:14px 2px 4px}.r section{padding-bottom:10px}
+ .filters{flex-wrap:nowrap;overflow-x:auto;margin:0 -12px 14px;padding:0 12px}.search{flex:0 0 100%}
+ .filters{flex-wrap:wrap}.filters .pill{display:none!important}.filters .pill.on{display:inline-flex!important}
+ .of.p{display:flex;flex-direction:column;gap:8px;padding:0 0 4px;overflow:hidden}
+ .p-main,.p-side{display:contents}
+ .phs{order:0;display:flex;height:220px;overflow-x:auto;scroll-snap-type:x mandatory;gap:3px}.phs .ph{flex:0 0 86%;border-radius:0;scroll-snap-align:start}
+ .p-hd{order:1;padding:6px 14px 0}.pr-big{order:2;padding:0 14px;font-size:var(--t-xl)}.ppm{order:3;padding:0 14px}
+ .p-fa{order:4;padding:0 14px}.kv{order:5;margin:0 14px;padding:8px 0;border-block:1px solid var(--line);grid-template-columns:1fr 1fr 1fr;text-align:left}
+ .kv dt{grid-row:1;font-size:var(--t-xs)}.kv dd{grid-row:2}
+ .p-main .djs{order:6;padding:0 14px}.p-main .tags{order:7;padding:0 14px}.cl{order:8;padding:0 14px}.rcn{order:9;padding:0 14px}
+ .p-side .act{order:10;justify-content:space-around;border-top:1px solid var(--line);margin:6px 0 0;padding-top:4px}.p-side .more{order:11;align-self:center}
+ .p-side{align-items:stretch}.pr-big,.ppm{text-align:left}
+}
+@media (max-width:1100px){.mk-stage{flex-direction:column}.frame.desk{width:100%}.mk-intro{grid-template-columns:1fr}}
+
+.solo .mk-stage{padding:16px;max-width:none}.solo .frame-label{display:none}.solo .frame.phone{margin:0 auto}
+[hidden]{display:none!important}
+/* ===== Kierunek A – „Bałtyk”: spokojny, nieruchomościowy premium */
+:root{
+ --bg:#F4F2ED;--surface:#FFFFFF;--surface2:#EEEAE2;--ink:#18212C;--ink2:#46505C;--mut:#5F6975;--line:#E4DFD5;
+ --brand:#1F3B5C;--brand-ink:#FFFFFF;--brand-soft:#E7EDF4;--link:#1F3B5C;--fav:#A15C0A;
+ --new:#A15C0A;--pos:#2F6B4E;--pos-soft:#E4F0E9;--neg:#A8412F;--neg-soft:#F8E8E3;--plan:#8A6A1F;
+ --s4:#1F3B5C;--s4i:#FFFFFF;--s3:#4C7299;--s3i:#FFFFFF;--s2:#D3DDE7;--s2i:#1F3B5C;--s1:#ECE8E0;--s1i:#5F6975;
+ --f-sans:-apple-system,BlinkMacSystemFont,"Segoe UI Variable Text","Segoe UI",Roboto,"Helvetica Neue",sans-serif;
+ --f-head:ui-serif,"New York","Iowan Old Style","Charter","Source Serif Pro",Georgia,serif;
+ --f-num:var(--f-head);
+ --t-xs:12px;--t-s:13.5px;--t-m:14.5px;--t-l:17px;--t-xl:20px;--t-2xl:27px;
+ --r-card:18px;--r-ph:12px;--r-btn:999px;--card-border:0;
+ --shadow:0 1px 2px rgba(24,33,44,.05),0 12px 32px -18px rgba(24,33,44,.22);
+ --w-head:600;--w-adr:600;--sc-size:42px;--k-gap:12px;
+}
+html[data-theme=dark]{
+ --bg:#0E1318;--surface:#151C24;--surface2:#1E2731;--ink:#E8ECF0;--ink2:#B9C2CC;--mut:#8692A0;--line:#25303B;
+ --brand:#9DBCE0;--brand-ink:#0E1318;--brand-soft:rgba(157,188,224,.12);--link:#9DBCE0;--fav:#E3A65A;
+ --new:#E3A65A;--pos:#7FC6A2;--pos-soft:rgba(127,198,162,.13);--neg:#EE8F7D;--neg-soft:rgba(238,143,125,.13);--plan:#D6B56A;
+ --s4:#9DBCE0;--s4i:#0E1318;--s3:#4F7092;--s3i:#FFFFFF;--s2:#2B3A4B;--s2i:#C9D6E4;--s1:#222B35;--s1i:#8692A0;
+ --card-border:1px solid #212B36;--shadow:none;
+}
+.sc{font-family:var(--f-head);font-size:16px;font-weight:600}
+.pr,.pr-big{font-variant-numeric:lining-nums tabular-nums;font-weight:600}
+.hdr{--hdr-line:1px solid var(--line)}
+.wm .w2{font-style:italic;color:var(--brand)}
+.tabs{gap:6px}.tabs a{padding:12px 4px;margin-right:14px;border-bottom:2px solid transparent;font-size:14px}
+.tabs a.on{color:var(--ink);border-bottom-color:var(--brand);font-weight:600}
+.zA{background:var(--brand);color:var(--brand-ink)}.zB{border:1.5px solid var(--brand);color:var(--brand)}.zC{border:1.5px dashed var(--mut);color:var(--mut)}
+.st.nowe{color:var(--new)}.st.nowe:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.st.taniej{color:var(--pos)}.st.taniej .i{width:14px;height:14px}
+.st.gone{color:var(--mut);text-decoration:line-through}
+.of.is-nowe .k-ph:after,.of.is-taniej .k-ph:after{content:"";position:absolute;top:7px;left:7px;width:10px;height:10px;border-radius:50%;background:var(--new);box-shadow:0 0 0 2px var(--surface)}
+.of.is-taniej .k-ph:after{background:var(--pos)}
+.tag{padding:5px 10px}
+.news h2{font-weight:500}.kick{color:var(--new)}
+.btn.primary{box-shadow:0 6px 16px -8px rgba(31,59,92,.6)}
+.vd{font-family:var(--f-sans)}
+.clf{font-family:var(--f-head);font-size:15px;font-style:italic;line-height:1.55;color:var(--ink)}
+.of.p .ph,.of.k .ph{border-radius:12px}
+.legend-app{background:var(--surface);box-shadow:var(--shadow);border:var(--card-border)}
+</style></head>
+<body class="mk"><svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+<symbol id="i-logo" viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M8.5 16c1.2-.9 2.3-.9 3.5 0s2.3.9 3.5 0"/></symbol>
+<symbol id="i-tram" viewBox="0 0 24 24"><rect x="5" y="5.5" width="14" height="11.5" rx="3"/><path d="M5 11h14M9.5 2.5h5M12 2.5v3M9 21l1.4-4M15 21l-1.4-4"/><path d="M9 14h.01M15 14h.01"/></symbol>
+<symbol id="i-train" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="14" rx="4"/><path d="M6 10h12M8.5 21l2-4M15.5 21l-2-4"/><path d="M9.5 13.5h.01M14.5 13.5h.01"/></symbol>
+<symbol id="i-train-plan" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="14" rx="4" stroke-dasharray="2.2 2.2"/><path d="M6 10h12M8.5 21l2-4M15.5 21l-2-4" stroke-dasharray="2.2 2.2"/></symbol>
+<symbol id="i-walk" viewBox="0 0 24 24"><circle cx="13" cy="4.5" r="1.7"/><path d="m9 21 2.2-6.5L14 17v4M7.5 11.5l2.3-3.2 3.7.7 2 3 2.5.8M11.2 14.5l1.1-5.3"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.8"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol>
+<symbol id="i-parking" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M10 16.5v-9h3.2a2.8 2.8 0 0 1 0 5.6H10"/></symbol>
+<symbol id="i-box" viewBox="0 0 24 24"><path d="m3.5 7.5 8.5-4 8.5 4v9l-8.5 4-8.5-4z"/><path d="m3.5 7.5 8.5 4 8.5-4M12 11.5v9"/></symbol>
+<symbol id="i-coins" viewBox="0 0 24 24"><ellipse cx="12" cy="6.5" rx="7" ry="3"/><path d="M5 6.5v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5M5 11.5v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5"/></symbol>
+<symbol id="i-dumbbell" viewBox="0 0 24 24"><path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3.5 21.5 20h-19z"/><path d="M12 10v4.5M12 17.2v.01"/></symbol>
+<symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6.5 3.5h11v17l-5.5-3.8-5.5 3.8z"/></symbol>
+<symbol id="i-thumb-down" viewBox="0 0 24 24"><path d="M7.5 14V3.5M7.5 14l3.6 6.5a2.4 2.4 0 0 0 2.4-2.4V15h5a2 2 0 0 0 2-2.3l-1.2-7.4a2.2 2.2 0 0 0-2.2-1.8H7.5M7.5 14H5a1.5 1.5 0 0 1-1.5-1.5v-7.5A1.5 1.5 0 0 1 5 3.5h2.5"/></symbol>
+<symbol id="i-home-heart" viewBox="0 0 24 24"><path d="M3.5 11 12 3.8l8.5 7.2v9.5h-17z"/><path d="M12 17.6s-3-1.8-3-3.8a1.5 1.5 0 0 1 3-.6 1.5 1.5 0 0 1 3 .6c0 2-3 3.8-3 3.8z"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m4.5 12.5 4.8 4.8L19.5 7"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
+<symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3A4 4 0 0 0 13 5.3l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24"><path d="m6.5 9.5 5.5 5.5 5.5-5.5"/></symbol>
+<symbol id="i-building" viewBox="0 0 24 24"><path d="M4 20.5V8l6-4v16.5M10 20.5V10l10 3v7.5M2.5 20.5h19M7 11v.01M7 14v.01M7 17v.01M14 15.5v.01M17 15.5v.01M14 18v.01M17 18v.01"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 11 12 3.8l8.5 7.2v9.5h-17z"/><path d="M9.5 20.5v-5.5h5v5.5"/></symbol>
+<symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 5v14M6.5 13.5 12 19l5.5-5.5"/></symbol>
+<symbol id="i-shop" viewBox="0 0 24 24"><path d="M4 9.5 5.5 4h13L20 9.5M4.5 9.5v11h15v-11M4 9.5h16M9.5 20.5v-6h5v6"/></symbol>
+<symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3.5c.6 4.4 2.1 5.9 6.5 6.5-4.4.6-5.9 2.1-6.5 6.5-.6-4.4-2.1-5.9-6.5-6.5 4.4-.6 5.9-2.1 6.5-6.5z"/><path d="M18.5 16v4M16.5 18h4"/></symbol>
+<symbol id="i-doc" viewBox="0 0 24 24"><path d="M6.5 3.5h7.5l4 4v13h-11.5z"/><path d="M13.5 3.5v4.5h4.5M9.5 12.5h5M9.5 16h5"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
+<symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol>
+<symbol id="i-map" viewBox="0 0 24 24"><path d="M12 20.5s-6.5-5.8-6.5-11a6.5 6.5 0 0 1 13 0c0 5.2-6.5 11-6.5 11z"/><circle cx="12" cy="9.5" r="2.3"/></symbol>
+<symbol id="i-hammer" viewBox="0 0 24 24"><path d="m13.5 8.5-9 9a1.8 1.8 0 0 0 2.5 2.5l9-9M12 5l3-1.5 5.5 5.5L19 12z"/></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+</svg>
+
+<header class="mk-intro"><div><h1>Kierunek A – „Bałtyk”</h1><p class="lede">Spokojny, „nieruchomościowy” premium. Ciepłe tło jak papier, granat Gdańska jako jedyny kolor marki, adresy i ceny pismem szeryfowym (na iPhonie New York), dane w systemowym bezszeryfowym. Karty bez ramek, z miękkim cieniem. Kolor ma tylko trzy znaczenia: bursztyn = nowe, zieleń = dobre (taniej, atut, dojazd), cegła = uwaga.</p>
+ <div class="mk-sw"><span><i style="background:#F4F2ED"></i>tło<br>#F4F2ED</span><span><i style="background:#FFFFFF"></i>karta<br>#FFFFFF</span><span><i style="background:#18212C"></i>tekst<br>#18212C</span><span><i style="background:#1F3B5C"></i>granat (marka)<br>#1F3B5C</span><span><i style="background:#A15C0A"></i>nowe<br>#A15C0A</span><span><i style="background:#2F6B4E"></i>dobre<br>#2F6B4E</span><span><i style="background:#A8412F"></i>uwaga<br>#A8412F</span><span><i style="background:#4C7299"></i>ocena 60–74<br>#4C7299</span></div><p class="mk-fonts">Nagłówki, adresy, ceny: ui-serif / New York → Iowan Old Style → Charter → Georgia. Tekst: -apple-system / Segoe UI. Bez fontów z CDN.</p>
+ <div class="mk-theme"><button data-set="light">Jasny</button><button data-set="dark">Ciemny</button></div></div>
+ <div class="legend-app"></div></header>
+<main class="mk-stage">
+ <section class="frame desk"><div class="frame-label">Komputer · szeroki ekran</div><div class="app" data-app></div></section>
+ <section class="frame phone"><div class="frame-label">Telefon · 375 px</div><div class="app" data-app></div></section>
+</main>
+<script>const D=[{"kind": "w", "street": "Przytulna", "district": "Jasień", "title": "2 pokoje z garażem Wiszące Ogrody", "price": 650000, "area": 51.9, "rooms": 2, "floor": 1, "floors": 3, "year": 2006, "rent": 700, "strefa": "B", "score": 93, "parts": {"cena": 31, "strefa": 5, "dojazd": 30, "wielkosc": 10, "wiek": 4, "dodatki": 5, "atuty": 5, "okolica": 3}, "koszt": {"cena": 650000, "pcc": 0, "prowizja": 0, "wykonczenie": 0, "total": 650000, "kredyt": 450000, "rata": 2723}, "ratio": 0.9167765740736432, "tram": [3547, "Łabędzia", 2729], "kolej": [497, "Gdańsk Kiełpinek", 338], "pkm": [6378, "PKM Kowale (planowana)", 4906], "zycie": {"ind": 42.2, "lokale": 4, "sklepy": 87, "park": false, "kat": "żywo", "pkt": 3}, "atuty": [{"t": "☀ balkon 22,5 m²", "p": 5}], "notes": ["oferta dewelopera / cesja"], "review": {"date": "2026-11-19", "verdict": "do rozważenia", "text": "Wiszące Ogrody (Hossa, 2006), 51,9 m² na 1. piętrze, balkon, piwnica, 680 tys. (ok. 13 100 zł/m²) + opcjonalny garaż 55 tys., 0% prowizji dla kupującego. Dojazd poza kryterium: tramwaj ok. 3,5 km, jedynie istniejąca PKM Kiełpinek ok. 500 m. Sprawdź formę własności/KW, windę (niska zabudowa) i czynsz."}, "photos": ["https://ireland.apollo.olxcdn.com/v1/files/eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJmbiI6InZza2VreTFqN3lwMDMtRUNPU1lTVEVNIiwidyI6W3siZm4iOiJlbnZmcXFlMWF5NGsxLUFQTCIsInMiOiIxNiIsImEiOiIwIiwicCI6IjEwLC0xMCJ9XX0.S3HDyApIR4_-YrRBHTOygH-gz4t_HltkSo7Ci0ob6GU/image;s=552x400", "https://ireland.apollo.olxcdn.com/v1/files/eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJmbiI6InU3c3d4NHJxZm56by1FQ09TWVNURU0iLCJ3IjpbeyJmbiI6ImVudmZxcWUxYXk0azEtQVBMIiwicyI6IjE2IiwiYSI6IjAiLCJwIjoiMTAsLTEwIn1dfQ.WiIajY7gh4RIQxrtW5Uhxt2Li10r5vW70r3lgv1vmh8/image;s=276x200", "https://ireland.apollo.olxcdn.com/v1/files/eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJmbiI6InpiNTZwaDVkN2Y0dzItRUNPU1lTVEVNIiwidyI6W3siZm4iOiJlbnZmcXFlMWF5NGsxLUFQTCIsInMiOiIxNiIsImEiOiIwIiwicCI6IjEwLC0xMCJ9XX0.LdYv7Ar93dr07A9xqya5i9Bbo5rMHyHoiU_p1eiG-uw/image;s=276x200"], "listed": "2026-10-26", "first_seen": "2026-11-15", "history": [["2026-11-15", 680000], ["2026-11-26", 650000]], "sources": [{"source": "otodom", "price": 650000, "seller": "Partnerzy Agencja Nieruchomości sp. z o.o."}], "url": "https://www.otodom.pl/pl/oferta/2-pokoje-z-garazem-wiszace-ogrody-ID4DHcQ", "drop": {"date": "2026-11-26", "prev": 680000, "now": 650000}, "state": "taniej"}, {"kind": "w", "street": "ul. Kartuska", "district": "Siedlce", "title": "Nowe, dobrze skomunikowane, blisko Gdańska Gł. gotowe do wydania!", "price": 678000, "area": 39.93, "rooms": 2, "floor": 5, "floors": 6, "year": 2026, "rent": 300, "strefa": "A", "score": 87, "parts": {"cena": 15, "strefa": 10, "dojazd": 30, "wielkosc": 7, "wiek": 10, "dodatki": 8, "atuty": 4, "okolica": 3}, "koszt": {"cena": 678000, "pcc": 13560, "prowizja": 0, "wykonczenie": 63888, "total": 755448, "kredyt": 555448, "rata": 3361}, "ratio": 0.9551682569421772, "tram": [167, "Skrajna", 119], "kolej": [2533, "Gdańsk Śródmieście", 1949], "pkm": [2947, "PKM Chełm (planowana)", 2267], "zycie": {"ind": 55.4, "lokale": 4, "sklepy": 105, "park": true, "kat": "żywo", "pkt": 3}, "atuty": [{"t": "💰 czynsz 7,5 zł/m²", "p": 4}, {"t": "🅿 parking w cenie", "p": 0}, {"t": "☀ balkon", "p": 0}], "notes": [], "review": {"date": "2026-12-01", "verdict": "do rozważenia", "text": "Najlepszy dojazd: tramwaj Skrajna ok. 170 m (linie 10, 12), budynek 2026 z windą, 5. piętro, balkon 4,5 m², hala + komórka w pakiecie. Minusy: ok. 16 980 zł/m² – na granicy limitu, z halą i komórką 738 tys., a w stanie deweloperskim trzeba doliczyć wykończenie (realnie >800 tys. łącznie); ul. Kartuska jest ruchliwa. Sprawdź, czy jest już KW dla lokalu (czy to nie cesja), na którą stronę wychodzą okna i czy cena hali/komórki do negocjacji."}, "photos": ["https://ireland.apollo.olxcdn.com/v1/files/eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJmbiI6IjJ5Mmd2MGFkcG02cTEtQVBMIiwidyI6W3siZm4iOiJlbnZmcXFlMWF5NGsxLUFQTCIsInMiOiIxNiIsImEiOiIwIiwicCI6IjEwLC0xMCJ9XX0.nEm_wGMvw6lABjxYnOc9wKX83oPMJxPgzsb5iYb07mo/image;s=552x400", "https://ireland.apollo.olxcdn.com/v1/files/eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJmbiI6InJwZ2QzOGdkbjM2by1BUEwiLCJ3IjpbeyJmbiI6ImVudmZxcWUxYXk0azEtQVBMIiwicyI6IjE2IiwiYSI6IjAiLCJwIjoiMTAsLTEwIn1dfQ.bFD3U8p_7BHxpee-xqzWeSgT63IMh8EgrtzI8s4QwOE/image;s=276x200"], "listed": "1999-02-29", "first_seen": "2026-11-25", "history": [["2026-11-25", 678000]], "sources": [{"source": "otodom", "price": 678000, "seller": "prywatny"}, {"source": "otodom", "price": 678000, "seller": "prywatny"}], "url": "https://www.otodom.pl/pl/oferta/nowe-dobrze-skomunikowane-blisko-gdanska-gl-gotowe-do-wydania-ID4E8pH", "drop": null, "state": "nowe"}, {"kind": "p", "investment": "GreenLine", "name": "A.2.1", "developer": "domesta", "district": "Piecki-Migowo", "price": 629200, "area": 41.67, "rooms": 2, "floor": 1, "floors": null, "oddanie": "2027-12-15", "strefa": "B", "score": 76, "parts": {"cena": 13, "strefa": 5, "dojazd": 30, "wielkosc": 7, "wiek": 10, "dodatki": 4, "atuty": 4, "okolica": 3}, "koszt": {"cena": 629200, "pcc": 0, "prowizja": 0, "wykonczenie": 66672, "total": 695872, "kredyt": 495872, "rata": 3001}, "ratio": 1.0451615992387902, "tram": [358, "Kolumba 02", 337], "kolej": [391, "Gdańsk Brętowo", 278], "pkm": null, "zycie": {"ind": 40.3, "lokale": 10, "sklepy": 77, "park": false, "kat": "żywo", "pkt": 3}, "atuty": [{"t": "🏋 siłownia na osiedlu", "p": 4}], "notes": [], "review": null, "photos": [], "first_seen": "2026-11-14", "history": [["2025-10-29", 629200]], "url": "https://deweloperuch.pl/ceny-ofertowe/gdansk/deweloperzy/domesta/greenline-gdansk#lokal-A.2.1", "state": "nowe"}, {"kind": "w", "street": "Wielkopolska", "district": "Gdańsk Południe Chełm Łostowice Ujeścisko", "title": "Mieszkanie 2 pokoje ul. Wielkopolska Gdańsk Połudn", "price": 629000, "area": 40.0, "rooms": 2, "floor": 4, "floors": 4, "year": 2021, "rent": null, "strefa": "C", "score": 60, "parts": {"cena": 22, "strefa": 0, "dojazd": 14, "wielkosc": 7, "wiek": 10, "dodatki": 10, "atuty": 0, "okolica": -3}, "koszt": {"cena": 629000, "pcc": 12580, "prowizja": 0, "wykonczenie": 0, "total": 641580, "kredyt": 441580, "rata": 2672}, "ratio": 1.150497512437811, "tram": [2856, "Łostowice Świętokrzyska 01", 2197], "kolej": [7334, "Gdańsk Jasień", 5642], "pkm": [501, "PKM Łostowice (planowana)", 469], "zycie": {"ind": 30.9, "lokale": 8, "sklepy": 50, "park": false, "kat": "spokojnie", "pkt": -3}, "atuty": [{"t": "🅿 parking", "p": 0}, {"t": "📦 komórka", "p": 0}, {"t": "☀ balkon", "p": 0}], "notes": ["długa ulica – położenie niepewne", "tylko planowana PKM (tramwaj/SKM daleko)"], "review": null, "photos": ["https://s-trojmiasto.pl/ogloszenia/foto/66610000/66606691/100001777_10_Mieszkanie-2-pokoje-ul-Wielkopolska-Gdansk-Poludn_900x700.jpg", "https://s-trojmiasto.pl/ogloszenia/foto/66610000/66606691/100001778_1_Mieszkanie-2-pokoje-ul-Wielkopolska-Gdansk-Poludn_900x700.jpg", "https://s-trojmiasto.pl/ogloszenia/foto/66610000/66606691/100001779_2_Mieszkanie-2-pokoje-ul-Wielkopolska-Gdansk-Poludn_900x700.jpg"], "listed": null, "first_seen": "2026-12-19", "history": [["2026-12-19", 629000]], "sources": [{"source": "trojmiasto", "price": 629000, "seller": null}], "url": "https://ogloszenia.trojmiasto.pl/nieruchomosci-sprzedam-rynek-wtorny/mieszkanie-2-pokoje-ul-wielkopolska-gdansk-poludn-ogl66606691.html", "drop": null, "state": "nowe"}, {"kind": "w", "street": "Królowej Jadwigi", "district": "Chełm", "title": "Słoneczne 2 pokoje z tarasem 36 m² | Gdańsk", "price": 600000, "area": 38.0, "rooms": 2, "floor": 2, "floors": 2, "year": 2009, "rent": 600, "strefa": "B", "score": 100, "parts": {"cena": 28, "strefa": 5, "dojazd": 30, "wielkosc": 7, "wiek": 7, "dodatki": 10, "atuty": 5, "okolica": 3}, "koszt": {"cena": 600000, "pcc": 12000, "prowizja": 12000, "wykonczenie": 0, "total": 624000, "kredyt": 424000, "rata": 2566}, "ratio": 0.9861377211766033, "tram": [497, "Łostowice Świętokrzyska 02", 338], "kolej": [4457, "Gdańsk Śródmieście", 3428], "pkm": [369, "PKM Orunia Górna (planowana)", 229], "zycie": {"ind": 66.4, "lokale": 13, "sklepy": 97, "park": false, "kat": "żywo", "pkt": 3}, "atuty": [{"t": "☀ taras 36 m²", "p": 5}, {"t": "🅿 parking w cenie", "p": 0}, {"t": "📦 komórka", "p": 0}], "notes": ["możliwa prowizja"], "review": {"date": "2026-11-29", "verdict": "warte obejrzenia", "text": "Świetny dojazd: ok. 5 min pieszo do pętli tramwajowej Łostowice-Świętokrzyska (ok. 500 m) i ok. 370 m od przyszłej PKM Orunia Górna; 2009 r., pełna własność, 38 m² w KW, taras ok. 36 m² na południe, poddasze, czynsz 600 zł. Minusy: tylko 38 m² (Twoje minimum) za 600 tys. (ok. 15 800 zł/m²), a z miejscem naziemnym (30 tys.) i komórką (20 tys.) razem 650 tys.; oferta biura (prawdopodobnie prowizja), 2. piętro bez windy. Sprawdź ustawność pokoi, status prawny tarasu i poddasza (czy w KW / do wyłącznego użytku) i negocjuj cenę."}, "photos": ["https://ireland.apollo.olxcdn.com/v1/files/eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJmbiI6Ind3bnljcDV4dXJuYTItRUNPU1lTVEVNIiwidyI6W3siZm4iOiJlbnZmcXFlMWF5NGsxLUFQTCIsInMiOiIxNiIsImEiOiIwIiwicCI6IjEwLC0xMCJ9XX0.xK4eHw2qb9NlNTG4w1wuTYiZE3LScllXOQZhGbVd_gY/image;s=552x400", "https://ireland.apollo.olxcdn.com/v1/files/eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJmbiI6IjMzMmpzOGVtb3g2NjMtRUNPU1lTVEVNIiwidyI6W3siZm4iOiJlbnZmcXFlMWF5NGsxLUFQTCIsInMiOiIxNiIsImEiOiIwIiwicCI6IjEwLC0xMCJ9XX0.uj6STlYSt6LlClt27UKXUHdhzE16RPMgWW26pxxb2ME/image;s=276x200", "https://ireland.apollo.olxcdn.com/v1/files/eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJmbiI6Im04OG5wdWl6eWZtbzItRUNPU1lTVEVNIiwidyI6W3siZm4iOiJlbnZmcXFlMWF5NGsxLUFQTCIsInMiOiIxNiIsImEiOiIwIiwicCI6IjEwLC0xMCJ9XX0.QbLWakETToxrmSla_Ga89sKQcBr8p4CHMGlforpDQs4/image;s=276x200"], "listed": "2026-11-05", "first_seen": "2026-11-15", "history": [["2026-11-15", 600000]], "sources": [{"source": "otodom", "price": 600000, "seller": "Magic House"}, {"source": "trojmiasto", "price": 600000, "seller": null}], "url": "https://www.otodom.pl/pl/oferta/sloneczne-2-pokoje-z-tarasem-36-m-gdansk-ID4DRzt", "drop": null, "state": "", "fav": true, "rcnTxt": "4 transakcje w 5 lat (+4 starsze), ostatnia 08.2025: 34,9 m², parter, 479 tys. zł (13 741 zł/m²)"}];
+// ---- makieta: te same kawałki co oferta(x,poziom) w app/dashboard.py, tylko nowa warstwa wizualna
+const [PRZ,KAR,GRL,WLK,JAD]=D;
+const I=(n,c='')=>`<svg class="i ${c}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const fmt=v=>Math.round(v).toLocaleString('pl-PL');
+const tys=v=>Math.round(v/1000)+' tys.';
+const m2=v=>v.toLocaleString('pl-PL',{maximumFractionDigits:1});
+const dd=s=>s.slice(0,10).split('-').reverse().join('.');
+const mins=t=>Math.max(1,Math.round(t[0]/80));
+const PMAX={cena:35,strefa:10,dojazd:30,wielkosc:15,wiek:10,dodatki:10,atuty:10,okolica:6};
+const PNAZ={cena:'Cena',strefa:'Strefa',dojazd:'Dojazd',wielkosc:'Wielkość',wiek:'Wiek budynku',dodatki:'Dodatki',atuty:'Atuty',okolica:'Okolica'};
+const scl=s=>s>=75?'s4':s>=60?'s3':s>=45?'s2':'s1';
+const ATI={'☀':'sun','🅿':'parking','📦':'box','💰':'coins','🏋':'dumbbell'};
+const atut=a=>{const ic=ATI[[...a.t][0]]||'plus';const t=a.t.replace(/^\S+\s/,'');return `<span class="tag at">${I(ic)}${t}${a.p?`<em>+${a.p}</em>`:''}</span>`};
+const uwaga=n=>`<span class="tag uw">${I('alert')}${n}</span>`;
+function stops(x){const s=[];
+ if(x.tram&&x.tram[0]<2000)s.push({i:'tram',n:x.tram[1],t:x.tram,c:'ok'});
+ if(x.kolej&&x.kolej[0]<2000)s.push({i:'train',n:x.kolej[1].replace('Gdańsk ','SKM '),t:x.kolej,c:'ok'});
+ if(x.pkm&&x.pkm[0]<1600)s.push({i:'train-plan',n:x.pkm[1].replace(' (planowana)',''),t:x.pkm,c:'plan'});
+ return s.sort((a,b)=>(a.c==='plan')-(b.c==='plan')||a.t[0]-b.t[0])}
+const stopH=s=>`<span class="dj ${s.c}">${I(s.i)}<b>${mins(s.t)} min</b><span class="dn">${s.n}${s.c==='plan'?' <small>(plan.)</small>':''}</span></span>`;
+const dj1=x=>{const s=stops(x);return s.length?stopH(s[0]):`<span class="dj far">${I('walk')}daleko od tramwaju/SKM</span>`};
+const adr=x=>x.kind==='p'?`${x.investment} <span class="lok">${x.name}</span>`:x.street.replace(/^ul\. /,'');
+const dz=x=>x.district.replace('Gdańsk Południe ','');
+const fakty=(x,k)=>[`<b>${m2(x.area)} m²</b>`,`${x.rooms??'?'} pok.`,`piętro ${x.floor}${x.floors?'/'+x.floors:''}`]
+ .concat(k?[]:[x.kind==='p'?'oddanie '+dd(x.oddanie).slice(3):x.year+' r.']).concat(!k&&x.rent?[`czynsz ${fmt(x.rent)} zł`]:[]);
+const factsH=(x,k)=>`<span class="facts">${fakty(x,k).map(f=>`<span>${f}</span>`).join('')}</span>`;
+const state=x=>x.state==='nowe'?`<span class="st nowe">Nowe</span>`:x.state==='taniej'?`<span class="st taniej">${I('arrow-down')}${tys(x.drop.prev-x.drop.now)} taniej</span>`:'';
+const zone=x=>`<span class="z z${x.strefa}" title="strefa ${x.strefa}"><span class="zl">strefa </span>${x.strefa}</span>`;
+const score=x=>`<span class="sc ${scl(x.score)}" title="ocena ${x.score}/100"><b>${x.score}</b></span>`;
+const photo=(x,i,c='')=>x.photos[i]?`<a class="ph ${c}" href="#"><img src="${x.photos[i]}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></a>`
+ :`<span class="ph ph-empty ${c}">${I(x.kind==='p'?'building':'home')}${i===0?`<small>${x.kind==='p'?'inwestycja w budowie':'brak zdjęć'}</small>`:''}</span>`;
+const acts=x=>`<div class="act"><button class="ib ${x.fav?'on':''}" title="Moja lista">${I('bookmark')}<span>${x.fav?'Na liście':'Na listę'}</span></button><button class="ib" title="Nie podoba mi się">${I('thumb-down')}<span>Nie dla nas</span></button>${x.kind==='w'?`<button class="ib" title="Oceń wnętrze: ładne / może być / do remontu">${I('home-heart')}<span>Wnętrze</span></button>`:''}${x.state?`<button class="ib" title="Oznacz jako przejrzane">${I('check')}<span>Przejrzane</span></button>`:''}</div>`;
+function chips(x,max){const u=x.notes.filter(n=>!/^oddanie|^apartament/.test(n)).map(uwaga),a=x.atuty.map(atut);let all=u.slice(0,1).concat(a,u.slice(1)),more='';
+ if(max&&all.length>max){more=`<span class="tag more">+${all.length-max}</span>`;all=all.slice(0,max)}return `<div class="tags">${all.join('')}${more}</div>`}
+const vd=v=>/warte/.test(v)?'v-yes':/odrzu|odpu/.test(v)?'v-no':'v-mid';
+const claude=(x,full)=>x.review?`<div class="cl"><span class="vd ${vd(x.review.verdict)}">${I('spark')}Claude: ${x.review.verdict}</span> <span class="tx">${full?x.review.text:x.review.text.slice(0,150).replace(/\s\S*$/,'')+'…'}</span></div>`:'';
+const sub=x=>x.kind==='p'?`od dewelopera · ${x.developer}`:x.title;
+const spark=h=>{if(!h||h.length<2)return '';const v=h.map(a=>a[1]),mn=Math.min(...v),mx=Math.max(...v),w=120,ht=28;
+ const pts=v.map((p,i)=>`${(i/(v.length-1)*w).toFixed(1)},${(ht-3-(mx===mn?.5:(p-mn)/(mx-mn))*(ht-6)).toFixed(1)}`).join(' ');
+ return `<svg class="spark" viewBox="0 0 ${w} ${ht}" width="${w}" height="${ht}"><polyline points="${pts}"/></svg>`};
+function hist(x){if(x.drop)return `${spark([[0,x.drop.prev],[1,x.drop.prev],[2,x.drop.now]])}<span>${fmt(x.drop.prev)} → <b>${fmt(x.drop.now)} zł</b> (${dd(x.drop.date)})</span>`;
+ const h=x.history||[];if(h.length>1&&h[0][1]!==h[h.length-1][1])return `${spark(h)}<span>${dd(h[0][0])}: ${fmt(h[0][1])} → ${dd(h[h.length-1][0])}: <b>${fmt(h[h.length-1][1])} zł</b></span>`;
+ return `<span class="mut">bez zmian ceny${h[0]?' od '+dd(h[0][0]):''}</span>`}
+function R(x){const p=x.parts,k=x.koszt;
+ const bars=Object.keys(PMAX).filter(n=>n in p).map(n=>{const v=p[n],m=PMAX[n];return `<div class="br"><span>${PNAZ[n]}</span><span class="bar"><i class="${v<0?'neg':''}" style="width:${Math.min(100,Math.abs(v)/m*100)}%"></i></span><span class="bv">${v>0?'+':''}${v}<small>/${m}</small></span></div>`}).join('');
+ const kr=[['Cena',k.cena],k.pcc&&['PCC 2%',k.pcc],k.prowizja&&['Prowizja 2%',k.prowizja],k.wykonczenie&&['Wykończenie (1600 zł/m²)',k.wykonczenie]].filter(Boolean);
+ const src=x.kind==='w'?x.sources.map(s=>`<a href="#">${s.source}</a> · ${fmt(s.price)} zł${s.seller?' · '+String(s.seller).slice(0,26):''}`).join('<br>'):`<a href="#">strona lokalu</a> · <a href="#">strona inwestycji</a> · <a href="#">historia ceny</a>`;
+ return `<div class="r">
+ <section><h4>Dlaczego ${x.score} pkt</h4><div class="bars">${bars}</div></section>
+ <section><h4>Koszt całkowity</h4><dl class="cost">${kr.map(([a,b])=>`<dt>${a}</dt><dd>${fmt(b)} zł</dd>`).join('')}<dt class="tot">Razem</dt><dd class="tot">${fmt(k.total)} zł</dd><dt>Rata · wkład 200 tys., 25 lat</dt><dd>${fmt(k.rata)} zł</dd></dl>
+  <h4>Dojazd i okolica</h4><div class="djs">${stops(x).slice(0,3).map(stopH).join('')}<span class="dj life">${I('shop')}<b>okolica: ${x.zycie.kat}</b><span class="dn">${x.zycie.lokale} lokali${x.zycie.park?' · park':''}</span></span></div></section>
+ <section>${x.review?`<h4>Claude · ${dd(x.review.date)}</h4><p class="clf">${x.review.text}</p>`:''}
+  <h4>Historia ceny</h4><div class="hist">${hist(x)}</div>
+  <h4>Źródła</h4><div class="src">${src}</div>
+  <h4>Nasza notatka</h4><textarea rows="2" placeholder="np. zadzwonić w poniedziałek, zapytać o KW i taras…"></textarea>
+  <a class="lnk" href="#">${I('link')}Link do tej oferty</a></section></div>`}
+function K(x,open){return `<article class="of k ${x.state?'is-'+x.state:''} ${open?'open':''}">
+ ${photo(x,0,'k-ph')}
+ <div class="k-id">${score(x)}<div class="k-tt"><div class="l1">${state(x)}<a class="adr" href="#">${adr(x)}</a></div><div class="l2"><span class="dz">${dz(x)}</span>${zone(x)}</div></div></div>
+ <div class="k-pr"><b class="pr">${tys(x.price)}</b><span class="kc">koszt ${tys(x.koszt.total)}</span></div>
+ <div class="k-meta">${factsH(x,1)}${dj1(x)}${chips(x,2)}</div>
+ <div class="k-ac">${acts(x)}<button class="more">${open?'Zwiń':'Szczegóły'}${I('chev')}</button></div>
+ ${open?R(x):''}</article>`}
+function P(x){const r=Math.round((x.ratio-1)*100);return `<article class="of p">
+ <div class="phs">${photo(x,0,'p0')}${photo(x,1,'p1')}${photo(x,2,'p2')}</div>
+ <div class="p-main">
+  <div class="p-hd">${score(x)}<div class="k-tt"><div class="l1">${state(x)}<a class="adr" href="#">${adr(x)}</a>${zone(x)}</div><div class="l2"><span class="dz">${dz(x)}</span><span class="sub">${sub(x)}</span></div></div></div>
+  <div class="p-fa">${factsH(x)}</div>
+  <div class="djs">${stops(x).slice(0,2).map(stopH).join('')}<span class="dj life">${I('shop')}<b>okolica: ${x.zycie.kat}</b><span class="dn">${x.zycie.lokale} lokali</span></span></div>
+  ${chips(x)}
+  ${claude(x)}
+  ${x.rcnTxt?`<div class="rcn">${I('doc')}<span><b>Transakcje w budynku</b> · ${x.rcnTxt}</span></div>`:''}
+ </div>
+ <div class="p-side"><div class="pr-big">${fmt(x.price)}<small> zł</small></div>
+  <div class="ppm">${fmt(x.price/x.area)} zł/m² · <span class="${r<=-5?'pos':r>=15?'neg':''}">${r>0?'+':''}${r}% vs dzielnica</span></div>
+  <dl class="kv"><dt>Koszt całkowity</dt><dd>${tys(x.koszt.total)}</dd><dt>Rata</dt><dd>${fmt(x.koszt.rata)} zł</dd><dt>W ofercie od</dt><dd>05.11 · 44 dni</dd></dl>
+  ${acts(x)}<button class="more">Szczegóły${I('chev')}</button></div></article>`}
+const HDR=`<header class="hdr"><div class="hdr-in">
+ <a class="brand" href="#">${I('logo','logo')}<span class="wm"><span class="w1">Mieszkania</span> <span class="w2">Gdańsk</span></span></a>
+ <div class="meta"><span>${I('cal')}sobota, 19 grudnia</span><span class="m2">pobrano 17:31</span><button class="srcst"><i class="dot bad"></i>1 problem ze źródłami</button></div>
+ <div class="hdr-r"><button class="btn ghost">${I('sliders')}<span>Kryteria i kredyt</span></button></div></div>
+ <nav class="tabs"><a class="on" href="#">Nowe<i>13</i></a><a href="#">Wszystkie oferty</a><a href="#">Rynek wtórny</a><a href="#">Od deweloperów</a><a href="#">Inwestycje</a><a href="#">Apartamenty inw.</a><a href="#">${I('map')}Mapa</a><a href="#">Moja lista<i class="n">1</i></a></nav></header>`;
+const NEWS=`<section class="news">
+ <div class="news-hd"><div><p class="kick">Od ostatniej wizyty · 18.12</p><h2>13 nowych ofert, 1 taniej</h2><p class="lead"><b>9</b> w kryteriach · pobranie 19.12: 183 ogłoszenia, 30 już znanych, 138 odpadło na kryteriach</p></div>
+ <div class="btns"><button class="btn">Tylko nowe w zakładkach</button><button class="btn">${I('thumb-down')}Wszystkie nie dla nas</button><button class="btn primary">${I('check')}Wszystkie przejrzane</button></div></div>
+ <div class="day"><div class="day-hd"><h3>Dziś <span>sobota 19.12 · 3 oferty</span></h3><button class="btn sm">${I('check')}Przejrzane</button></div>
+  <div class="klist">${K(KAR,1)}${K(GRL)}${K(WLK)}</div></div>
+ <div class="day"><div class="day-hd"><h3>Taniej <span>od Twojej wizyty · 1</span></h3><button class="btn sm">${I('check')}Przejrzane</button></div>
+  <div class="klist">${K(PRZ)}</div></div></section>`;
+const LIST=`<section class="list"><div class="list-hd"><h2>Wszystkie oferty</h2><span class="cnt">705 ofert · 525 w kryteriach</span></div>
+ <div class="filters"><label class="search">${I('search')}<input placeholder="Ulica, dzielnica albo link do ogłoszenia"></label>
+ <button class="pill on">Rynek: oba${I('chev')}</button><button class="pill">Pokoje${I('chev')}</button><button class="pill">Dojazd ≤ 15 min${I('chev')}</button><button class="pill on">${I('check')}Tylko w limicie</button><button class="pill">Od 60 pkt</button><button class="pill">Sortuj: ocena${I('chev')}</button></div>
+ ${P(JAD)}</section>`;
+const APP=HDR+`<main class="cnt-w">${NEWS}${LIST}</main>`;
+document.querySelectorAll('.app[data-app]').forEach(a=>a.innerHTML=APP);
+document.querySelectorAll('.legend-app').forEach(a=>a.innerHTML=`
+ <div class="lg-row"><span class="lg-t">Ocena</span>${[87,68,52,35].map(s=>score({score:s})).join('')}<span class="lg-t">Strefa</span>${['A','B','C'].map(z=>zone({strefa:z})).join('')}</div>
+ <div class="lg-row"><span class="lg-t">Stany</span>${state({state:'nowe'})}${state(PRZ)}<span class="st gone">zniknęło 12.12</span><button class="ib on">${I('bookmark')}<span>Na liście</span></button></div>
+ <div class="lg-row"><span class="lg-t">Plakietki</span>${atut({t:'☀ taras 36 m²',p:5})}${atut({t:'🏋 siłownia na osiedlu',p:4})}${uwaga('możliwa prowizja')}<span class="vd v-yes">${I('spark')}Claude: warte obejrzenia</span></div>
+ <div class="lg-row"><span class="lg-t">Dojazd</span>${stopH({i:'tram',n:'Skrajna',t:[167],c:'ok'})}${stopH({i:'train',n:'SKM Kiełpinek',t:[497],c:'ok'})}${stopH({i:'train-plan',n:'PKM Łostowice',t:[501],c:'plan'})}</div>`);
+// motyw: #ciemny / #jasny albo ustawienie systemu
+const setT=t=>{document.documentElement.dataset.theme=t;document.querySelectorAll('[data-set]').forEach(b=>b.classList.toggle('on',b.dataset.set===t))};
+const H=location.hash;
+setT(/ciemny/.test(H)?'dark':/jasny/.test(H)?'light':matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+// tryby do zrzutów: #jasny-komputer, #ciemny-telefon – tylko jedna ramka
+if(/-komputer|-telefon/.test(H)){document.querySelector('.mk-intro').hidden=true;document.querySelector(/-komputer/.test(H)?'.frame.phone':'.frame.desk').hidden=true;document.body.classList.add('solo')}
+document.querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>setT(b.dataset.set));
+document.addEventListener('click',e=>{if(e.target.closest('.app a,.app button')&&!e.target.closest('[data-set]'))e.preventDefault()});
+</script></body></html>

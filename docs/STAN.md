@@ -111,6 +111,18 @@ Dokument przekazania dla nowych czatów i agentów. Czytaj po `AGENTS.md` i `REA
   - Wersja online i lokalna mają ten sam szablon; różnią się tylko tekstem „gdzie zapisuje się lista” (`ONLINE`).
   - **Powrót do poprzedniego wyglądu:** tag `przed-ux-2026-12` (commit `48a334c`). Na `main` po scaleniu:
     `git revert <commity UX>` albo `git checkout przed-ux-2026-12 -- app/dashboard.py` + commit + push.
+- **2026-12-19 (wygląd D „Lekki”)** – nowa warstwa wyglądu raportu po recenzji wizualnej
+  (`docs/UI-RECENZJA-2026-12.md`, sekcja 9; makieta `docs/ui-makiety/kierunek-D.html`). Tylko `app/dashboard.py`
+  (CSS i rysowanie kart), dane i ocena bez zmian:
+  - Białe tło, systemowe pismo, bez cieni i ramek kart; kolor tylko dla dobrego (zielony) i złego (czerwony).
+  - Karta = zdjęcie 4:3 z plakietką „Nowe”/„… taniej” i ikoną zakładki + cena (koszt), adres, m²/pokoje/piętro,
+    strefa i dojazd, najwyżej jedna linia uwagi. Listy ofert i „Nowe” jako siatka kart.
+  - **Szczegóły w panelu** `#det`: na komputerze z prawej, na telefonie pełny ekran (Esc/✕ zamyka). Tam przyciski
+    z podpisami (Na listę, Nie dla nas, Wnętrze, Przejrzane, Ukryj, Ogłoszenie ↗), Pieniądze, Ocena, Dojazd, Uwagi
+    i plusy, Claude, Historia/RCN, Źródła, Notatka. Link `#o=<id>` otwiera panel.
+  - Emoji zastąpione ikonami SVG; emoji z atutów (Python) zdejmowane przy rysowaniu (`plain()`).
+  - Nie sprawdzone przez `monitor.py --tylko-raport` (sprawdzone na kopii danych z `dane/raport.html`); po pierwszym
+    przebiegu obejrzeć raport. Powrót: `git revert` tego commita.
 
 ## Znane pułapki
 
