@@ -11,6 +11,7 @@ Dokument przekazania dla nowych czatów i agentów. Czytaj po `AGENTS.md` i `REA
 | Pobieranie ofert (bez trojmiasto.pl) | GitHub Actions `pobieranie.yml` | cron 8:00 i 15:00 UTC (GitHub spóźnia się o godziny) | `--pomin-jesli-zrobione`: pomija, jeśli dziś już było jakiekolwiek pobranie |
 | Ocena opisów przez Claude | GitHub Actions (ten sam workflow) | po pobraniu | **czeka na sekret `CLAUDE_CODE_OAUTH_TOKEN`** (bez niego krok się pomija) |
 | Ocena opisów przez Claude (stara) | zadanie zaplanowane w aplikacji Claude na Macu: „rynek-wtorny-ocena-opisow” | 8:45 | pobiera/odsyła pliki przez `app/chmura.py`; wstrzymać po pierwszym udanym przebiegu w Actions |
+| Pobieranie na żądanie | Mac: dwuklik `Uruchom teraz.command` (poza repo, `--chmura`) albo GitHub → Actions → „Run workflow” (bez trojmiasto.pl; „Tylko odśwież raport” = sam raport) | kiedy chcesz | Mac odświeża też stronę online; przy trwającym przebiegu czeka (blokada) |
 | Strona | GitHub Pages https://michalszuryga.github.io/MieszkaniaGdansk/ | — | logowanie kodem z maila; dane z Supabase Storage `web/raport.json` |
 | Baza i stan | Supabase, projekt `mieszkania-gdansk`, bucket `mieszkania` (`db/…`) | — | Mac i GitHub pracują na **jednej** bazie w chmurze |
 | Ulubione, „nie interesuje”, ukryte | Supabase, tabela `mieszkania_stan`, scope `wspolne` | — | wgrane 2026-12-17 z kopii `~/Downloads/moja-lista-2026-11-29.json` (lokalnie u właściciela) |
