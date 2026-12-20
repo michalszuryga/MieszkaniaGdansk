@@ -47,6 +47,8 @@ prosto i konkretnie. Przy każdej ofercie, o której mówisz, podawaj **adres i 
 5. **Dane osobowe:** w repo nie zapisuj e-maili, ulubionych ani notatek użytkownika (to jest w Supabase).
 6. **Jedna baza, jeden pisarz naraz:** `--chmura` pobiera i nadpisuje `db/mieszkania.db` w Storage. Nie
    uruchamiaj przebiegu, gdy inny trwa (laptop ok. 7:00, Mac 8:00, GitHub od 9:00/16:00 z opóźnieniami).
+   Na jednym komputerze pilnuje tego blokada `monitor.zablokuj` (`dane/.przebieg.lock`) – własne skrypty na bazie
+   też uruchamiaj pod nią.
 7. **Nie zmieniaj kryteriów ani `config.json` bez prośby użytkownika.**
 8. Zanim zgłosisz „gotowe”: `python3 -I -m unittest discover -s tests` przechodzi, `python3 -I app/monitor.py
    --tylko-raport` (tryb lokalny) przechodzi, a skrypty strony mają poprawną składnię (wyciągnij `<script>`
@@ -65,3 +67,7 @@ prosto i konkretnie. Przy każdej ofercie, o której mówisz, podawaj **adres i 
   (najpierw robots.txt strony, potem publiczne dane strony lub dane.gov.pl).
 - Zmiany w raporcie: `app/dashboard.py` (szablon HTML/JS w `TEMPLATE`; `LS` to warstwa zapisu – w wersji online
   podmieniana na Supabase w `write_web`). Klucze wspólne/prywatne: zbiory `SH`/`ME` w `LOGIN`.
+  Wygląd strony online zmienia się dopiero po przebiegu GitHuba (job „strona”) – po zmianie szablonu poproś
+  właściciela o „Run workflow” z „Tylko odśwież raport” (`gh` na Macu to konto służbowe – nie używać).
+- „Link prowadzi do innej oferty”: sprawdź `sources` i `keys` oferty w `dane/raport.json` oraz wiersze
+  `wt_listings` (tytuł, adres, metraż, piętro) z treścią strony ogłoszenia – patrz „Znane pułapki” w `docs/STAN.md`.

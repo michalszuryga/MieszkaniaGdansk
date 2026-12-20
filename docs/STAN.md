@@ -1,7 +1,7 @@
 # Stan projektu i dziennik decyzji
 
 Dokument przekazania dla nowych czatów i agentów. Czytaj po `AGENTS.md` i `README.md`. Aktualizuj go
-(sekcje „Co gdzie działa” i „Otwarte sprawy”) po każdej większej zmianie. Ostatnia aktualizacja: 2026-12-19 (UX).
+(sekcje „Co gdzie działa” i „Otwarte sprawy”) po każdej większej zmianie. Ostatnia aktualizacja: 2026-12-20 (Otodom, łączenie z deweloperami, zdjęcia inwestycji, blokada przebiegu).
 
 ## Co gdzie działa
 
@@ -11,12 +11,12 @@ Dokument przekazania dla nowych czatów i agentów. Czytaj po `AGENTS.md` i `REA
 | Pobieranie ofert (bez trojmiasto.pl) | GitHub Actions `pobieranie.yml` | cron 8:00 i 15:00 UTC (GitHub spóźnia się o godziny) | `--pomin-jesli-zrobione`: pomija, jeśli dziś już było jakiekolwiek pobranie |
 | Ocena opisów przez Claude | GitHub Actions (ten sam workflow) | po pobraniu | **czeka na sekret `CLAUDE_CODE_OAUTH_TOKEN`** (bez niego krok się pomija) |
 | Ocena opisów przez Claude (stara) | zadanie zaplanowane w aplikacji Claude na Macu: „rynek-wtorny-ocena-opisow” | 8:45 | pobiera/odsyła pliki przez `app/chmura.py`; wstrzymać po pierwszym udanym przebiegu w Actions |
-| Pobieranie na żądanie | Mac: dwuklik `Uruchom teraz.command` (poza repo, `--chmura`) albo GitHub → Actions → „Run workflow” (bez trojmiasto.pl; „Tylko odśwież raport” = sam raport) | kiedy chcesz | Mac odświeża też stronę online; przy trwającym przebiegu czeka (blokada) |
-| Strona | GitHub Pages https://michalszuryga.github.io/MieszkaniaGdansk/ | — | logowanie kodem z maila; dane z Supabase Storage `web/raport.json` |
+| Pobieranie na żądanie | Mac: dwuklik `Uruchom teraz.command` (poza repo, `--chmura`) albo GitHub → Actions → „Run workflow” (bez trojmiasto.pl; „Tylko odśwież raport” = sam raport) | kiedy chcesz | Mac odświeża **dane** strony online (`web/raport.json`), nie jej wygląd; przy trwającym przebiegu czeka (blokada) |
+| Strona | GitHub Pages https://michalszuryga.github.io/MieszkaniaGdansk/ | wygląd: tylko po przebiegu GitHuba (job „strona”) | logowanie kodem z maila; dane z Supabase Storage `web/raport.json`. **Zmiana w `app/dashboard.py` trafia online dopiero po „Run workflow”** (właściciel klika sam) |
 | Baza i stan | Supabase, projekt `mieszkania-gdansk`, bucket `mieszkania` (`db/…`) | — | Mac i GitHub pracują na **jednej** bazie w chmurze |
 | Ulubione, „nie interesuje”, ukryte | Supabase, tabela `mieszkania_stan`, scope `wspolne` | — | wgrane 2026-12-17 z kopii `~/Downloads/moja-lista-2026-11-29.json` (lokalnie u właściciela) |
 | Ceny transakcyjne (RCN) | w każdym przebiegu pobierania (Mac, GitHub) – `app/rcn.py` | do 60 zapytań WFS na przebieg; co 7 dni 1 zapytanie o nowe dane (`rcn_stan`) | czy geoportal wpuszcza serwery GitHuba – nie sprawdzone; błąd trafia do „Problemy”, Mac i tak dociąga |
-| Mail z nowościami | z przebiegu w chmurze (`mail_podsumowanie`) | gdy są nowości w limicie | tabela HTML, każda oferta raz (`db/wyslane_mailem.json`) |
+| Mail z nowościami | tylko z GitHub Actions (SMTP jest w GitHub Secrets, nie w `.env` na Macu) | gdy są nowości w limicie | tabela HTML, każda oferta raz (`db/wyslane_mailem.json`, w chmurze od 20.12) |
 | Laptop domowy 24/7 | jeszcze nie skonfigurowany | — | ma przejąć pobieranie z trojmiasto.pl (`docs/LAPTOP.md`) |
 
 ## Dziennik ważnych zmian
@@ -98,7 +98,7 @@ Dokument przekazania dla nowych czatów i agentów. Czytaj po `AGENTS.md` i `REA
   tymczasowy + `os.replace` (`chmura.pobierz`). Testy: `tests/test_przebieg.py`. Nie chroni przed
   równoczesnym przebiegiem Maca i GitHuba (to dalej W2).
 
-- **2026-12-19 (UX, gałąź `ux-karta`)** – recenzja UX (`docs/UX-RECENZJA-2026-12.md`, makieta `docs/ux-makieta-karty.html`)
+- **2026-12-19 (UX, scalone do `main`)** – recenzja UX (`docs/UX-RECENZJA-2026-12.md`, makieta `docs/ux-makieta-karty.html`)
   i pierwszy etap zmian w raporcie (`app/dashboard.py`, tylko szablon – Python i dane bez zmian):
   - **Jedna karta oferty** `oferta(x,'K'|'P')` zamiast osobnych szablonów: nowości, „Inne zmiany od wczoraj”, Wszystkie
     oferty, Rynek wtórny, Od deweloperów, Apartamenty, Moja lista, popup mapy. Wszędzie: ocena, adres + strefa A/B/C,
@@ -159,6 +159,18 @@ Dokument przekazania dla nowych czatów i agentów. Czytaj po `AGENTS.md` i `REA
 - deweloperuch.pl zaniża liczbę pokoi (zgaduje z metrażu, niekonsekwentnie) – nie używać jej; patrz K7 w `docs/RECENZJA-2026-12.md`.
 
 - trojmiasto.pl zwraca 403 serwerom GitHuba – **nie obchodzić** (bez proxy/VPN/udawania przeglądarki).
+- **Otodom:** jedna pozycja na każdej stronie wyników ma numer tymczasowy 9000… (data „1999-02-29”), przydzielany
+  kolejno różnym ogłoszeniom – nigdy nie używać go jako klucza (`rynek_wtorny.otodom_prawdziwe_id`). Stałe są:
+  numer z `ad.id` na stronie ogłoszenia i kod `-ID…` na końcu adresu.
+- Ogłoszenie z portalu może „udawać” lokal dewelopera (ten sam metraż i podobna cena) – łączenie tylko przy zgodnym
+  piętrze i stanie budowy (`monitor.pasuje_do_lokalu`). Przy podawaniu linku do oferty z wieloma źródłami
+  (`sources`) sprawdź, czy to ten sam lokal.
+- **SQLite:** nie podmieniać pliku `dane/mieszkania.db` pod otwartym połączeniem (skutek: „database disk image is
+  malformed”); pobieranie z chmury tylko przez `chmura.pobierz` (plik tymczasowy + `os.replace`), a cały przebieg
+  pod blokadą `monitor.zablokuj`. Skrypty jednorazowe na bazie w chmurze: też pod tą blokadą, potem `chmura.wyslij`.
+- Podgląd lokalnego raportu w przeglądarce agenta: `dane/raport.html` ma kilka MB i bywa za duży jako `file://` –
+  serwować `cd dane && python3 -I -m http.server 8775 --bind 127.0.0.1` (na Macu w `~/Documents` serwer bez `cd`
+  pada na uprawnieniach macOS).
 - Crony GitHuba potrafią się spóźnić o kilka–kilkanaście godzin i opuścić dzień. W publicznym repo GitHub
   **wyłącza crony po 60 dniach bez commitów** – wtedy zapasowe pobieranie po cichu staje (włączyć w zakładce Actions).
 - Jeśli krok „Ocena – kontrola wyniku Claude” przerwie przebieg, sprawdź w logu listę zmienionych plików: może to
@@ -207,11 +219,15 @@ Dokument przekazania dla nowych czatów i agentów. Czytaj po `AGENTS.md` i `REA
    blokada zapisu bazy (W2, razem z laptopem domowym), uczciwy User-Agent (S2), szum deweloperów (S5),
    lżejsza strona na telefon (S6), funkcje F3–F8. Po ok. 20 ocenach wnętrza (😍/🔨) agent przygotowuje
    `docs/gust.md` (co się podoba, czego unikać, z linkami) – czytać oceny z Supabase (`mieszkania_stan`, klucz `wnetrze`). Analiza RCN: `Analiza RCN 2026-12.html` poza repo.
-5. Laptop domowy wg `docs/LAPTOP.md` – wtedy chmura nie zależy od Maca.
+5. **Do decyzji właściciela: pełna chmura.** Dziś trojmiasto.pl pobiera tylko Mac (19.12: 57 z 294 aktywnych
+   ogłoszeń i 6 z 33 z oceną 60+ było tylko na trojmiasto.pl). Opcje: laptop domowy wg `docs/LAPTOP.md` (zalecane)
+   albo sama chmura bez trojmiasto.pl. Do tego czasu Mac (launchd 8:00) zostaje; gdy Mac śpi o 8:00, przebieg
+   pada na braku sieci – trzeba „Uruchom teraz.command”. Mac i GitHub nadal mogą pobierać jednocześnie (W2).
 6. Do sprawdzenia przez właściciela: logowanie partnerki na stronie; czy lista ulubionych w chmurze zgadza się
    z lokalną (ew. nowsza kopia przez „Moja lista → Wczytaj kopię”). Uwaga: lokalny `dane/raport.html` trzyma
    ulubione w `localStorage` przeglądarki (osobno, bez synchronizacji); strona w chmurze – w `mieszkania_stan`
-   (19.12: 34 ulubione, 17 inwestycji, 1 „nie interesuje”, ostatnia zmiana 17.12).
+   (19.12: 34 ulubione, 17 inwestycji, 1 „nie interesuje”; tego dnia dopisano 9 brakujących z kopii
+   `moja-lista-2026-12-19.json` → 43 ulubione, zgodne z kopią).
 7. Do decyzji: repo prywatne? (GitHub Pages dla prywatnego repo wymaga GitHub Pro albo innego hostingu).
 8. Kiedyś: przegląd ofert w Alicante (kryteria do ustalenia z właścicielem).
 
