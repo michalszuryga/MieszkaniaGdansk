@@ -357,8 +357,10 @@ const ofRok=x=>x.kind==='p'?(((D.info||{})[x.investment]||{}).oddanie?'oddanie '
 const ofFakty=(x,krotko)=>{const a=x.area||x.size;return `<span class="facts"><b>${a?a.toLocaleString('pl-PL',{maximumFractionDigits:1}):'?'} m²</b> · ${x.rooms??'?'} pok. · piętro ${x.floor??'?'}${x.floors?'/'+x.floors:''}${krotko?'':' · '+ofRok(x)+(x.rent?` · czynsz ${fmt(x.rent)} zł`:'')}</span>`};
 const vsDz=x=>{if(!x.ratio)return '';const p=Math.round((x.ratio-1)*100);return `<span class="${p<=-5?'down':p>=15?'up':''}" title="zł/m² (z wykończeniem, bez parkingu) na tle mediany ofert z budynków od 2000 r. w dzielnicy">${p>0?'+':''}${p}% vs dzielnica</span>`};
 // uwagi (czerwone) i atuty (zielone) – ten sam zestaw dla dewelopera i rynku wtórnego
+// na karcie jedna uwaga: najpierw to, co wyklucza (budżet strefy, podejrzana cena), potem cesja/rezerwacja, potem reszta
+const uwWaga=t=>/budżet|podejrzan/i.test(t)?0:/cesj|rezerwac|spółdziel/i.test(t)?1:2;
 function ofUwagi(x){const u=[];
- (x.kind==='p'?(x.snotes||[]).filter(n=>!n.startsWith('apartament')):(x.notes||[])).forEach(n=>u.push(['uw',n]));
+ (x.kind==='p'?(x.snotes||[]).filter(n=>!n.startsWith('apartament')):(x.notes||[])).slice().sort((a,b)=>uwWaga(a)-uwWaga(b)).forEach(n=>u.push(['uw',n]));
  if(x.status==='reserved')u.push(['uw','rezerwacja']);
  if(x.kind==='p'&&x.chg!=null&&x.chg>=0.05)u.push(['uw','podwyżka '+pct(x.chg)+' od 1. ceny']);
  if(x.kind==='p'&&x.chg!=null&&x.chg<=-0.02)u.push(['dn','obniżka '+pct(x.chg)+' od 1. ceny']);
