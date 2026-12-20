@@ -216,19 +216,22 @@
       "lat": 54.333262,
       "lon": 18.580235,
       "dzielnica": "Ujeścisko-Łostowice",
-      "oddanie": "2027-09-30"
+      "oddanie": "2027-09-30",
+      "foto": ""
     },
     "Osiedle Warszawska III": {
       "lat": 54.333292,
       "lon": 18.580378,
       "dzielnica": "Ujeścisko-Łostowice",
-      "oddanie": "2027-06-30"
+      "oddanie": "2027-06-30",
+      "foto": ""
     },
     "Osiedle Warszawska IV": {
       "lat": 54.332733,
       "lon": 18.58128,
       "dzielnica": "Ujeścisko-Łostowice",
-      "oddanie": "2027-11-15"
+      "oddanie": "2027-11-15",
+      "foto": ""
     },
     "Dualis": {
       "lat": 54.305579,
@@ -252,7 +255,8 @@
       "lat": 54.356325,
       "lon": 18.57537,
       "dzielnica": "Piecki-Migowo",
-      "oddanie": "2027-12-31"
+      "oddanie": "2027-12-31",
+      "foto": ""
     },
     "Srebrniki VII": {
       "lat": 54.365645,
@@ -312,7 +316,8 @@
       "lat": 54.310832,
       "lon": 18.591348,
       "dzielnica": "Ujeścisko-Łostowice",
-      "oddanie": "2028-03-31"
+      "oddanie": "2028-03-31",
+      "foto": ""
     },
     "Linea bud. A": {
       "lat": 54.344557,
@@ -330,7 +335,8 @@
       "lat": 54.405218,
       "lon": 18.60067,
       "dzielnica": "Przymorze Wielkie",
-      "oddanie": "2028-06-30"
+      "oddanie": "2028-06-30",
+      "foto": "https://elfekoinvest.pl/wp-content/uploads/2025/02/kOLOBRZESKA-KWADRAT-768x768.jpg"
     },
     "Madalińskiego": {
       "lat": 54.330088,
@@ -384,19 +390,22 @@
       "lat": 54.310707,
       "lon": 18.608995,
       "dzielnica": "Orunia Górna - Gdańsk Południe",
-      "oddanie": "2027-03-31"
+      "oddanie": "2027-03-31",
+      "foto": "https://dekpoldeweloper.pl/wp-content/uploads/2023/12/osiedle-pastelowe-II-wizualizacje-osiedla-2-1.jpg"
     },
     "Osiedle Pastelowe V": {
       "lat": 54.310707,
       "lon": 18.608995,
       "dzielnica": "Orunia Górna - Gdańsk Południe",
-      "oddanie": "2027-09-30"
+      "oddanie": "2027-09-30",
+      "foto": "https://dekpoldeweloper.pl/wp-content/uploads/2023/12/osiedle-pastelowe-II-wizualizacje-osiedla-2-1.jpg"
     },
     "Osiedle Pastelowe VI": {
       "lat": 54.310707,
       "lon": 18.608995,
       "dzielnica": "Orunia Górna - Gdańsk Południe",
-      "oddanie": "2028-03-31"
+      "oddanie": "2028-03-31",
+      "foto": "https://dekpoldeweloper.pl/wp-content/uploads/2023/12/osiedle-pastelowe-II-wizualizacje-osiedla-2-1.jpg"
     }
   },
   "kredyt": {
@@ -456,7 +465,11 @@
   },
   "ocena": {
     "kwota_pelne_pkt_do": 650000,
-    "pkm_pkt": [18, 14, 9],
+    "pkm_pkt": [
+      18,
+      14,
+      9
+    ],
     "pkm_limit": 65,
     "_uwaga": "Kwota (koszt całkowity) do tej wartości daje pełne 20 z 35 pkt za cenę; liniowo do 0 przy cena_max strefy."
   }

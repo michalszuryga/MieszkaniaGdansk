@@ -552,6 +552,22 @@ def main(argv):
         r["dev_url"] = pages.get(r["investment"]) if r["source"] == "deweloperuch" else r["url"]
         r["history_url"] = r["url"] if r["source"] == "deweloperuch" else None
         r["gym"] = bool(cfg.get("udogodnienia", {}).get(r["investment"], {}).get("silownia"))
+    # zdjęcie inwestycji do kart lokali (strona inwestycji, cache 30 dni); błąd nie przerywa przebiegu
+    try:
+        import foto_inwestycji
+        strony = {}
+        for r in rows:
+            if r["active"] and r["investment"] not in strony and r.get("dev_url"):
+                strony[r["investment"]] = r["dev_url"].split("#")[0]
+        foto_inwestycji.odswiez(con, strony, today)
+        if not only_report:
+            errors += foto_inwestycji.ERRORS
+        fot = foto_inwestycji.mapa(con, cfg)
+        for r in rows:
+            if fot.get(r["investment"]):
+                r["photos"] = [fot[r["investment"]]]
+    except Exception as ex:  # noqa: BLE001
+        errors.append(f"zdjęcia inwestycji: {ex}")
     annotate(rows, cfg)
     score_primary(con, rows, cfg, today)
     ch = changes(rows, crit, today, first_run) if not only_report else dict(crossed=[], drops=[], rises=[], new=[], gone=[])

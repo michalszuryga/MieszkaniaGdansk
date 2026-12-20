@@ -6,6 +6,7 @@ import os
 TEMPLATE = r"""<!doctype html>
 <html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mieszkania Gdańsk</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23141414'/><path d='M8 15.5 16 9l8 6.5V24a1 1 0 0 1-1 1h-4.5v-5.5h-5V25H9a1 1 0 0 1-1-1z' fill='%23fff'/></svg>">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" integrity="sha384-c6Rcwz4e4CITMbu/NBmnNS8yN2sC3cUElMEMfP3vqqKFp7GOYaaBBCqmaWBjmkjb" crossorigin="anonymous">
 <style>
 /* wygląd: kierunek D „Lekki” (docs/UI-RECENZJA-2026-12.md, sekcja 9) – biel, zdjęcie, cena, kilka linii tekstu */
@@ -499,9 +500,11 @@ function renderNews(){const nw=watched().filter(isNew),ch=watched().filter(isChe
  const keys=Object.keys(G).sort((a,b)=>a==='c'?1:b==='c'?-1:b.localeCompare(a));
  const PER=8;let hidden=0;
  const sec=k=>{const arr=G[k],show=NEWALL?arr:arr.slice(0,PER);hidden+=arr.length-show.length;
-  return `<div class="nwday"><h4>${k==='c'?'Taniej niż przy Twojej ostatniej wizycie':k.slice(1)===D.today?cap(dl(k.slice(1))):'Zaległe, nieprzejrzane – '+dl(k.slice(1))} <span class="mut">${arr.length}</span> <button class="nwDay" data-k="${k}" title="Oznacz te oferty jako przejrzane">Przejrzane</button></h4><div class="oflist">${show.map(li).join('')}</div>${arr.length>show.length?`<p class="mut" style="margin:4px 0">+ ${arr.length-show.length} więcej</p>`:''}</div>`};
+  return `<div class="nwday"><h4>${k==='c'?'Taniej niż przy Twojej ostatniej wizycie':k.slice(1)===D.today?'Nowe dziś':'Dodane '+dl(k.slice(1))+' – jeszcze nieprzejrzane'} <span class="mut">${arr.length}</span> <button class="nwDay" data-k="${k}" title="Oznacz te oferty jako przejrzane">Przejrzane</button></h4><div class="oflist">${show.map(li).join('')}</div>${arr.length>show.length?`<p class="mut" style="margin:4px 0">+ ${arr.length-show.length} więcej</p>`:''}</div>`};
  const body=keys.map(sec).join('');
- box.innerHTML=`<h3>${nw.length} nowych${ch.length?`, ${ch.length} taniej`:''} od ostatniej wizyty</h3><p class="mut" style="margin:0 0 6px">${lv?'Ostatnia wizyta '+fmtD(lv)+'. ':''}W Twoim limicie: ${lim.length}.</p>`+
+ const dzis=lim.some(x=>isNew(x)&&x.first_seen===D.today),poza=all.length-lim.length;
+ box.innerHTML=`<h3>${lim.length} do przejrzenia</h3><p class="mut" style="margin:0 0 6px">Oferty w Twoim limicie, których jeszcze nie oznaczyłeś jako przejrzane${lim.length?` (${lim.filter(isNew).length} nowe${lim.some(isCheaper)?`, ${lim.filter(isCheaper).length} taniej`:''})`:''}. `+
+  `${dzis?'':'<b>Dziś nie doszło nic nowego w limicie</b> – poniżej starsze, nieprzejrzane. '}${poza?`Poza limitem: ${poza} (widać je w zakładkach). `:''}${lv?'Ostatnia wizyta '+fmtD(lv)+'.':''}</p>`+
   rsHtml()+(lim.length?body+(hidden||NEWALL?`<p><a href="#" id="nwMore">${NEWALL?'zwiń':`pokaż wszystkie (jeszcze ${hidden})`}</a></p>`:''):'<p class="mut">Żadna nie mieści się w limicie.</p>')+
   `<div class="nwfoot"><button id="nwSeen">${I('check')}Wszystkie przejrzane</button><button id="nwOnly" class="${NEWONLY?'on':''}">${NEWONLY?'Pokaż wszystko':'Tylko nowe w zakładkach'}</button><button id="nwDisAll">${I('thumb-down')}Wszystkie nowe – nie dla nas</button>
   <span class="mut">Oferty zostają tu, dopóki nie oznaczysz ich jako przejrzane.</span></div>`;

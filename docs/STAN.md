@@ -131,6 +131,14 @@ Dokument przekazania dla nowych czatów i agentów. Czytaj po `AGENTS.md` i `REA
   zakładki 8 → 5 (S5), statusy w Mojej liście (S6); brak liczby pokoi w 167 lokalach (Platynowe, Pastelowe IV–VI,
   Puenta Morena, Sky Point i in.) – uzupełnić `app/pokoje.json`.
 
+- **2026-12-20 (zdjęcia inwestycji, favicon, Nowe)** – lokale deweloperów mają zdjęcie inwestycji
+  (`app/foto_inwestycji.py`, tabela `inv_foto`): `og:image` strony inwestycji albo pierwsze zdjęcie JPG/WebP, bez
+  logotypów, sprawdzane co 30 dni, obrazki ładowane wprost od dewelopera. Ręczne nadpisanie w `config.json` →
+  `inwestycje_info` → `foto` (adres albo `""` = bez zdjęcia): Eurostyl (Warszawska II–IV) blokuje wyświetlanie
+  zdjęć na innych stronach, Kusocińskiego i Quercus mają na stronie tylko rzuty/logo, K48 i Pastelowe – ręcznie
+  wybrane wizualizacje. Ikona strony (SVG w `<head>`). Zakładka Nowe: nagłówek „N do przejrzenia” liczy to samo co
+  licznik na zakładce (oferty w limicie, nieprzejrzane); osobno „Dziś nie doszło nic nowego” i liczba poza limitem.
+
 ## Znane pułapki
 
 - deweloperuch.pl zaniża liczbę pokoi (zgaduje z metrażu, niekonsekwentnie) – nie używać jej; patrz K7 w `docs/RECENZJA-2026-12.md`.
