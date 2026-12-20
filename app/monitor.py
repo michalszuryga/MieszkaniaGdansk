@@ -673,6 +673,9 @@ def main(argv):
         if not only_report:
             try:
                 mail_podsumowanie(today, ch, view, wt_drops, os.environ.get("APP_URL", ""))
+                # stan „wysłane mailem” powstaje po wysłaniu stanu do chmury – bez tego kolejny przebieg
+                # nie wiedział, co już poszło (2026-12-20)
+                chmura.wyslij(os.path.join(DATA, "wyslane_mailem.json"), "db/wyslane_mailem.json")
             except Exception as ex:  # noqa: BLE001
                 print("mail nie wyszedł:", ex)
     if "--otworz" in argv:

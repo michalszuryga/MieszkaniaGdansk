@@ -121,12 +121,15 @@ def otodom_search(cfg):
                 continue
             street = (((x.get("location") or {}).get("address") or {}).get("street") or {}).get("name")
             ag = x.get("agency") or {}
-            out.append(dict(source="otodom", ext_id=str(x["id"]), url=f"https://www.otodom.pl/pl/oferta/{x['slug']}",
+            # jedno ogłoszenie na stronie wyników to wstawka z numerem tymczasowym (9000…, data „1999-02-29”);
+            # ten sam numer dostają kolejno różne ogłoszenia, więc nie może być kluczem (2026-12-20)
+            tymcz = int(x["id"]) >= OTO_ID_TYMCZASOWE or (x.get("createdAtFirst") or x.get("dateCreated") or "")[:4] == "1999"
+            out.append(dict(source="otodom", ext_id=str(x["id"]), tymczasowe=tymcz, url=f"https://www.otodom.pl/pl/oferta/{x['slug']}",
                             title=x.get("title"), price=int(x["totalPrice"]["value"]), area=x.get("areaInSquareMeters"),
                             rooms=ROOMS.get(x.get("roomsNumber")), floor=FLOORS.get(x.get("floorNumber")),
                             district=district, street=street,
                             rent=int((x.get("rentPrice") or {}).get("value") or 0) or None,
-                            listed=(x.get("createdAtFirst") or x.get("dateCreated") or "")[:10] or None,
+                            listed=None if tymcz else (x.get("createdAtFirst") or x.get("dateCreated") or "")[:10] or None,
                             seller="prywatny" if x.get("isPrivateOwner") else (ag.get("name") or "biuro"),
                             photos=_photos([i.get("url") or i.get("medium") or i.get("large") for i in x.get("images") or []
                                             if isinstance(i, dict)])))
@@ -136,6 +139,60 @@ def otodom_search(cfg):
 
 
 FOTO_MAX = 4
+OTO_ID_TYMCZASOWE = 9_000_000_000
+
+
+def _oto_kod(url):
+    """Stały kod ogłoszenia Otodom z adresu: …-ID4DS8p → ID4DS8p."""
+    m = re.search(r"-(ID\w+)$", (url or "").split("?")[0])
+    return m.group(1) if m else None
+
+
+def otodom_prawdziwe_id(con, url, cache):
+    """Prawdziwy numer ogłoszenia dla wstawki z numerem tymczasowym: z bazy (ten sam kod w adresie) albo ze strony."""
+    kod = _oto_kod(url)
+    if not kod:
+        return None
+    if kod not in cache:
+        row = con.execute("SELECT ext_id FROM wt_listings WHERE source='otodom' AND url LIKE ? AND LENGTH(ext_id) < 10 "
+                          "ORDER BY first_seen LIMIT 1", ("%-" + kod,)).fetchone()
+        if row:
+            cache[kod] = row[0]
+        else:
+            f = otodom_full(url)
+            cache[kod] = f["ext_id"] if f else None
+    return cache[kod]
+
+
+def napraw_tymczasowe_otodom(con, today):
+    """Jednorazowa naprawa wierszy z numerem tymczasowym: tytuł/adres/cena pochodziły z ostatniego ogłoszenia, które
+    dostało ten numer, a opis/położenie/rok z pierwszego. Dane bierzemy od nowa ze strony ogłoszenia (klucz zostaje,
+    żeby nie zgubić ulubionych i „przejrzanych”)."""
+    rows = con.execute("SELECT key, url FROM wt_listings WHERE source='otodom' AND LENGTH(ext_id) >= 10 AND active=1").fetchall()
+    cols = ["url", "title", "price", "area", "rooms", "floor", "floors", "year", "district", "street", "lat", "lon",
+            "ownership", "extras", "rent", "seller", "descr", "loc", "olat", "olon", "photos"]
+    n = 0
+    for key, url in rows:
+        try:
+            f = otodom_full(url)
+        except urllib.error.HTTPError as e:
+            f = None if e.code in (404, 410) else False
+        except Exception:  # noqa: BLE001
+            f = False
+        if f is False:
+            continue
+        if not f:
+            con.execute("UPDATE wt_listings SET active=0, gone_date=? WHERE key=?", (today, key))
+            continue
+        fix_location(con, f, f)
+        con.execute("UPDATE wt_listings SET " + ", ".join(f"{k}=?" for k in cols) + ", listed=NULL WHERE key=?",
+                    [f.get(k) for k in cols] + [key])
+        con.execute("DELETE FROM wt_prices WHERE key=?", (key,))      # historia cen mieszała różne ogłoszenia
+        con.execute("INSERT INTO wt_prices VALUES(?,?,?)", (key, today, f["price"]))
+        n += 1
+        time.sleep(1.2)
+    con.commit()
+    return n
 
 
 def _photos(urls):
@@ -455,9 +512,17 @@ def collect_and_store(con, cfg, today):
             ok_sources.add(name)
         except Exception as e:  # noqa: BLE001
             ERRORS.append(f"rynek wtórny / {name}: {type(e).__name__}: {e}")
-    seen = set()
+    seen, kody = set(), {}
     details_budget = c.get("szczegoly_max_dziennie", 400)
     for f in found:
+        if f.get("tymczasowe"):
+            try:
+                f["ext_id"] = otodom_prawdziwe_id(con, f["url"], kody)
+            except Exception as e:  # noqa: BLE001
+                ERRORS.append(f"rynek wtórny / numer ogłoszenia {f['url']}: {type(e).__name__}: {e}")
+                continue
+            if not f["ext_id"]:
+                continue
         key = f"{f['source']}|{f['ext_id']}"
         if key in seen:
             continue

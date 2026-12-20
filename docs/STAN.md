@@ -146,6 +146,14 @@ Dokument przekazania dla nowych czatów i agentów. Czytaj po `AGENTS.md` i `REA
   2. p., gotowe → „Puenta Morena C.1.1”, 1. p., oddanie 2027). Teraz 4 połączenia (Pastelowe VI, odsprzedaże).
   Testy: `tests/test_laczenie.py`.
 
+- **2026-12-20 (Otodom: numery tymczasowe, mail)** – na każdej stronie wyników Otodom jest jedna wstawka z numerem
+  9000… i datą „1999-02-29”; ten numer dostają kolejno różne ogłoszenia. Był kluczem, więc tytuł/link nadpisywały
+  się innym ogłoszeniem, a opis/położenie zostawały stare (mail z 20.12: link do innej oferty). Teraz
+  `otodom_prawdziwe_id` ustala prawdziwy numer (z bazy po kodzie `-ID…` w adresie albo ze strony), a stare wiersze
+  9000… naprawiono raz (`napraw_tymczasowe_otodom`, klucze zostały – ulubione bez zmian). Przy okazji: plik
+  `wyslane_mailem.json` powstawał po wysłaniu stanu do chmury i nigdy tam nie trafiał – teraz wysyłany po mailu.
+  Testy: `tests/test_otodom_id.py`.
+
 ## Znane pułapki
 
 - deweloperuch.pl zaniża liczbę pokoi (zgaduje z metrażu, niekonsekwentnie) – nie używać jej; patrz K7 w `docs/RECENZJA-2026-12.md`.
