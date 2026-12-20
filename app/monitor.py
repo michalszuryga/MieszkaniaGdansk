@@ -11,6 +11,7 @@ Dane: dane/mieszkania.db (SQLite), raport: dane/raport.html, dziennik zmian: dan
 import datetime as dt
 import json
 import os
+import re
 import sqlite3
 import subprocess
 import sys
@@ -250,15 +251,36 @@ def score_primary(con, rows, cfg, today):
         r["lat"], r["lon"], r["district"] = info.get("lat"), info.get("lon"), info.get("dzielnica")
 
 
-def same_as_developer(view, rows):
-    """Ogłoszenie z Otodom/trojmiasto, które jest lokalem ze śledzonej inwestycji (ten sam metraż i cena ±3%):
-    przejmuje ocenę, położenie i koszt z karty dewelopera – żeby to samo mieszkanie nie miało dwóch różnych ocen."""
+GOTOWE_RE = re.compile(r"gotow|do odbioru|do zamieszkania|do wprowadzenia|od zaraz|oddan[eya] do użytk", re.I)
+
+
+def pasuje_do_lokalu(x, r, oddanie=None, today=None):
+    """Czy ogłoszenie x może być lokalem r od dewelopera. Sam metraż i cena to za mało (2026-12-20: 6 z 8 połączeń
+    było błędnych – inne piętro, a nawet budynek z 2013 r. „połączony” z inwestycją oddawaną w 2028)."""
+    if abs(r["size"] - x["area"]) > 0.05 or abs(r["price"] - x["price"]) / r["price"] > 0.03:
+        return False
+    if x.get("lat") and r.get("lat") and ocena.dist_m((x["lat"], x["lon"]), (r["lat"], r["lon"])) > 1500:
+        return False
+    if x.get("floor") is not None and r.get("floor") is not None and x["floor"] != r["floor"]:
+        return False
+    if oddanie and today and oddanie > today:          # inwestycja jeszcze w budowie
+        if str(x.get("year") or "")[:4].isdigit() and int(str(x["year"])[:4]) < int(today[:4]):
+            return False                                # ogłoszenie: budynek już stoi od lat
+        if GOTOWE_RE.search((x.get("title") or "") + " " + (x.get("descr") or "")):
+            return False                                # ogłoszenie: gotowe do odbioru / do zamieszkania
+    return True
+
+
+def same_as_developer(view, rows, cfg=None, today=None):
+    """Ogłoszenie z Otodom/trojmiasto, które jest lokalem ze śledzonej inwestycji (metraż i cena ±3%, to samo piętro,
+    zgodny stan budowy): przejmuje ocenę, położenie i koszt z karty dewelopera – żeby to samo mieszkanie nie miało
+    dwóch różnych ocen."""
+    info = (cfg or {}).get("inwestycje_info") or {}
     dev = [r for r in rows if r["active"] and r.get("score") is not None and r.get("price")]
     for x in view:
         if not x.get("area") or not x.get("price"):
             continue
-        m = [r for r in dev if abs(r["size"] - x["area"]) <= 0.05 and abs(r["price"] - x["price"]) / r["price"] <= 0.03
-             and not (x.get("lat") and r.get("lat") and ocena.dist_m((x["lat"], x["lon"]), (r["lat"], r["lon"])) > 1500)]
+        m = [r for r in dev if pasuje_do_lokalu(x, r, (info.get(r["investment"]) or {}).get("oddanie"), today)]
         if len(m) != 1:
             continue
         r = m[0]
@@ -589,7 +611,7 @@ def main(argv):
         merge_reviews(con)
         view = rynek_wtorny.build_view(con, cfg, today)
         con.commit()                                   # zapamiętane trasy piesze
-        same_as_developer(view, rows)
+        same_as_developer(view, rows, cfg, today)
         rynek_wtorny.to_review(view, cfg, today, os.path.join(DATA, "do_oceny.json"))
         if not wt_first and not only_report:
             wt_new, wt_drops, wt_good = wt_changes(view, today, wt_cfg)

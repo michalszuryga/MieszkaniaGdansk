@@ -139,6 +139,13 @@ Dokument przekazania dla nowych czatów i agentów. Czytaj po `AGENTS.md` i `REA
   wybrane wizualizacje. Ikona strony (SVG w `<head>`). Zakładka Nowe: nagłówek „N do przejrzenia” liczy to samo co
   licznik na zakładce (oferty w limicie, nieprzejrzane); osobno „Dziś nie doszło nic nowego” i liczba poza limitem.
 
+- **2026-12-20 (łączenie z lokalami deweloperów)** – `monitor.pasuje_do_lokalu`: ogłoszenie przejmuje ocenę lokalu
+  od dewelopera tylko przy tym samym metrażu (±0,05 m²), cenie (±3%), położeniu (≤1,5 km) **i piętrze**; gdy
+  inwestycja jest w budowie (`inwestycje_info.oddanie` w przyszłości), nie łączy ogłoszeń z budynkiem z wcześniejszych
+  lat ani „gotowych do odbioru/zamieszkania”. Wcześniej 6 z 8 połączeń było błędnych (np. Kiedrowskiego 46,67 m²,
+  2. p., gotowe → „Puenta Morena C.1.1”, 1. p., oddanie 2027). Teraz 4 połączenia (Pastelowe VI, odsprzedaże).
+  Testy: `tests/test_laczenie.py`.
+
 ## Znane pułapki
 
 - deweloperuch.pl zaniża liczbę pokoi (zgaduje z metrażu, niekonsekwentnie) – nie używać jej; patrz K7 w `docs/RECENZJA-2026-12.md`.
