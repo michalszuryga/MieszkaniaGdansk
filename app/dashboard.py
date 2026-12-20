@@ -82,6 +82,10 @@ details.today{margin:28px 0 10px}details.today>summary{cursor:pointer;font-weigh
 .of .ph img{width:100%;height:100%;object-fit:cover;display:block}
 .of .ph .none{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--mut);font-size:13px;text-align:center;padding:8px}
 .of .ph .none .i{width:28px;height:28px;stroke-width:1.3}
+/* bez zdjęcia (lokale deweloperów): wąski pasek z nazwą inwestycji zamiast pustego pola */
+.of.p .ph.nofot,.of.k .ph.nofot{aspect-ratio:auto;height:44px}
+.of .ph.nofot .none{flex-direction:row;justify-content:flex-start;padding:0 44px 0 12px;gap:8px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.of .ph.nofot .none .i{width:18px;height:18px;flex:none}
 .bdg{position:absolute;left:10px;top:10px;font-size:12px;font-weight:600;line-height:1;padding:6px 8px;border-radius:6px;background:var(--ink);color:var(--bg)}
 .bdg.cheap{background:var(--down);color:#fff}.bdg.gone{background:var(--bg);color:var(--ink)}
 .of .fav{position:absolute;right:6px;top:6px;width:38px;height:38px;display:grid;place-items:center;color:#fff;background:none;border:0;cursor:pointer;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
@@ -399,9 +403,10 @@ function oferta(x,lvl,o){o=o||{};const id=esc(x.id),a=x.area||x.size,pr=isInw(x)
  const adrL=`${ofAdr(x)}${x.district?`<span>, ${esc(x.district)}</span>`:''}`;
  const meta=(o.extra?`<div class="sig">${o.extra}</div>`:'')+(o.fav?`<div class="sig mu">dodane ${fmtD(o.fav.added)}${o.chg!=null&&Math.abs(o.chg)>=1e-4?` · <span class="${o.chg<0?'down':'up'}">${pct(o.chg)}</span>`:''}${o.fav.note?' · jest notatka':''}</div>`:'');
  const at=`data-of="${id}" data-open="${id}" tabindex="0" role="button" aria-label="${esc(plain(ofAdr(x)))} – szczegóły"`;
- if(lvl==='K')return `<div class="of k ${ofKlasy(x)}" ${at}><div class="ph">${ofImg(x,0)}</div><div class="tx">
+ const img=ofImg(x,0),none=`<div class="none">${I('building')}<span>${x.kind==='p'?esc(x.investment||'inwestycja'):'brak zdjęć'}</span></div>`;
+ if(lvl==='K')return `<div class="of k ${ofKlasy(x)}" ${at}><div class="ph${img?'':' nofot'}">${img||none}</div><div class="tx">
   <div class="l1"><span class="pr">${tys(pr)} zł</span>${scTxt(x)}</div><div class="ad">${adrL}</div><div class="fa">${fakty} · ${djTxt(x)}</div>${meta}${ofSig(x)}</div></div>`;
- return `<article class="of p ${ofKlasy(x)}" ${at}><div class="ph">${ofImg(x,0)||`<div class="none">${I('building')}${x.kind==='p'?esc(x.investment||'inwestycja'):'brak zdjęć'}</div>`}${ofBadge(x)}${favIc(x)}</div>
+ return `<article class="of p ${ofKlasy(x)}" ${at}><div class="ph${img?'':' nofot'}">${img||none}${ofBadge(x)}${favIc(x)}</div>
   <div class="tx"><div class="l1"><span class="pr">${tys(pr)} zł${isInw(x)?' netto':''}<small>koszt ${x.koszt?tys(x.koszt.total):'?'}</small></span>${scTxt(x)}</div>
   <div class="ad">${adrL}</div><div class="fa">${fakty}</div><div class="fa">${x.strefa?'Strefa '+x.strefa+' · ':''}${djTxt(x)}</div>${meta}${ofSig(x)}</div></article>`}
 // ---------- panel szczegółów
@@ -778,6 +783,10 @@ renderAll();
 {const hs=decodeURIComponent((location.hash||'').slice(1)),nn=watched().some(x=>(isNew(x)||isCheaper(x))&&x.in_limit);
  const t0=TABS.some(t=>t[0]===hs)?hs:nn?'new':LS.get('tab','best');show(TABS.some(t=>t[0]===t0)?t0:'best');
  if(hs.startsWith('o='))openDet(hs.slice(2))}
+// ręczna zmiana końcówki adresu albo Wstecz/Dalej: przełącz zakładkę lub otwórz szczegóły (replaceState tego nie wywołuje)
+addEventListener('hashchange',()=>{const hs=decodeURIComponent((location.hash||'').slice(1));
+ if(hs.startsWith('o=')){openDet(hs.slice(2));return}
+ if(TABS.some(t=>t[0]===hs)){closeDet();show(hs)}});
 // ---------- stan źródeł
 // kropka w nagłówku: czy wszystkie źródła odpowiedziały (szczegóły w stopce)
 $('meta').insertAdjacentHTML('beforeend',` · <a href="#health" class="srcdot ${D.errors.length?'bad':'ok'}" onclick="document.getElementById('health').scrollIntoView();return false">● ${D.errors.length?'problemy ze źródłami: '+D.errors.length:'źródła OK'}</a>`);

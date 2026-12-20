@@ -125,6 +125,12 @@ Dokument przekazania dla nowych czatów i agentów. Czytaj po `AGENTS.md` i `REA
   - Nie sprawdzone przez `monitor.py --tylko-raport` (sprawdzone na kopii danych z `dane/raport.html`); po pierwszym
     przebiegu obejrzeć raport. Powrót: `git revert` tego commita.
 
+- **2026-12-20** – raport: karta bez zdjęcia (lokale deweloperów) to wąski pasek z nazwą inwestycji zamiast
+  pustego pola 4:3 (na telefonie ok. 5 lokali na ekran zamiast 1); zmiana końcówki adresu (`#wt`, `#o=…`) i
+  Wstecz/Dalej przełączają zakładkę lub szczegóły bez przeładowania (`hashchange`). Do zrobienia z recenzji UX:
+  zakładki 8 → 5 (S5), statusy w Mojej liście (S6); brak liczby pokoi w 167 lokalach (Platynowe, Pastelowe IV–VI,
+  Puenta Morena, Sky Point i in.) – uzupełnić `app/pokoje.json`.
+
 ## Znane pułapki
 
 - deweloperuch.pl zaniża liczbę pokoi (zgaduje z metrażu, niekonsekwentnie) – nie używać jej; patrz K7 w `docs/RECENZJA-2026-12.md`.
