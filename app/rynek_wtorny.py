@@ -851,6 +851,17 @@ def score(r, c, medians, stops, kc):
                 parter=parter, parter_sygnal=parter_syg, parter_kara=parter_kara, parter_zrodlo="opis" if parter else None, parking=has_parking, notes=notes, koszt=k, zycie=z)
 
 
+def wyjatek_zl_m2(r, c, hard=True):
+    """Wyższy limit zł/m² w wybranej strefie (config.json → rynek_wtorny.wyjatek_zl_m2; od 2026-12-23: Dolny Taras,
+    od 1. piętra, koszt całkowity w budżecie). hard=False – przed oceną: koszt nie jest jeszcze znany."""
+    w = c.get("wyjatek_zl_m2")
+    if not w or r["floor"] is None or r["floor"] < w.get("pietro_min", 1):
+        return False
+    if r["price"] / r["area"] > w["limit_zl_m2"] or ocena.strefa(r["district"], None)[0] != w["strefa"]:
+        return False
+    return not hard or bool(r.get("koszt")) and r["koszt"]["total"] <= w["koszt_max"]
+
+
 def passes(r, c, hard=True):
     lim_price = c["cena_max"] if hard else c["obserwuj_do_ceny"]
     if not r["price"] or r["price"] > lim_price:
@@ -865,7 +876,7 @@ def passes(r, c, hard=True):
         return False
     if r["rooms"] is not None and r["rooms"] < 2:
         return False
-    return r["price"] / r["area"] <= (c["limit_zl_m2"] if hard else c["obserwuj_do_zl_m2"])
+    return r["price"] / r["area"] <= (c["limit_zl_m2"] if hard else c["obserwuj_do_zl_m2"]) or wyjatek_zl_m2(r, c, hard)
 
 
 def mediany_ofert(con, min_n=8):

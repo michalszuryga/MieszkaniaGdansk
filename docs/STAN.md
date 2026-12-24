@@ -1,7 +1,7 @@
 # Stan projektu i dziennik decyzji
 
 Dokument przekazania dla nowych czatów i agentów. Czytaj po `AGENTS.md` i `README.md`. Aktualizuj go
-(sekcje „Co gdzie działa” i „Otwarte sprawy”) po każdej większej zmianie. Ostatnia aktualizacja: 2026-12-21 (parter na rynku wtórnym).
+(sekcje „Co gdzie działa” i „Otwarte sprawy”) po każdej większej zmianie. Ostatnia aktualizacja: 2026-12-23 (wyjątek zł/m² dla Dolnego Tarasu).
 
 ## Co gdzie działa
 
@@ -175,6 +175,11 @@ Dokument przekazania dla nowych czatów i agentów. Czytaj po `AGENTS.md` i `REA
   - Ranking było/jest (baza lokalna 21.12): oferty od 1. piętra bez zmian; doszło 10 aktywnych parterów, 1 wysoki
     (Nieborowska, Chełm, 79 pkt – 9. miejsce w limicie), 9 zwykłych 10–59 pkt (poza limitem). ID4EtME po pobraniu
     będzie „wysokim parterem” (sprawdzone na opisie). Testy: `tests/test_parter.py`.
+
+- **2026-12-23 (wyjątek zł/m²)** – rynek wtórny, strefa A: limit 19 000 zamiast 17 000 zł/m², od 1. piętra (piętro
+  musi być znane) i przy koszcie całkowitym do 800 tys. (`config.json` → `rynek_wtorny.wyjatek_zl_m2`,
+  `rynek_wtorny.wyjatek_zl_m2()`). Punktacja bez zmian; „ładne wnętrze” ocenia Claude i właściciel, nie filtr.
+  Lokale deweloperów bez zmian (17 000). Testy: `tests/test_wyjatek.py`.
 
 ## Znane pułapki
 

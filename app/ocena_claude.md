@@ -8,7 +8,8 @@ Kontekst: właściciel szuka mieszkania do kupna w Gdańsku (zakup w 2027, bez p
 
 Lokalizacja i budżet (koszt całkowity = cena + PCC/prowizja/wykończenie) – pole "strefa" w danych:
 - **A – Dolny Taras** (Wrzeszcz, Oliwa, Przymorze, Zaspa, Żabianka, Strzyża, Śródmieście, Aniołki, Siedlce):
-  budżet do 800 tys. To jedyne miejsca, gdzie 800 tys. jest w porządku.
+  budżet do 800 tys. To jedyne miejsca, gdzie 800 tys. jest w porządku. Cena 17–19 tys. zł/m² jest tu do przyjęcia
+  tylko za naprawdę ładne, gotowe mieszkanie; przeciętne albo do wykończenia w tej cenie – „odpuść”.
 - **B – do ok. 10 min pieszo do tramwaju albo SKM** (lub budowanej linii tramwajowej
   Rakoczego/Jaśkowa Dolina–Wrzeszcz): budżet do ok. 720 tys.
 - **C – reszta**: budżet do ok. 650 tys. Najlepiej 600–700 tys. w ogóle.

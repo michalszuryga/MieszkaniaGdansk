@@ -13,7 +13,9 @@ prosto i konkretnie. Przy każdej ofercie, o której mówisz, podawaj **adres i 
 
 - Budżet zależy od **strefy** (`config.json` → `strefy`), koszt całkowity: najlepiej 600–700 tys.; 800 tys. tylko
   na **Dolnym Tarasie** (strefa A: Wrzeszcz, Oliwa, Przymorze, Zaspa, Żabianka, Strzyża, Śródmieście, Aniołki,
-  Siedlce); do ok. 720 tys. do 10 min pieszo od tramwaju/SKM (B); reszta do ok. 650 tys. (C). Do ok. 17 000 zł/m².
+  Siedlce); do ok. 720 tys. do 10 min pieszo od tramwaju/SKM (B); reszta do ok. 650 tys. (C). Do ok. 17 000 zł/m²;
+  wyjątek (rynek wtórny, od 2026-12-23): na Dolnym Tarasie do 19 000 zł/m² za naprawdę ładne mieszkanie, od 1. piętra,
+  przy koszcie całkowitym do 800 tys. (`rynek_wtorny.wyjatek_zl_m2`).
 - Rynek wtórny tylko **ładnie urządzony** albo **wyraźnie tańszy** (zostają pieniądze na generalny remont).
 - Od 38 m², 2 pokoje (3 jeśli mieszkanie naprawdę dobre; większy metraż to plus).
 - Najlepiej od 1. piętra; **parter tylko z pełną prywatnością** (wysoki parter, osłonięty ogród) – od 2026-12-21

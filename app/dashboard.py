@@ -581,7 +581,7 @@ const C=D.crit,CI=D.critInw||C,WC=D.wtCfg||{};
 $('meta').textContent=`${fmtD(D.today)}${D.lastRun?', pobrano '+D.lastRun.slice(11,16):''} · śledzone: ${devRows.length} od deweloperów, ${inwRows.length} apartamentów, ${wtAct.length} z rynku wtórnego`;
 $('critText').innerHTML=`<b>Mieszkania:</b> od ${C.metraz_min} m², od ${C.pietro_min}. piętra, do ${fmt(C.limit_zl_m2)} zł/m² i ${fmt(C.cena_max)} zł; śledzone też do ${fmt(C.obserwuj_do_zl_m2)} zł/m² i ${fmt(C.obserwuj_do_ceny)} zł (wyszarzone). `+
  `<b>Apartamenty inwestycyjne:</b> od ${CI.metraz_min} m², do ${fmt(CI.limit_zl_m2)} zł/m² i ${fmt(CI.cena_max)} zł ${CI.limit_netto?'netto':'brutto'}. `+
- (WC.cena_max?`<b>Rynek wtórny:</b> do ${fmt(WC.cena_max)} zł i ${fmt(WC.limit_zl_m2)} zł/m², od ${WC.metraz_min} m², ${WC.pietro_min>0?'od '+WC.pietro_min+'. piętra':'parter tylko z prywatnością (zwykły parter: −'+((WC.parter||{}).kara_pkt??15)+' pkt i poza limitem, do Waszej decyzji „Parter OK / nie”)'}, budynki od ${WC.rok_min} r., min. 2 pokoje. `:'')+
+ (WC.cena_max?`<b>Rynek wtórny:</b> do ${fmt(WC.cena_max)} zł i ${fmt(WC.limit_zl_m2)} zł/m²${WC.wyjatek_zl_m2?` (Dolny Taras: do ${fmt(WC.wyjatek_zl_m2.limit_zl_m2)} zł/m² od ${WC.wyjatek_zl_m2.pietro_min}. piętra, gdy koszt całkowity do ${fmt(WC.wyjatek_zl_m2.koszt_max)} zł)`:''}, od ${WC.metraz_min} m², ${WC.pietro_min>0?'od '+WC.pietro_min+'. piętra':'parter tylko z prywatnością (zwykły parter: −'+((WC.parter||{}).kara_pkt??15)+' pkt i poza limitem, do Waszej decyzji „Parter OK / nie”)'}, budynki od ${WC.rok_min} r., min. 2 pokoje. `:'')+
  `<b>Mediany transakcji</b> w dzielnicach: deweloperuch.pl (RCN), II kw. 2026; Gdańsk ${fmt(GD)} zł/m².`;
 
 // ---------- panel „od wczoraj”

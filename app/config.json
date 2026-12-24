@@ -148,6 +148,13 @@
     },
     "rok_min": 2000,
     "limit_zl_m2": 17000,
+    "wyjatek_zl_m2": {
+      "strefa": "A",
+      "limit_zl_m2": 19000,
+      "koszt_max": 800000,
+      "pietro_min": 1,
+      "_uwaga": "Decyzja właściciela 2026-12-23: na Dolnym Tarasie (strefa A) oferta z rynku wtórnego droższa niż limit_zl_m2 jest w limicie do tej stawki, jeśli jest od 1. piętra i koszt całkowity (cena + PCC + prowizja + wykończenie) mieści się w koszt_max. Nie dotyczy lokali od deweloperów."
+    },
     "obserwuj_do_zl_m2": 18500,
     "otodom_strony_max": 6,
     "trojmiasto_strony_max": 10,
