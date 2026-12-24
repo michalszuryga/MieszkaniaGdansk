@@ -1,7 +1,7 @@
 # Stan projektu i dziennik decyzji
 
 Dokument przekazania dla nowych czatów i agentów. Czytaj po `AGENTS.md` i `README.md`. Aktualizuj go
-(sekcje „Co gdzie działa” i „Otwarte sprawy”) po każdej większej zmianie. Ostatnia aktualizacja: 2026-12-20 (Otodom, łączenie z deweloperami, zdjęcia inwestycji, blokada przebiegu).
+(sekcje „Co gdzie działa” i „Otwarte sprawy”) po każdej większej zmianie. Ostatnia aktualizacja: 2026-12-21 (parter na rynku wtórnym).
 
 ## Co gdzie działa
 
@@ -16,7 +16,8 @@ Dokument przekazania dla nowych czatów i agentów. Czytaj po `AGENTS.md` i `REA
 | Baza i stan | Supabase, projekt `mieszkania-gdansk`, bucket `mieszkania` (`db/…`) | — | Mac i GitHub pracują na **jednej** bazie w chmurze |
 | Ulubione, „nie interesuje”, ukryte | Supabase, tabela `mieszkania_stan`, scope `wspolne` | — | wgrane 2026-12-17 z kopii `~/Downloads/moja-lista-2026-11-29.json` (lokalnie u właściciela) |
 | Ceny transakcyjne (RCN) | w każdym przebiegu pobierania (Mac, GitHub) – `app/rcn.py` | do 60 zapytań WFS na przebieg; co 7 dni 1 zapytanie o nowe dane (`rcn_stan`) | czy geoportal wpuszcza serwery GitHuba – nie sprawdzone; błąd trafia do „Problemy”, Mac i tak dociąga |
-| Mail z nowościami | tylko z GitHub Actions (SMTP jest w GitHub Secrets, nie w `.env` na Macu) | gdy są nowości w limicie | tabela HTML, każda oferta raz (`db/wyslane_mailem.json`, w chmurze od 20.12) |
+| Mail z nowościami | tylko z GitHub Actions (SMTP jest w GitHub Secrets, nie w `.env` na Macu – właściciel dopisze sam); GitHub pomija przebieg, gdy Mac już pobrał → dziś zwykle **bez maila** | gdy są nowości w limicie | tabela HTML, każda oferta raz (`db/wyslane_mailem.json`, w chmurze od 20.12); zwykły parter nie idzie mailem |
+| Parter (rynek wtórny) | pobieranie (Otodom `GROUND`, trojmiasto bez filtra), ocena `rynek_wtorny.score`, raport | od 2026-12-21 | zwykły parter −15 pkt i poza limitem; „wysoki parter” (opis / Claude) bez kary; decyzja „Parter OK / nie” – wspólny klucz `parter` w `mieszkania_stan` |
 | Laptop domowy 24/7 | jeszcze nie skonfigurowany | — | ma przejąć pobieranie z trojmiasto.pl (`docs/LAPTOP.md`) |
 
 ## Dziennik ważnych zmian
@@ -154,6 +155,27 @@ Dokument przekazania dla nowych czatów i agentów. Czytaj po `AGENTS.md` i `REA
   `wyslane_mailem.json` powstawał po wysłaniu stanu do chmury i nigdy tam nie trafiał – teraz wysyłany po mailu.
   Testy: `tests/test_otodom_id.py`.
 
+- **2026-12-21 (parter na rynku wtórnym)** – wcześniej parter odpadał już przy pobieraniu (Otodom: filtr pięter bez
+  `GROUND`; wszędzie `rynek_wtorny.pietro_min: 1`), więc np. Otodom ID4EtME (Migowskie Tarasy, ul. Myśliwska,
+  „wysoki parter” w opisie) z alertu Otodom nie trafił do raportu. Teraz:
+  - Otodom pobiera też parter; `pietro_min: 0` (suterena −1 nadal odpada). trojmiasto.pl i tak pobierało parter
+    (było w bazie, odpadało w widoku). `kryteria.pietro_min` deweloperów – bez zmian (nadal od 1. piętra).
+  - `rynek_wtorny.parter_sygnal`: słowa w opisie („wysoki/podwyższony/wyniesiony parter”, „nad poziomem terenu”,
+    „kilka stopni”, „żywopłot”, „ogród osłonięty/niewidoczny”, „taras na podwyższeniu”, „chroni przed spojrzeniami”);
+    „niski parter”, „bez schodów/stopni”, „wejście z poziomu gruntu” znoszą sygnały wysokości (nie znoszą jawnego
+    „wysoki parter” ani żywopłotu). Zwykły parter: kara `rynek_wtorny.parter.kara_pkt` (15), uwaga „parter – sprawdź
+    prywatność”, poza limitem (bez maila, bez licznika Nowe). Wysoki parter: bez kary, w limicie, atut „wysoki parter”.
+  - Claude: do `do_oceny.json` dochodzi do 3 parterów dziennie (`parter.claude_max`), które po „OK” byłyby w limicie;
+    w wyniku pole `"parter": "prywatny" | "widoczny" | "nie wiadomo"` (sprawdza `app/sprawdz_oceny.py`), zapisywane
+    w osobnej tabeli `wt_reviews_parter` (nie jako kolumna `wt_reviews` – starszy kod czyta ją przez `SELECT *`
+    i by się wywrócił). „prywatny” zdejmuje karę, „widoczny” ją nakłada, także przy sygnale z opisu.
+  - Raport: w szczegółach parteru przyciski „Parter OK / Parter nie” (wspólne, klucz `parter` w `mieszkania_stan`):
+    OK = +kara z powrotem i w limicie (`in_limit_parter_ok`), nie = ukryte jak „Ukryj”. Filtr „parter do sprawdzenia”
+    w Rynku wtórnym (partery bez decyzji, od najlepszej oceny). Python decyzji z raportu nie czyta (jak `wnetrze`).
+  - Ranking było/jest (baza lokalna 21.12): oferty od 1. piętra bez zmian; doszło 10 aktywnych parterów, 1 wysoki
+    (Nieborowska, Chełm, 79 pkt – 9. miejsce w limicie), 9 zwykłych 10–59 pkt (poza limitem). ID4EtME po pobraniu
+    będzie „wysokim parterem” (sprawdzone na opisie). Testy: `tests/test_parter.py`.
+
 ## Znane pułapki
 
 - deweloperuch.pl zaniża liczbę pokoi (zgaduje z metrażu, niekonsekwentnie) – nie używać jej; patrz K7 w `docs/RECENZJA-2026-12.md`.
@@ -199,6 +221,10 @@ Dokument przekazania dla nowych czatów i agentów. Czytaj po `AGENTS.md` i `REA
   czatu – nie jest częścią aplikacji.
 
 ## Otwarte sprawy (kolejność = priorytet)
+
+0. **Parter (21.12):** zmiana w raporcie (przyciski, filtr) trafi online dopiero po „Run workflow” na GitHubie
+   (właściciel). Po kilku dniach przejrzeć partery z karą i ocenę Claude (czy słowa z opisu nie dają fałszywych
+   „wysokich parterów”). Mail z Maca wymaga SMTP w `.env` (właściciel dopisze).
 
 1. **Właściciel:** dodać sekret `CLAUDE_CODE_OAUTH_TOKEN` (z `claude setup-token`, najlepiej prywatne konto
    Claude) i uruchomić workflow z „Tylko odśwież raport”. Potem wstrzymać zadanie „rynek-wtorny-ocena-opisow” na Macu.

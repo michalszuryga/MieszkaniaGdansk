@@ -19,7 +19,10 @@ format (`app/sprawdz_oceny.py`); inaczej przerywa przebieg. Strona Pages jest bu
 Zniknięcie ogłoszenia: brak w przejrzanych stronach wyników nie wystarcza (starsze ogłoszenia spadają poza
 limit stron) – skrypt otwiera ogłoszenie i oznacza je jako zniknięte dopiero przy 404/410/„zablokowane”
 (`rynek_wtorny.still_live`, limit `sprawdz_znikniete_max` na przebieg).
-Mail: krótka tabela HTML, tylko oferty w limicie (nowe i obniżki), każda wysłana raz. Ogłoszenia
+Mail: krótka tabela HTML, tylko oferty w limicie (nowe i obniżki), każda wysłana raz. Parter: pobierany, ale
+zwykły parter ma karę (`config.json` → `rynek_wtorny.parter.kara_pkt`) i jest poza limitem (bez maila); „wysoki
+parter” (sygnał w opisie albo ocena Claude) – bez kary. W raporcie przycisk „Parter OK / nie” (wspólny klucz `parter`)
+i filtr „parter do sprawdzenia”. Ogłoszenia
 z nierealną ceną (< 7 000 zł/m² albo < 250 tys.) dostają ocenę 0 i notkę „podejrzana cena”.
 
 ```
@@ -70,7 +73,7 @@ Duplikaty tego samego mieszkania z kilku portali są łączone w jedną ofertę 
 | `app/rynek_wtorny.py` | Otodom + trojmiasto.pl, łączenie duplikatów, statystyki przebiegu |
 | `app/ocena.py` | ocena 0–100 (strefa A/B/C, cena = kwota + zł/m², dojazd, wielkość, wiek, dodatki, atuty, okolica), koszt całkowity, rata; strefy i budżety w `config.json` → `strefy` |
 | `app/sprawdz_oceny.py` | walidacja wyniku Claude w Actions |
-| `tests/` | testy: ocena i bezpieczniki, blokada przebiegu i pobieranie bazy, zdjęcia inwestycji, łączenie z lokalami deweloperów, numery Otodom – `python3 -I -m unittest discover -s tests` |
+| `tests/` | testy: ocena i bezpieczniki, parter (`test_parter.py`), blokada przebiegu i pobieranie bazy, zdjęcia inwestycji, łączenie z lokalami deweloperów, numery Otodom – `python3 -I -m unittest discover -s tests` |
 | `app/rcn.py` | ceny transakcyjne z RCN: pobieranie (tabele `rcn_lokale`, `rcn_zapytania`), dopasowanie budynku i sprzedaży |
 | `app/foto_inwestycji.py` | zdjęcie inwestycji do kart lokali deweloperów (`og:image` strony inwestycji, tabela `inv_foto`, ręczne nadpisanie `inwestycje_info.foto`) |
 | `app/zycie.py` | „życie okolicy” z OpenStreetMap (sypialnia / spokojnie / żywo / tętniąco) |

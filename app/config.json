@@ -140,7 +140,12 @@
     "cena_max": 800000,
     "obserwuj_do_ceny": 850000,
     "metraz_min": 38,
-    "pietro_min": 1,
+    "pietro_min": 0,
+    "parter": {
+      "kara_pkt": 15,
+      "claude_max": 3,
+      "_uwaga": "Od 2026-12-21 parter jest pobierany. Zwykły parter: kara w ocenie i poza limitem (bez maila), dopóki opis albo Claude nie wskaże prywatności (wysoki parter, osłonięty ogród) albo ktoś nie kliknie „Parter OK” w raporcie. claude_max = ile parterów dziennie dodatkowo do oceny Claude. Suterena (piętro -1) nadal odpada (pietro_min: 0)."
+    },
     "rok_min": 2000,
     "limit_zl_m2": 17000,
     "obserwuj_do_zl_m2": 18500,

@@ -16,7 +16,9 @@ prosto i konkretnie. Przy każdej ofercie, o której mówisz, podawaj **adres i 
   Siedlce); do ok. 720 tys. do 10 min pieszo od tramwaju/SKM (B); reszta do ok. 650 tys. (C). Do ok. 17 000 zł/m².
 - Rynek wtórny tylko **ładnie urządzony** albo **wyraźnie tańszy** (zostają pieniądze na generalny remont).
 - Od 38 m², 2 pokoje (3 jeśli mieszkanie naprawdę dobre; większy metraż to plus).
-- Od 1. piętra (bez parteru), budynek od 2000 r. (im nowszy, tym lepiej).
+- Najlepiej od 1. piętra; **parter tylko z pełną prywatnością** (wysoki parter, osłonięty ogród) – od 2026-12-21
+  zwykły parter jest w bazie z karą i poza limitem, decyzja „Parter OK / nie” w raporcie. Budynek od 2000 r.
+  (im nowszy, tym lepiej).
 - **Dojazd:** do ~15 min pieszo do tramwaju albo SKM albo budowanej linii tramwajowej Rakoczego/Jaśkowa
   Dolina–Wrzeszcz. Planowana PKM Południe (Chełm, Orunia Górna, Maćkowy, Łostowice) to „naciągane” – zacznie
   jeździć za 3–4 lata, w ocenie mniej punktów niż tramwaj (18/14/9) i nie spełnia warunku dojazdu

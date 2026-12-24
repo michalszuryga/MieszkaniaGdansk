@@ -223,7 +223,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{ou
 <div class="bar"><input type="search" id="wQ" placeholder="Szukaj: tytuł, ulica, dzielnica albo link/numer ogłoszenia…"><select id="wAdd"><option value="">Dodane: kiedykolwiek</option><option value="n">nieprzejrzane (NOWE/TANIEJ)</option><option value="0">dzisiaj</option><option value="2">ostatnie 3 dni</option><option value="6">ostatnie 7 dni</option><option value="13">ostatnie 14 dni</option></select><select id="wDist"><option value="">Wszystkie dzielnice</option></select>
  <label class="rng">Pokaż oferty od <input type="range" id="wMin" min="0" max="100" step="5" value="0"> <b id="wMinV">0</b> pkt</label>
  <select id="wDj"><option value="">Dojazd: każdy</option><option value="800">do 10 min pieszo</option><option value="1200">do 15 min pieszo</option></select>
- <label><input type="checkbox" id="wLim"> tylko w limicie</label><label><input type="checkbox" id="wGym"> z siłownią</label><label><input type="checkbox" id="wTar"> z dużym tarasem/balkonem</label><label><input type="checkbox" id="wHid" checked> ukryj odrzucone</label><label class="mut">Sortuj: <select id="wSort" class="sortsel"><option value="score:-1">ocena</option><option value="price:1">cena – od najniższej</option><option value="kosztT:1">koszt całkowity</option><option value="ppm:1">zł/m²</option><option value="dist:1">dojazd</option><option value="area:-1">metraż – od największego</option><option value="atp:-1">atuty</option><option value="since:-1">najnowsze</option><option value="year:-1">rok budowy</option></select></label><span class="mut" id="wCount"></span></div>
+ <label><input type="checkbox" id="wLim"> tylko w limicie</label><label><input type="checkbox" id="wGym"> z siłownią</label><label><input type="checkbox" id="wTar"> z dużym tarasem/balkonem</label><label><input type="checkbox" id="wHid" checked> ukryj odrzucone</label><label title="Partery bez Waszej decyzji (Parter OK / nie), od najlepszej oceny"><input type="checkbox" id="wPar"> parter do sprawdzenia</label><label class="mut">Sortuj: <select id="wSort" class="sortsel"><option value="score:-1">ocena</option><option value="price:1">cena – od najniższej</option><option value="kosztT:1">koszt całkowity</option><option value="ppm:1">zł/m²</option><option value="dist:1">dojazd</option><option value="area:-1">metraż – od największego</option><option value="atp:-1">atuty</option><option value="since:-1">najnowsze</option><option value="year:-1">rok budowy</option></select></label><span class="mut" id="wCount"></span></div>
 <div class="oflist" id="tb-wt"></div>
 <p class="mut">Duplikaty z różnych portali są połączone (najtańsze źródło na górze). „Ukryj” w szczegółach oferty chowa ogłoszenie. Położenie z portali bywa przybliżone – takie ogłoszenia mają dopisek przy uwagach i ocenę najwyżej 60–80.</p>
 <h2>Zniknęły z ogłoszeń (30 dni)</h2><ul class="list" id="wGone"></ul>
@@ -359,8 +359,9 @@ const vsDz=x=>{if(!x.ratio)return '';const p=Math.round((x.ratio-1)*100);return 
 // uwagi (czerwone) i atuty (zielone) – ten sam zestaw dla dewelopera i rynku wtórnego
 // na karcie jedna uwaga: najpierw to, co wyklucza (budżet strefy, podejrzana cena), potem cesja/rezerwacja, potem reszta
 const uwWaga=t=>/budżet|podejrzan/i.test(t)?0:/cesj|rezerwac|spółdziel/i.test(t)?1:2;
-function ofUwagi(x){const u=[];
- (x.kind==='p'?(x.snotes||[]).filter(n=>!n.startsWith('apartament')):(x.notes||[])).slice().sort((a,b)=>uwWaga(a)-uwWaga(b)).forEach(n=>u.push(['uw',n]));
+function ofUwagi(x){const u=[],pa=paOf(x);
+ if(pa)u.push(['mu',pa.v==='ok'?'parter OK (Wasza decyzja)':'parter – nie (Wasza decyzja)']);
+ (x.kind==='p'?(x.snotes||[]).filter(n=>!n.startsWith('apartament')):(x.notes||[]).filter(n=>!(pa&&/^parter /.test(n)))).slice().sort((a,b)=>uwWaga(a)-uwWaga(b)).forEach(n=>u.push(['uw',n]));
  if(x.status==='reserved')u.push(['uw','rezerwacja']);
  if(x.kind==='p'&&x.chg!=null&&x.chg>=0.05)u.push(['uw','podwyżka '+pct(x.chg)+' od 1. ceny']);
  if(x.kind==='p'&&x.chg!=null&&x.chg<=-0.02)u.push(['dn','obniżka '+pct(x.chg)+' od 1. ceny']);
@@ -417,6 +418,7 @@ const detAkcje=x=>{const f=FAV[x.id],d=DIS[x.id]||disOf(x),w=WN[x.id];return `<d
  <button class="btn ${f?'on':''}" data-fav="${esc(x.id)}">${I('bookmark')}${f?'Na liście':'Na listę'}</button>
  <button class="btn ${d?'on':''}" data-dis="${esc(x.id)}" title="${d&&d.why?esc('Powód: '+d.why):'Nie podoba mi się – przesuń na koniec listy'}">${I('thumb-down')}Nie dla nas</button>
  ${x.kind==='w'?`<button class="btn ${w?'on':''}" data-wn="${esc(x.id)}" title="Klikaj: ładne (+${WNC.ladne_pkt} pkt) → może być → do remontu (+${fmt(WNC.remont_zl_m2)} zł/m² do kosztu) → bez oceny">${I('home-heart')}${w?'Wnętrze: '+WNT[w.v]:'Wnętrze'}</button>`:''}
+ ${x.kind==='w'&&x.floor===0?(pa=>`<button class="btn ${pa&&pa.v==='ok'?'on':''}" data-pa="${esc(x.id)}" data-pv="ok" title="Parter z prywatnością (wysoki, osłonięty) – bez kary${x.parter_kara?' (+'+x.parter_kara+' pkt)':''}, wraca do limitu. Wspólne dla Was.">${I('check')}Parter OK</button><button class="btn ${pa&&pa.v==='nie'?'on':''}" data-pa="${esc(x.id)}" data-pv="nie" title="Parter widoczny z chodnika – ukryj ofertę. Wspólne dla Was.">${I('x')}Parter nie</button>`)(paOf(x)):''}
  ${isNew(x)||isCheaper(x)?`<button class="btn" data-seen="${esc(x.id)}">${I('check')}Przejrzane</button>`:''}
  ${x.kind==='w'&&x.key?`<button class="btn" data-hide="${esc(x.key)}" title="Ukryj ogłoszenie">${I('x')}Ukryj</button>`:''}
  ${ofUrl(x)?`<a class="btn" href="${uu(ofUrl(x))}" target="_blank" rel="noopener">Ogłoszenie ↗</a>`:''}</div>`};
@@ -472,10 +474,15 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-page]');if
 
 // ---------- ulubione i ukryte
 let FAV=LS.get('fav',{}), HID=LS.get('wtHidden',{});
+// Parter (wspólne dla pary): PA[id]={v:'ok'|'nie', date}. „ok” zdejmuje karę za parter i wraca do limitu, „nie” ukrywa ofertę.
+let PA=LS.get('parter',{});
+const paOf=x=>x&&x.kind==='w'&&x.floor===0?PA[x.id]||null:null;
+const ukryte=x=>!!(HID[x.key]||(paOf(x)&&paOf(x).v==='nie'));
+const paDoSprawdzenia=x=>x.kind==='w'&&x.floor===0&&!paOf(x);
 const ALL=()=>P.concat(W);
 // ---------- nowości od Twojej ostatniej wizyty: SEEN[id] = cena, którą widziałeś (zapisywane w przeglądarce)
 let SEEN=LS.get('seen',null), NEWONLY=false, NEWALL=false;
-const watched=()=>P.filter(r=>r.score!=null).concat(W.filter(x=>x.active));
+const watched=()=>P.filter(r=>r.score!=null).concat(W.filter(x=>x.active&&!(paOf(x)&&paOf(x).v==='nie')));
 if(!SEEN){SEEN={};const y=new Date(Date.parse(D.today+'T12:00:00Z')-864e5).toISOString().slice(0,10);
  watched().forEach(x=>{if((x.first_seen||'')<y)SEEN[x.id]=x.price});LS.set('seen',SEEN);LS.set('lastVisit',y)}
 const isNew=x=>x&&x.id&&x.score!=null&&!(x.id in SEEN);
@@ -532,14 +539,19 @@ const WNC=Object.assign({remont_zl_m2:2500,ladne_pkt:8,kwota_pelne:650000},D.wne
 const WNI={ladne:'😍',moze:'😐',remont:'🔨'},WNT={ladne:'ładne',moze:'może być',remont:'do remontu'},WNO=[null,'ladne','moze','remont'];
 const wnBtn=x=>{if(!x||x.kind!=='w')return '';const w=WN[x.id];
  return `<button class="ib wn ${w?'on':''}" data-wn="${esc(x.id)}" title="${w?'Wnętrze: '+WNT[w.v]+(w.v==='remont'?' (+'+fmt(WNC.remont_zl_m2)+' zł/m² do kosztu)':w.v==='ladne'?' (+'+WNC.ladne_pkt+' pkt)':'')+' – kliknij, żeby zmienić':'Oceń wnętrze (klikaj): 😍 ładne → 😐 może być → 🔨 do remontu → bez oceny'}">${w?WNI[w.v]:'😍'}</button>`};
-function applyWn(){W.forEach(x=>{if(x.score0===undefined){x.score0=x.score;x.koszt0=x.koszt;x.parts0=x.parts}
- x.score=x.score0;x.koszt=x.koszt0;x.parts=x.parts0;const w=WN[x.id];if(!w||x.score==null)return;
+function applyWn(){W.forEach(x=>{if(x.score0===undefined){x.score0=x.score;x.koszt0=x.koszt;x.parts0=x.parts;x.in_limit0=x.in_limit}
+ x.score=x.score0;x.koszt=x.koszt0;x.parts=x.parts0;x.in_limit=x.in_limit0;
+ const pa=paOf(x);if(pa&&pa.v==='ok'&&x.score!=null){x.score=Math.min(100,x.score+(x.parter_kara||0));if(x.in_limit_parter_ok!=null)x.in_limit=x.in_limit_parter_ok}
+ const sb=x.score;const w=WN[x.id];if(!w||x.score==null)return;
  if(w.v==='ladne'){x.score=Math.min(100,x.score+WNC.ladne_pkt);x.parts=Object.assign({},x.parts0,{wnetrze:WNC.ladne_pkt})}
  if(w.v==='remont'&&x.koszt0&&x.area){const r=Math.round(x.area*WNC.remont_zl_m2),t0=x.koszt0.total,t1=t0+r,lim=x.cena_max||800000,KP=WNC.kwota_pelne;
   const kw=t=>t<=KP?20:lim>KP?Math.max(0,20*(lim-t)/(lim-KP)):0;const d=Math.round(kw(t0)-kw(t1));
   let sc=x.score-d;if(t1>lim*1.05)sc=Math.min(sc,35);else if(t1>lim)sc=Math.min(sc,50);
-  x.score=Math.max(0,sc);x.koszt=Object.assign({},x.koszt0,{remont:r,total:t1});x.parts=Object.assign({},x.parts0,{wnetrze:x.score-x.score0})}})}
+  x.score=Math.max(0,sc);x.koszt=Object.assign({},x.koszt0,{remont:r,total:t1});x.parts=Object.assign({},x.parts0,{wnetrze:x.score-sb})}})}
 applyWn();recalc();
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pa]');if(!b)return;const id=b.dataset.pa,v=b.dataset.pv;
+ if(PA[id]&&PA[id].v===v)delete PA[id];else PA[id]={v,date:D.today};
+ LS.set('parter',PA);applyWn();recalc();if(v==='nie'&&PA[id])closeDet();renderAll()});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-wn]');if(!b)return;const id=b.dataset.wn,cur=WN[id]?WN[id].v:null;
  const nx=WNO[(WNO.indexOf(cur)+1)%WNO.length];if(nx)WN[id]={v:nx,date:D.today};else delete WN[id];
  LS.set('wnetrze',WN);applyWn();recalc();renderAll()});
@@ -569,7 +581,7 @@ const C=D.crit,CI=D.critInw||C,WC=D.wtCfg||{};
 $('meta').textContent=`${fmtD(D.today)}${D.lastRun?', pobrano '+D.lastRun.slice(11,16):''} · śledzone: ${devRows.length} od deweloperów, ${inwRows.length} apartamentów, ${wtAct.length} z rynku wtórnego`;
 $('critText').innerHTML=`<b>Mieszkania:</b> od ${C.metraz_min} m², od ${C.pietro_min}. piętra, do ${fmt(C.limit_zl_m2)} zł/m² i ${fmt(C.cena_max)} zł; śledzone też do ${fmt(C.obserwuj_do_zl_m2)} zł/m² i ${fmt(C.obserwuj_do_ceny)} zł (wyszarzone). `+
  `<b>Apartamenty inwestycyjne:</b> od ${CI.metraz_min} m², do ${fmt(CI.limit_zl_m2)} zł/m² i ${fmt(CI.cena_max)} zł ${CI.limit_netto?'netto':'brutto'}. `+
- (WC.cena_max?`<b>Rynek wtórny:</b> do ${fmt(WC.cena_max)} zł i ${fmt(WC.limit_zl_m2)} zł/m², od ${WC.metraz_min} m², od ${WC.pietro_min}. piętra, budynki od ${WC.rok_min} r., min. 2 pokoje. `:'')+
+ (WC.cena_max?`<b>Rynek wtórny:</b> do ${fmt(WC.cena_max)} zł i ${fmt(WC.limit_zl_m2)} zł/m², od ${WC.metraz_min} m², ${WC.pietro_min>0?'od '+WC.pietro_min+'. piętra':'parter tylko z prywatnością (zwykły parter: −'+((WC.parter||{}).kara_pkt??15)+' pkt i poza limitem, do Waszej decyzji „Parter OK / nie”)'}, budynki od ${WC.rok_min} r., min. 2 pokoje. `:'')+
  `<b>Mediany transakcji</b> w dzielnicach: deweloperuch.pl (RCN), II kw. 2026; Gdańsk ${fmt(GD)} zł/m².`;
 
 // ---------- panel „od wczoraj”
@@ -639,7 +651,7 @@ const rataCell=x=>`<td class="n" title="${kosztTip(x.koszt)}">${x.rata!=null?fmt
 // ---------- wszystkie oferty
 function renderBest(){const ry=$('bRyn').value,pk=$('bPok').value,inw=$('bInw').checked;
  const lim=$('bLim').checked,dj=+$('bDj').value||0,q=$('bQ').value;
- let v=P.filter(r=>(inw||!isInw(r))).concat(W.filter(x=>x.active&&!HID[x.key]));
+ let v=P.filter(r=>(inw||!isInw(r))).concat(W.filter(x=>x.active&&!ukryte(x)));
  v=v.filter(x=>(!lim||x.in_limit)&&(!dj||Math.min(x.dist,x.pkm?x.pkm[0]:1e9)<=dj)&&qHit(x,(x.title||'')+' '+(x.street||'')+' '+(x.district||'')+' '+(x.investment||''),q));
  const bm=+$('bMin').value;$('bMinV').textContent=bm;
  const ad=$('bAdd').value;v=v.filter(x=>addOk(x,ad)&&(x.score??0)>=bm&&(!ry||x.kind===ry)&&(!pk||(pk==='2'?x.rooms===2:(x.rooms||0)>=3)));
@@ -684,9 +696,9 @@ function renderInvs(){IVL.forEach(i=>i.fav=FAVI[i.name]?1:0);const ty=$('iTyp').
 
 // ---------- rynek wtórny
 fillSel('wDist',[...new Set(wtAct.map(v=>v.district).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pl')));
-function renderWt(){const q=$('wQ').value,dd=$('wDist').value,mn=+$('wMin').value,_w=($('wMinV').textContent=mn),dj=+$('wDj').value||0,lim=$('wLim').checked,ad=$('wAdd').value,hid=$('wHid').checked,gym=$('wGym').checked,tar=$('wTar').checked;
- let v=wtAct.filter(x=>x.score>=mn&&(!gym||x.atuty.some(a=>a.t.includes('siłownia na'))) &&(!tar||x.atuty.some(a=>a.p&&a.t.startsWith('☀')))&&(!lim||x.in_limit)&&addOk(x,ad)&&(!dd||x.district===dd)&&(!dj||x.dist<=dj)&&(!hid||!HID[x.key])&&qHit(x,(x.title||'')+' '+(x.street||'')+' '+(x.district||''),q));
- v=doSort(v,'tb-wt');$('wCount').textContent=v.length+' ogłoszeń';
+function renderWt(){const q=$('wQ').value,dd=$('wDist').value,mn=+$('wMin').value,_w=($('wMinV').textContent=mn),dj=+$('wDj').value||0,lim=$('wLim').checked,ad=$('wAdd').value,hid=$('wHid').checked,gym=$('wGym').checked,tar=$('wTar').checked,par=$('wPar').checked;
+ let v=wtAct.filter(x=>x.score>=mn&&(!gym||x.atuty.some(a=>a.t.includes('siłownia na'))) &&(!tar||x.atuty.some(a=>a.p&&a.t.startsWith('☀')))&&(!lim||x.in_limit)&&addOk(x,ad)&&(!dd||x.district===dd)&&(!dj||x.dist<=dj)&&(!hid||!ukryte(x))&&(!par||paDoSprawdzenia(x))&&qHit(x,(x.title||'')+' '+(x.street||'')+' '+(x.district||''),q));
+ v=doSort(v,'tb-wt');if(par)v=v.slice().sort((a,b)=>(b.score??-1)-(a.score??-1));$('wCount').textContent=v.length+' ogłoszeń';
  ofList($('tb-wt'),v,'P','wt')}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-hide]');if(!b)return;e.preventDefault();HID[b.dataset.hide]=1;LS.set('wtHidden',HID);closeDet();renderWt();renderBest()});
 $('wGone').innerHTML=W.filter(x=>!x.active&&x.gone_date&&ago(x.gone_date,30)).sort((a,b)=>b.gone_date.localeCompare(a.gone_date)).slice(0,40).map(x=>`<li><span class="mut">${x.gone_date}</span> · <a href="${uu(x.url)}" target="_blank">${esc(x.title)}</a> · ${x.area.toFixed(1)} m², ostatnio ${fmt(x.price)} zł${soldTxt(x)?' · '+soldTxt(x):''}</li>`).join('')||'<li class="mut">Nic.</li>';
@@ -750,7 +762,7 @@ function renderMap(){if(typeof L==='undefined'){$('map').innerHTML='<p class="mu
    .bindTooltip(n).bindPopup(`<b>${esc(n)}</b>${inw?' (apartamenty inwestycyjne)':''}<br>${lim.length} z ${a.length} mieszkań w limicie · najtańsze ${fmt(c.price)} zł (${c.size.toFixed(1)} m²)`+
     (b?`<br>najlepsze: <a href="${uu(b.url)}" target="_blank">${esc(b.name)}</a> (ocena ${b.score}, ${b.size.toFixed(1)} m², ${fmt(b.price)} zł)`:'<br><span style="color:#b3412e">brak mieszkań w Twoim limicie</span>')+
     `<br>${dojazd(b||a[0])}`).addTo(LAY)})}
- if($('mWt').checked)wtAct.filter(x=>x.in_limit&&x.lat&&x.score>=mn&&!HID[x.key]&&(!fo||FAV[x.id])).forEach(x=>L.circleMarker([x.lat,x.lon],{radius:7,color:'#fff',weight:1,fillColor:scColor(x.score),fillOpacity:.9}).bindPopup(pop(x),{maxWidth:360,minWidth:260}).addTo(LAY));
+ if($('mWt').checked)wtAct.filter(x=>x.in_limit&&x.lat&&x.score>=mn&&!ukryte(x)&&(!fo||FAV[x.id])).forEach(x=>L.circleMarker([x.lat,x.lon],{radius:7,color:'#fff',weight:1,fillColor:scColor(x.score),fillOpacity:.9}).bindPopup(pop(x),{maxWidth:360,minWidth:260}).addTo(LAY));
  setTimeout(()=>MAP.invalidateSize(),50)}
 
 // ---------- zakładki
@@ -772,7 +784,7 @@ sortSel('wSort','tb-wt','score:-1','wt',renderWt);sortSel('fSort','tb-fav','adde
 ['dQ','dInv','dPok','dLim','dGym'].forEach(id=>$(id).addEventListener('input',()=>{PAGE.dev=40;renderDev()}));
 ['aInv','aLim'].forEach(id=>$(id).addEventListener('input',()=>{PAGE.inw=40;renderInw()}));
 $('iTyp').value=LS.get('invTyp','m');$('iTyp').addEventListener('input',renderInvs);
-['wQ','wDist','wMin','wDj','wLim','wAdd','wHid','wGym','wTar'].forEach(id=>$(id).addEventListener('input',()=>{PAGE.wt=40;renderWt()}));
+['wQ','wDist','wMin','wDj','wLim','wAdd','wHid','wGym','wTar','wPar'].forEach(id=>$(id).addEventListener('input',()=>{PAGE.wt=40;renderWt()}));
 ['mDev','mWt','mMin','mTram','mFav'].forEach(id=>$(id).addEventListener('input',renderMap));
 ['kWk','kPr','kLa'].forEach(id=>$(id).addEventListener('input',()=>{K={wk:+$('kWk').value||0,pr:+$('kPr').value||0,la:+$('kLa').value||25};LS.set('kredyt',K);recalc();renderAll()}));
 function renderRataInfo(){
@@ -838,7 +850,7 @@ const sb=supabase.createClient(__SUPA_URL__,__SUPA_KEY__);
 const $$=id=>document.getElementById(id);
 const view=id=>{['lgBox','lgLoad'].forEach(x=>$$(x).style.display=x===id?'':'none')};
 // klucze wspólne (lista pary) i prywatne (co kto przejrzał); reszta (zakładka, suwaki) zostaje w przeglądarce
-const SH=new Set(['fav','favInv','invNote','dislike','wtHidden','wnetrze']), ME=new Set(['seen','lastVisit','kredyt','lastBackup']);
+const SH=new Set(['fav','favInv','invNote','dislike','wtHidden','wnetrze','parter']), ME=new Set(['seen','lastVisit','kredyt','lastBackup']);
 const clone=v=>v==null?v:JSON.parse(JSON.stringify(v));
 async function boot(session){
  view('lgLoad');

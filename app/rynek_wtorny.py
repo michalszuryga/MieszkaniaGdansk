@@ -25,7 +25,8 @@ ERRORS = []
 ROOMS = {"ONE": 1, "TWO": 2, "THREE": 3, "FOUR": 4, "FIVE": 5, "SIX": 6, "SEVEN": 7, "EIGHT": 8, "NINE": 9, "TEN": 10}
 FLOORS = {"GROUND": 0, "FIRST": 1, "SECOND": 2, "THIRD": 3, "FOURTH": 4, "FIFTH": 5, "SIXTH": 6, "SEVENTH": 7,
           "EIGHTH": 8, "NINTH": 9, "TENTH": 10, "ABOVE_TENTH": 11, "CELLAR": -1, "GARRET": None}
-OTO_FLOOR_PARAM = "%5BFIRST%2CSECOND%2CTHIRD%2CFOURTH%2CFIFTH%2CSIXTH%2CSEVENTH%2CEIGHTH%2CNINTH%2CTENTH%2CABOVE_TENTH%5D"
+# od 2026-12-21 także parter (GROUND) – w ocenie „podejrzany” (kara), nie wykluczony; suterena (CELLAR) nadal nie
+OTO_FLOOR_PARAM = "%5BGROUND%2CFIRST%2CSECOND%2CTHIRD%2CFOURTH%2CFIFTH%2CSIXTH%2CSEVENTH%2CEIGHTH%2CNINTH%2CTENTH%2CABOVE_TENTH%5D"
 
 
 # ----------------------------------------------------------------------------- narzędzia
@@ -84,6 +85,9 @@ def init_db(con):
     CREATE TABLE IF NOT EXISTS wt_prices(key TEXT, date TEXT, price INTEGER, PRIMARY KEY(key, date));
     CREATE TABLE IF NOT EXISTS wt_geocode(q TEXT PRIMARY KEY, lat REAL, lon REAL);
     CREATE TABLE IF NOT EXISTS wt_reviews(key TEXT PRIMARY KEY, date TEXT, verdict TEXT, text TEXT);
+    -- ocena prywatności parteru od Claude (prywatny / widoczny / nie wiadomo); osobna tabela, bo starszy kod czyta
+    -- wt_reviews przez SELECT * i nowa kolumna by go wywróciła (2026-12-21)
+    CREATE TABLE IF NOT EXISTS wt_reviews_parter(key TEXT PRIMARY KEY, parter TEXT);
     """)
     cols = [d[1] for d in con.execute("PRAGMA table_info(wt_listings)")]
     if "loc" not in cols:   # jakość położenia: dokladne / ulica / dzielnica / nieznane / brak
@@ -681,6 +685,32 @@ SILOWNIA_PLENER = re.compile(r"siłowni\w* (plenerow|zewnętrzn|na świeżym)|st
 TARAS_M2 = re.compile(r"(taras\w*|balkon\w*|loggi\w*|ogród\w*|ogródek\w*)[^.|\d]{0,30}?(\d{1,3}(?:[,.]\d{1,2})?)\s*(?:m2|m²|m\.?\s?kw|metr)")
 
 
+# Parter (2026-12-21): zwykły parter = kara i poza limitem; parter z sygnałem prywatności w opisie = „wysoki parter”.
+# Wysokość: lokal/ogródek/taras nad poziomem chodnika. Osłona: żywopłot, ogród niewidoczny z ciągów pieszych.
+PARTER_WYSOKI = re.compile(r"wysok\w* parter|parter\w* wysok")
+PARTER_WYSOKOSC = re.compile(
+    r"(parter|lokal|mieszkani|ogród|ogródek|ogródk|taras)\w*[^.|;]{0,40}?(podwyższ|podnies|wynies)\w*"
+    r"|(podwyższ|podnies|wynies)\w*[^.|;]{0,25}?(parter|poziom)"
+    r"|(nad|ponad|powyżej) poziom\w* (terenu|gruntu|chodnika|ulicy|ziemi)"
+    r"|(?<!bez )(kilka|kilku|parę|paru|kilkanaście|[2-9]) (stopni|schodów|schodków)\b")
+PARTER_OSLONA = re.compile(
+    r"żywopło\w*"
+    r"|(chroni|osłania|zasłania)\w*[^.|;]{0,30}(spojrze|wzrok)"
+    r"|nie przebiega\w*[^.|;]{0,30}ciąg\w* piesz"
+    r"|(ogród|ogródek|ogródk|taras)\w*[^.|;]{0,50}(osłonięt|niewidoczn|nie (jest )?widoczn)")
+# ten sam poziom co chodnik – znosi sygnały „wysokości” (ale nie jawny „wysoki parter” ani żywopłot)
+PARTER_NISKI = re.compile(r"nisk\w* parter|wejści\w* (bezpośrednio )?z poziomu (gruntu|terenu|chodnika|ulicy)"
+                          r"|bez (schodów|stopni|progów)|bez barier|na poziomie (chodnika|ulicy|terenu|gruntu)")
+
+
+def parter_sygnal(low):
+    """Fragment opisu świadczący o prywatności parteru („wysoki parter”, „kilka stopni”, żywopłot…) albo None."""
+    m = PARTER_WYSOKI.search(low) or PARTER_OSLONA.search(low)
+    if not m and not PARTER_NISKI.search(low):
+        m = PARTER_WYSOKOSC.search(low)
+    return m.group(0).strip() if m else None
+
+
 def atuty(r, low, extras):
     """Atuty premiowane przez właściciela (opis + pola portalu): siłownia, duży taras/balkon/loggia, niski czynsz.
     Zwraca (punkty -3…10, lista {t: tekst, p: punkty}, uwagi ostrzegawcze)."""
@@ -801,11 +831,24 @@ def score(r, c, medians, stops, kc):
         total = min(total, t["cap"])    # Twój warunek: tramwaj/SKM w zasięgu spaceru (sama PKM -> max 50, do 1,6 km -> 40, dalej 25)
         notes.append(ocena.uwaga_dojazd(t))
     total = ocena.budzet_cap(total, k, notes, sc.get("cena_max"), sl)
+    parter, parter_syg, parter_kara = None, None, 0
+    if r.get("floor") == 0:
+        parter_syg = parter_sygnal(low)
+        if parter_syg:
+            parter = "wysoki parter"
+            at.append(dict(t="⬆ wysoki parter (wg opisu)", p=0))
+        else:
+            parter = "parter"
+            parter_kara = min(total, (c.get("parter") or {}).get("kara_pkt", 15))
+            total -= parter_kara        # zwykły parter: „podejrzany” – kara i poza limitem, dopóki ktoś nie potwierdzi prywatności
+            notes.insert(0, f"parter – sprawdź prywatność (−{parter_kara} pkt)" if parter_kara else "parter – sprawdź prywatność")
     if podejrzana_cena(r):
+        parter_kara = 0
         total = 0                       # „300 m² za 300 tys.”, „59 m² za 119 900 zł” – błąd w ogłoszeniu, licytacja albo oszustwo
         notes.insert(0, "podejrzana cena – sprawdź ogłoszenie")
     return dict(score=total, parts={a: round(b) for a, b in parts.items()}, adj_ppm=cost_ppm, median=med,
-                ratio=ratio, tram=t["tram"], kolej=t["kolej"], pkm=t["pkm"], budowa=t["budowa"], strefa=sl, cena_max=sc.get("cena_max") or ocena.BUDZET, atuty=at, parking=has_parking, notes=notes, koszt=k, zycie=z)
+                ratio=ratio, tram=t["tram"], kolej=t["kolej"], pkm=t["pkm"], budowa=t["budowa"], strefa=sl, cena_max=sc.get("cena_max") or ocena.BUDZET, atuty=at,
+                parter=parter, parter_sygnal=parter_syg, parter_kara=parter_kara, parter_zrodlo="opis" if parter else None, parking=has_parking, notes=notes, koszt=k, zycie=z)
 
 
 def passes(r, c, hard=True):
@@ -816,6 +859,8 @@ def passes(r, c, hard=True):
         return False
     if r["floor"] is not None and r["floor"] < c["pietro_min"]:
         return False
+    if hard and r["floor"] == 0 and r.get("parter") != "wysoki parter":
+        return False                    # zwykły parter – poza limitem (i mailem), dopóki nie ma sygnału prywatności
     if r["year"] is not None and r["year"] < c["rok_min"]:
         return False
     if r["rooms"] is not None and r["rooms"] < 2:
@@ -848,7 +893,9 @@ def build_view(con, cfg, today):
     stops = load_stops()
     cols = [d[1] for d in con.execute("PRAGMA table_info(wt_listings)")]
     rows = [dict(zip(cols, x)) for x in con.execute("SELECT * FROM wt_listings WHERE details_ok=1")]
-    reviews = {k: dict(date=d, verdict=v, text=t) for k, d, v, t in con.execute("SELECT * FROM wt_reviews")}
+    reviews = {k: dict(date=d, verdict=v, text=t, parter=pa) for k, d, v, t, pa in
+               con.execute("SELECT r.key, r.date, r.verdict, r.text, p.parter FROM wt_reviews r "
+                           "LEFT JOIN wt_reviews_parter p ON p.key = r.key")}
     rows = [r for r in rows if passes(r, c, hard=False) or r.get("pinned")]   # ręcznie dodane – zawsze widoczne
     for r in rows:
         r["history"] = con.execute("SELECT date, price FROM wt_prices WHERE key=? ORDER BY date", (r["key"],)).fetchall()
@@ -884,6 +931,8 @@ def build_view(con, cfg, today):
                 best["score"] = min(best["score"], 40)        # Twoja/Claude ocena: odpuść
             elif vv.startswith("warte"):
                 best["score"] = min(100, best["score"] + 5)
+        if rv and best["floor"] == 0:
+            parter_wg_claude(best, rv.get("parter"), (c.get("parter") or {}).get("kara_pkt", 15))
         out.append(dict(
             # stały identyfikator grupy: najstarsze ogłoszenie (nie najtańsze aktywne) – dzięki temu ponowne
             # wystawienie / kopia na innym portalu nie zmienia id, a „przejrzane”, ulubione i 👎 zostają
@@ -895,7 +944,11 @@ def build_view(con, cfg, today):
             ppm=best["price"] / best["area"], adj_ppm=best["adj_ppm"], median=best["median"], ratio=best["ratio"],
             tram=best["tram"], kolej=best["kolej"], pkm=best["pkm"], budowa=best["budowa"], strefa=best["strefa"], atuty=best["atuty"], loc=best.get("loc"), koszt=best["koszt"], zycie=best.get("zycie"),
             lat=best["lat"], lon=best["lon"], parking=best["parking"], notes=best["notes"],
-            in_limit=passes(best, c, hard=True), first_seen=first, listed=listed, drop=drop, history=hist,
+            in_limit=passes(best, c, hard=True), first_seen=first,
+            parter=best.get("parter"), parter_zrodlo=best.get("parter_zrodlo"), parter_sygnal=best.get("parter_sygnal"),
+            parter_kara=best.get("parter_kara") or 0,
+            # w limicie po ręcznym „parter OK” w raporcie (dla zwykłego parteru; reszta = in_limit)
+            in_limit_parter_ok=passes(dict(best, parter="wysoki parter"), c, hard=True), listed=listed, drop=drop, history=hist,
             sources=[dict(source=r["source"], url=r["url"], price=r["price"], seller=r["seller"], active=bool(r["active"]))
                      for r in sorted(g, key=lambda r: r["price"])],
             review=rv, descr=(best["descr"] or "")[:1200], pinned=any(r.get("pinned") for r in g),
@@ -906,11 +959,31 @@ def build_view(con, cfg, today):
     return out
 
 
+def parter_wg_claude(r, ocena_claude, kara):
+    """Ocena prywatności parteru od Claude jest ważniejsza niż słowa z opisu (Claude czyta całość i ogłoszenie)."""
+    if ocena_claude == "prywatny" and r.get("parter") == "parter":
+        r["score"] = min(100, r["score"] + (r.get("parter_kara") or 0))
+        r["notes"] = [x for x in r["notes"] if not x.startswith("parter – ")]
+        r["atuty"] = r["atuty"] + [dict(t="⬆ wysoki parter (wg Claude)", p=0)]
+        r.update(parter="wysoki parter", parter_kara=0, parter_zrodlo="Claude")
+    elif ocena_claude == "widoczny" and r.get("parter") == "wysoki parter":
+        k = min(r["score"], kara)
+        r["score"] -= k
+        r["atuty"] = [a for a in r["atuty"] if not a["t"].startswith("⬆ wysoki parter")]
+        r["notes"] = [f"parter widoczny z zewnątrz (wg Claude, −{k} pkt)"] + r["notes"]
+        r.update(parter="parter", parter_kara=k, parter_zrodlo="Claude")
+
+
 def to_review(view, cfg, today, path):
-    """Plik dla codziennej oceny Claude: najlepsze nowe/nieocenione ogłoszenia w limicie."""
+    """Plik dla codziennej oceny Claude: najlepsze nowe/nieocenione ogłoszenia w limicie; osobno kilka parterów
+    (bez sygnału prywatności są poza limitem, a Claude ma ocenić, czy to wysoki parter / osłonięty ogród)."""
     n = cfg["rynek_wtorny"].get("claude_top_n", 5)
+    n_par = (cfg["rynek_wtorny"].get("parter") or {}).get("claude_max", 3)
     cand = [v for v in view if v["active"] and v["in_limit"] and not v["review"]]
     cand = sorted(cand, key=lambda v: -v["score"])[:n]
+    par = [v for v in view if v["active"] and v.get("parter") == "parter" and v.get("in_limit_parter_ok")
+           and not v["review"] and v not in cand]
+    cand += sorted(par, key=lambda v: -(v["score"] + (v.get("parter_kara") or 0)))[:n_par]
     with open(path, "w", encoding="utf-8") as f:
         json.dump(dict(data=today, ogloszenia=[dict(key=v["key"], ocena_punktowa=v["score"], tytul=v["title"],
                                                      strefa=v.get("strefa"), atuty=[a["t"] for a in v.get("atuty") or []], cena=v["price"], metraz=v["area"], czynsz=v.get("rent"), pokoje=v["rooms"], pietro=v["floor"],
@@ -920,7 +993,9 @@ def to_review(view, cfg, today, path):
                                                                  pkm_planowana=v["pkm"] and [v["pkm"][1], round(v["pkm"][0])],
                                                                  tramwaj_w_budowie=v.get("budowa") and [v["budowa"][1], round(v["budowa"][0])],
                                                                  dokladnosc_polozenia=v.get("loc")),
-                                                     zrodla=[s["url"] for s in v["sources"]], opis=v["descr"])
+                                                     zrodla=[s["url"] for s in v["sources"]], opis=v["descr"],
+                                                     **({"parter": dict(wg_opisu=v.get("parter"), sygnal=v.get("parter_sygnal"))}
+                                                        if v["floor"] == 0 else {}))
                                                 for v in cand]), f, ensure_ascii=False, indent=1)
     return len(cand)
 
@@ -952,7 +1027,7 @@ def run_stats(con, cfg, view):
         if not r["details_ok"]:
             why = "brak szczegółów ogłoszenia"
         elif r["floor"] is not None and r["floor"] < c["pietro_min"]:
-            why = "parter"
+            why = "parter" if r["floor"] == 0 else "suterena"
         elif r["year"] is not None and r["year"] < c["rok_min"]:
             why = f"budynek sprzed {c['rok_min']}"
         elif not r["area"] or r["area"] < c["metraz_min"]:

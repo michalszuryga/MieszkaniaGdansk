@@ -377,7 +377,8 @@ def mail_podsumowanie(today, ch, view, wt_drops, app_url):
         if not (v["active"] and v["in_limit"]) or v["score"] <= 0:
             continue
         url = next((s["url"] for s in v["sources"] if s.get("active")), v["sources"][0]["url"])
-        opis = (f"{e(v['district'] or '')} · {v['area']:.0f} m², {v['rooms']} pok., p. {v['floor']}, "
+        pi = (v.get("parter") or "parter") if v["floor"] == 0 else f"p. {v['floor']}"
+        opis = (f"{e(v['district'] or '')} · {v['area']:.0f} m², {v['rooms']} pok., {pi}, "
                 f"{v['year'] or '?'} r. · {dojazd(v)}{' · parking' if v.get('parking') else ''}")
         if v["first_seen"] == today:
             wid, kol = "w:" + v["key"], f"{zl(v['price'])} zł"
@@ -474,6 +475,10 @@ def merge_reviews(con):
         if o.get("key") and o.get("tekst"):
             con.execute("INSERT OR REPLACE INTO wt_reviews VALUES(?,?,?,?)",
                         (o["key"], o.get("data") or d.get("data"), o.get("werdykt"), o["tekst"]))
+            if o.get("parter"):
+                con.execute("INSERT OR REPLACE INTO wt_reviews_parter VALUES(?,?)", (o["key"], o["parter"]))
+            else:
+                con.execute("DELETE FROM wt_reviews_parter WHERE key=?", (o["key"],))
     con.commit()
 
 
