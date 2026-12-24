@@ -1,7 +1,7 @@
 # Stan projektu i dziennik decyzji
 
 Dokument przekazania dla nowych czatów i agentów. Czytaj po `AGENTS.md` i `README.md`. Aktualizuj go
-(sekcje „Co gdzie działa” i „Otwarte sprawy”) po każdej większej zmianie. Ostatnia aktualizacja: 2026-12-23 (wyjątek zł/m² dla Dolnego Tarasu).
+(sekcje „Co gdzie działa” i „Otwarte sprawy”) po każdej większej zmianie. Ostatnia aktualizacja: 2026-12-24 (obsługa raportu, zapis online).
 
 ## Co gdzie działa
 
@@ -181,6 +181,18 @@ Dokument przekazania dla nowych czatów i agentów. Czytaj po `AGENTS.md` i `REA
   `rynek_wtorny.wyjatek_zl_m2()`). Punktacja bez zmian; „ładne wnętrze” ocenia Claude i właściciel, nie filtr.
   Lokale deweloperów bez zmian (17 000). Testy: `tests/test_wyjatek.py`.
 
+- **2026-12-24 (obsługa raportu, zapis online)** – tylko `app/dashboard.py`; kryteria, punktacja i dane bez zmian:
+  - **Naprawa zapisu online** (`LOGIN` → `zapisz`): druga zmiana w tej samej sesji kasowała na serwerze wpisy, które
+    w międzyczasie dodała druga osoba (też ulubione). `BASE` trzyma teraz stan tej strony, nie wynik scalenia; zapisy idą
+    po kolei; błąd odczytu z serwera przerywa zapis zamiast nadpisać mapę.
+  - Karta: „Claude: warte obejrzenia” zawsze widoczne (wcześniej zasłaniała je każda uwaga – 37 z 37 ofert), „odpuść”
+    na czerwono; drobne uwagi (prowizja, położenie, termin oddania) szare; bez ulicy najpierw dzielnica.
+  - Szczegóły: poprzednia/następna oferta (też ← →), „wstecz” w telefonie zamyka szczegóły (wpis w historii), 4 zdjęcia,
+    wyjaśnienie, dlaczego ocena jest niższa niż suma składników.
+  - „Cofnij” przez 8 s po oznaczeniu, ukryciu, usunięciu z listy (`zCofnij`); powód „nie dla nas” w okienku z gotowymi powodami.
+  - Listy: „po jednym lokalu z inwestycji” (domyślnie włączone), filtr strefy, „Wyczyść filtry”; na telefonie filtry
+    zwinięte, bez kafelków ze statystykami, Inwestycje jako bloki zamiast tabeli. Moja lista jako druga zakładka.
+
 ## Znane pułapki
 
 - deweloperuch.pl zaniża liczbę pokoi (zgaduje z metrażu, niekonsekwentnie) – nie używać jej; patrz K7 w `docs/RECENZJA-2026-12.md`.
@@ -238,9 +250,9 @@ Dokument przekazania dla nowych czatów i agentów. Czytaj po `AGENTS.md` i `REA
    gdy RCN dogoni daty zniknięć (ogłoszenia śledzimy od 2026-11, a rejestr kończy się na akcie z 05.02.2026, ostatnie wgranie 27.02.2026). Do rozważenia:
    lepsze dopasowanie budynku dla ogłoszeń bez numeru (np. numer z opisu), ograniczenie listy aktów, jeśli raport.json
    urośnie za bardzo.
-3. **UX raportu** (`docs/UX-RECENZJA-2026-12.md`): zrobione Q1–Q12, S1–S3 (karta, telefon, szczegóły). Dalej: wspólny
-   pasek filtrów z filtrem strefy (S4), 5 zakładek zamiast 8 (S5), Moja lista ze statusami (S6), lżejszy `raport.json` (L1),
-   tabela Inwestycji na telefonie.
+3. **UX raportu** (`docs/UX-RECENZJA-2026-12.md`): zrobione Q1–Q12, S1–S3 (karta, telefon, szczegóły). 24.12: filtr
+   strefy, zwijane filtry i Inwestycje na telefonie. Dalej: 5 zakładek zamiast 8 (S5), Moja lista ze statusami (S6),
+   lżejszy `raport.json` (L1).
 4. **Recenzja projektu** (`docs/RECENZJA-2026-12.md`): zrobione szybkie wygrane i nowe kryteria (K1–K3, K5, K6, S1).
    K7: liczba pokoi w naszej bazie (`app/pokoje.json`) jest dobra (Zaspa Wysoko 173/173, GreenLine 66/66 zgodne
    ze stronami deweloperów). **Nie brać liczby pokoi z deweloperucha** – zaniża ją. Przed obejrzeniem sprawdzać rzut u dewelopera.

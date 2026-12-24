@@ -102,6 +102,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{ou
 .of .fa{font-size:14px;color:var(--mut);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .of .sig{font-size:13.5px;margin-top:4px;color:var(--ink2)}.of .sig.warn{color:var(--up)}.of .sig.good{color:var(--down)}.of .sig.mu{color:var(--mut)}
 .of.disl{opacity:.5}.of.over .pr,.of.over .ad{color:var(--mut)}.of.over .ph img{opacity:.7}
+.of .ph.nofot .fav{color:var(--ink2);filter:none}.of .ph.nofot .fav.on .i{fill:currentColor}
 /* K */
 .k-list{display:grid;gap:2px}
 .of.k{display:grid;grid-template-columns:96px 1fr;gap:14px;align-items:center;padding:8px 0}
@@ -114,7 +115,6 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{ou
 @media (min-width:1100px){body.det-open .wrap{margin-right:460px}}
 .dbar{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;position:sticky;top:0;background:var(--bg);z-index:2}
 .icb{width:38px;height:38px;border-radius:8px;display:grid;place-items:center;color:var(--ink2);background:none;border:0;cursor:pointer}.icb:hover{background:var(--bg2)}.icb.ok{color:var(--down)}
-.icb .back{display:none}
 .gal{display:grid;grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr;gap:4px;height:250px;padding:0 16px}
 .gal a{overflow:hidden;background:var(--bg2);display:block}.gal img{width:100%;height:100%;object-fit:cover;display:block}
 .gal a:first-child{grid-row:1/3;border-radius:12px 0 0 12px}.gal a:nth-child(2){border-radius:0 12px 0 0}.gal a:nth-child(3){border-radius:0 0 12px 0}
@@ -138,7 +138,33 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{ou
 .sec p{margin:0;line-height:1.6;color:var(--ink2)}.vd{font-weight:600;color:var(--ink)}.vd.w{color:var(--down)}.vd.o{color:var(--up)}
 .sec .srcs{line-height:1.9;color:var(--ink2)}.sec .srcs a{text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:2px}
 .dj .ok{color:var(--down);font-weight:600}.dj .pl{color:var(--warn);font-weight:600}
+/* filtry, cofanie, powód „nie dla nas”, przechodzenie między ofertami */
+.fbtn,.tel{display:none!important}
+.chipx{font:inherit;font-size:14px;height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--ink)!important;background:var(--ink)!important;color:var(--bg)!important;cursor:pointer}
+.lnk{font:inherit;font-size:13.5px;padding:4px 0;border:0;background:none;color:var(--ink);cursor:pointer;text-decoration:underline;text-decoration-color:var(--mut);text-underline-offset:3px;text-align:left}
+.bar .lnk{height:auto;border:0;padding:4px 0;font-weight:400}.bar .lnk:hover{background:none}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;max-width:calc(100vw - 32px);padding:8px 8px 8px 16px;border-radius:8px;background:var(--ink);color:var(--bg);font-size:14px;z-index:3000}
+#toast[hidden]{display:none}#toast button{font:inherit;font-weight:600;height:36px;padding:0 12px;border:0;border-radius:6px;background:none;color:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+#powod{width:420px;max-width:calc(100vw - 32px);border:1px solid var(--line);border-radius:12px;padding:20px;background:var(--bg);color:var(--ink)}#powod::backdrop{background:rgba(0,0,0,.45)}
+#powod h3{font-size:17px;margin:0 0 12px}#powod .pchips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+#powod input{width:100%;font:inherit;font-size:16px;height:40px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+#powod .pend{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.dnav{display:flex;align-items:center;font-size:13.5px;color:var(--ink2)}.dnav[hidden]{display:none}.icb:disabled{opacity:.3;cursor:default}.icb .nx{transform:scaleX(-1)}
+.gal .none{display:grid;place-items:center;height:100%;font-size:12.5px;color:var(--mut);text-align:center;padding:6px}
+.gal.n4{grid-template-rows:1fr 1fr 1fr}.gal.n4 a:first-child{grid-row:1/4}.gal.n4 a:nth-child(3){border-radius:0}.gal.n4 a:nth-child(4){border-radius:0 0 12px 0}
+.srcdot.bad{color:var(--warn)}
 @media (max-width:760px){
+ .fbtn{display:inline-flex!important;align-items:center}.tel{display:inline-flex!important}.dsk,.kpis{display:none!important}
+ .flt:not(.open)>*:not(input[type=search]):not(.fbtn):not(.keep):not(.chipx){display:none}
+ .bar input,.bar select,.sortsel{font-size:16px!important}
+ .of .fav{width:44px;height:44px;right:3px;top:3px}
+ #map{height:68vh}
+ .tablebox{overflow:visible}.tablebox table,.tablebox tbody{display:block;min-width:0}.tablebox thead{display:none}
+ .tablebox tr{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px 12px;padding:16px 0;border-bottom:1px solid var(--line)}
+ .tablebox td{display:block;padding:0;border:0;text-align:left!important;white-space:normal;min-width:0!important;overflow-wrap:anywhere}
+ .tablebox td[data-l]::before{content:attr(data-l);display:block;font-size:12px;color:var(--mut)}
+ .tablebox td.inv,.tablebox td.cala,.tablebox td[colspan]{grid-column:1/-1}.tablebox tr{position:relative}.tablebox td.akc .why{display:none}.tablebox td.akc{position:absolute;z-index:1;right:0;top:8px;display:flex;gap:4px}.tablebox td.inv{padding-right:96px}
+ .tablebox .prog{width:40px}.tablebox .ib{padding:11px}
  .wrap{padding:12px 16px 40px}
  .tabs{margin:8px -16px 0;padding:0 16px;gap:18px}
  h2,.news h3{font-size:21px}
@@ -149,11 +175,10 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{ou
  .of.p .ph{aspect-ratio:3/2}
  #det{width:100%;border-left:0;box-shadow:none}
  body.det-open{overflow:hidden}
- .dbar{position:absolute;left:0;right:0;background:transparent}.dbar .icb{background:var(--bg);border-radius:50%;box-shadow:0 1px 4px rgba(0,0,0,.25)}
- .icb .back{display:block}.icb .close{display:none}
+ .dbar{position:fixed;left:0;right:0;background:transparent;pointer-events:none}.dbar>*{pointer-events:auto;background:var(--bg);border-radius:999px;box-shadow:0 1px 4px rgba(0,0,0,.25)}.dbar .icb{border-radius:50%;width:42px;height:42px}
  .gal{display:flex;height:260px;padding:0;overflow-x:auto;scroll-snap-type:x mandatory;gap:2px}
  .gal a{flex:0 0 88%;border-radius:0!important;scroll-snap-align:start}.gal.n1 a{flex-basis:100%}
- .dh{padding:16px 16px 0}.acts{padding:14px 16px 4px}.sec{padding:18px 16px 0}
+ .dh{padding:16px 16px 0}.dbar+.dh{padding-top:66px}.acts{padding:14px 16px 4px}.sec{padding:18px 16px 0}
  .bars{grid-template-columns:100px 1fr 48px}
 }
 </style></head><body><div class="wrap">
@@ -178,23 +203,25 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{ou
 <div id="view-best" class="view">
 <h2>Wszystkie oferty – od deweloperów i rynek wtórny razem</h2>
 <div class="kpis" id="kpi-best"></div>
-<div class="bar"><input type="search" id="bQ" placeholder="Szukaj: ulica, dzielnica, inwestycja albo link/numer ogłoszenia…"><select id="bRyn"><option value="">Rynek: oba</option><option value="p">od deweloperów</option><option value="w">wtórny</option></select>
+<div class="bar flt" data-r="best"><input type="search" id="bQ" placeholder="Szukaj: ulica, dzielnica, inwestycja albo link/numer ogłoszenia…"><select id="bRyn"><option value="">Rynek: oba</option><option value="p">od deweloperów</option><option value="w">wtórny</option></select>
+ <select id="bStr"><option value="">Strefa: każda</option><option value="A">A – Dolny Taras</option><option value="B">B – blisko tramwaju/SKM</option><option value="C">C – reszta</option></select>
  <select id="bPok"><option value="">Pokoje: wszystkie</option><option value="2">2</option><option value="3">3+</option></select>
  <select id="bAdd"><option value="">Dodane: kiedykolwiek</option><option value="n">nieprzejrzane (NOWE/TANIEJ)</option><option value="0">dzisiaj</option><option value="2">ostatnie 3 dni</option><option value="6">ostatnie 7 dni</option><option value="13">ostatnie 14 dni</option></select>
   <select id="bDj"><option value="">Dojazd: każdy</option><option value="800">do 10 min pieszo</option><option value="1200">do 15 min pieszo</option></select>
  <label><input type="checkbox" id="bLim"> tylko w limicie</label>
  <label class="rng">Pokaż oferty od <input type="range" id="bMin" min="0" max="100" step="5" value="0"> <b id="bMinV">0</b> pkt</label>
- <label><input type="checkbox" id="bInw"> pokaż apartamenty inwestycyjne</label><span class="mut" id="bCount"></span></div>
-<div class="bar" style="margin-top:8px"><label class="mut">Sortuj: <select id="bSort" class="sortsel"><option value="score:-1">ocena</option><option value="price:1">cena – od najniższej</option><option value="kosztT:1">koszt całkowity</option><option value="ppm:1">zł/m²</option><option value="dist:1">dojazd</option><option value="area:-1">metraż – od największego</option><option value="atp:-1">atuty</option><option value="since:-1">najnowsze</option></select></label></div><div class="oflist" id="tb-best"></div>
-<p class="mut">Ocena 0–100 jest liczona tak samo dla obu rynków. <b>Strefa</b>: A – Dolny Taras (Wrzeszcz, Oliwa, Przymorze, Zaspa, Żabianka, Strzyża, Śródmieście, Aniołki, Siedlce) +10 pkt i budżet 800 tys.; B – do 850 m pieszo (≈11 min) do tramwaju/SKM albo budowanego tramwaju +5 i budżet 720 tys.; C – reszta, w tym sama planowana PKM, budżet 650 tys. Koszt całkowity ponad budżet strefy – ocena najwyżej 50, ponad budżet +5% – najwyżej 35. <b>Cena</b> (35): kwota (20 – pełne do 650 tys. kosztu całkowitego, zero przy budżecie strefy) + zł/m² na tle mediany ofert z budynków od 2000 r. w dzielnicy (15). <b>Dojazd</b> (30) – prawdziwa droga piesza z OpenStreetMap (80 m ≈ 1 min; „≈” = szacunek z linii prostej × 1,3): tramwaj/SKM do 6 min (500 m) = 30, do 11 min (850 m) = 24, do 15 min (1,2 km) = 15; budowany tramwaj 26 / 20 / 12; planowana PKM Południe 18 / 14 / 9 i nie spełnia warunku dojazdu. Dalej niż 15 min od tramwaju/SKM: sama PKM – najwyżej 65, inaczej najwyżej 40, a dalej niż ok. 20 min (1,6 km) – najwyżej 25. Wielkość (15), wiek budynku (10), dodatki (10: parking, komórka, balkon; winda przyjęta jako standard). <b>Atuty</b> (−3…10, zielone): siłownia na osiedlu +4 (plenerowa +1), taras/balkon/loggia od 8 m² +3, od 15 m² +5, czynsz do 8 zł/m² lub bez czynszu +4, do 10 zł/m² +2, „niski czynsz” w opisie +1; czynsz od 17 zł/m² −3. Życie okolicy (OpenStreetMap, 1 km): sypialnia −8, spokojnie −3, żywo +3, tętniąco +6. Położenie niepewne (np. długa ulica bez numeru): najwyżej 60; werdykt „odpuść”: najwyżej 40; „warte obejrzenia”: +5.</p>
+ <label><input type="checkbox" id="bInw"> pokaż apartamenty inwestycyjne</label><label title="Z każdej inwestycji tylko pierwszy lokal wg wybranego sortowania"><input type="checkbox" id="bGr" checked> po jednym lokalu z inwestycji</label>
+ <button type="button" class="chipx" id="bInv" hidden></button><label class="mut keep">Sortuj: <select id="bSort" class="sortsel"><option value="score:-1">ocena</option><option value="price:1">cena – od najniższej</option><option value="kosztT:1">koszt całkowity</option><option value="ppm:1">zł/m²</option><option value="dist:1">dojazd</option><option value="area:-1">metraż – od największego</option><option value="atp:-1">atuty</option><option value="since:-1">najnowsze</option></select></label><span class="mut keep" id="bCount"></span></div><div class="oflist" id="tb-best"></div>
+<details class="crit" style="margin-top:28px"><summary>Jak liczymy ocenę 0–100</summary><div class="mut">Ocena 0–100 jest liczona tak samo dla obu rynków. <b>Strefa</b>: A – Dolny Taras (Wrzeszcz, Oliwa, Przymorze, Zaspa, Żabianka, Strzyża, Śródmieście, Aniołki, Siedlce) +10 pkt i budżet 800 tys.; B – do 850 m pieszo (≈11 min) do tramwaju/SKM albo budowanego tramwaju +5 i budżet 720 tys.; C – reszta, w tym sama planowana PKM, budżet 650 tys. Koszt całkowity ponad budżet strefy – ocena najwyżej 50, ponad budżet +5% – najwyżej 35. <b>Cena</b> (35): kwota (20 – pełne do 650 tys. kosztu całkowitego, zero przy budżecie strefy) + zł/m² na tle mediany ofert z budynków od 2000 r. w dzielnicy (15). <b>Dojazd</b> (30) – prawdziwa droga piesza z OpenStreetMap (80 m ≈ 1 min; „≈” = szacunek z linii prostej × 1,3): tramwaj/SKM do 6 min (500 m) = 30, do 11 min (850 m) = 24, do 15 min (1,2 km) = 15; budowany tramwaj 26 / 20 / 12; planowana PKM Południe 18 / 14 / 9 i nie spełnia warunku dojazdu. Dalej niż 15 min od tramwaju/SKM: sama PKM – najwyżej 65, inaczej najwyżej 40, a dalej niż ok. 20 min (1,6 km) – najwyżej 25. Wielkość (15), wiek budynku (10), dodatki (10: parking, komórka, balkon; winda przyjęta jako standard). <b>Atuty</b> (−3…10, zielone): siłownia na osiedlu +4 (plenerowa +1), taras/balkon/loggia od 8 m² +3, od 15 m² +5, czynsz do 8 zł/m² lub bez czynszu +4, do 10 zł/m² +2, „niski czynsz” w opisie +1; czynsz od 17 zł/m² −3. Życie okolicy (OpenStreetMap, 1 km): sypialnia −8, spokojnie −3, żywo +3, tętniąco +6. Położenie niepewne (np. długa ulica bez numeru): najwyżej 60; werdykt „odpuść”: najwyżej 40; „warte obejrzenia”: +5.</div></details>
 </div>
 
 <div id="view-dev" class="view" hidden>
 <h2>Mieszkania od deweloperów</h2>
 <div class="kpis" id="kpi-dev"></div>
-<div class="bar"><input type="search" id="dQ" placeholder="Szukaj: inwestycja, lokal…"><select id="dInv"><option value="">Wszystkie inwestycje</option></select>
+<div class="bar flt" data-r="dev"><input type="search" id="dQ" placeholder="Szukaj: inwestycja, lokal…"><select id="dInv"><option value="">Wszystkie inwestycje</option></select>
+ <select id="dStr"><option value="">Strefa: każda</option><option value="A">A – Dolny Taras</option><option value="B">B – blisko tramwaju/SKM</option><option value="C">C – reszta</option></select>
  <select id="dPok"><option value="">Pokoje: wszystkie</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select>
- <label><input type="checkbox" id="dLim" checked> tylko w limicie</label><label><input type="checkbox" id="dGym"> tylko z siłownią</label><label class="mut">Sortuj: <select id="dSort" class="sortsel"><option value="score:-1">ocena</option><option value="price:1">cena – od najniższej</option><option value="kosztT:1">koszt całkowity</option><option value="ppm:1">zł/m²</option><option value="dist:1">dojazd</option><option value="area:-1">metraż – od największego</option><option value="atp:-1">atuty</option><option value="since:-1">najnowsze</option><option value="chg:1">zmiana od 1. ceny</option></select></label><span class="mut" id="dCount"></span></div>
+ <label><input type="checkbox" id="dLim" checked> tylko w limicie</label><label><input type="checkbox" id="dGym"> tylko z siłownią</label><label title="Z każdej inwestycji tylko pierwszy lokal wg wybranego sortowania"><input type="checkbox" id="dGr" checked> po jednym lokalu z inwestycji</label><label class="mut keep">Sortuj: <select id="dSort" class="sortsel"><option value="score:-1">ocena</option><option value="price:1">cena – od najniższej</option><option value="kosztT:1">koszt całkowity</option><option value="ppm:1">zł/m²</option><option value="dist:1">dojazd</option><option value="area:-1">metraż – od największego</option><option value="atp:-1">atuty</option><option value="since:-1">najnowsze</option><option value="chg:1">zmiana od 1. ceny</option></select></label><span class="mut keep" id="dCount"></span></div>
 <div class="oflist" id="tb-dev"></div>
 <h2>Zmiany cen w ostatnich 30 dniach</h2><ul class="list" id="dChanges"></ul>
 <h2>Zniknęły z oferty (90 dni)</h2><ul class="list" id="dGone"></ul>
@@ -211,7 +238,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{ou
 <div id="view-invs" class="view" hidden>
 <h2>Inwestycje</h2>
 <div class="kpis" id="kpi-invs"></div>
-<div class="bar"><select id="iTyp"><option value="m">Mieszkaniowe</option><option value="i">Apartamenty inwestycyjne</option><option value="">Wszystkie</option></select><span class="mut" id="iCount"></span></div>
+<div class="bar"><select id="iTyp"><option value="m">Mieszkaniowe</option><option value="i">Apartamenty inwestycyjne</option><option value="">Wszystkie</option></select><label class="mut tel">Sortuj: <select id="iSort" class="sortsel"><option value="in_limit:-1">w kryteriach</option><option value="best:-1">najlepsza ocena</option><option value="min_price:1">najtańsze</option><option value="oddanie:1">termin oddania</option><option value="name:1">nazwa</option></select></label><span class="mut" id="iCount"></span></div>
 <div class="tablebox"><table><thead><tr><th data-s="fav"></th><th data-s="name">Inwestycja i udogodnienia</th><th data-s="available" class="n">Dostępne / łącznie</th><th data-s="soldpct">Sprzedane</th><th data-s="reserved" class="n">Rezerwacje</th><th data-s="in_limit" class="n">W kryteriach</th><th data-s="best" class="n">Najlepsza ocena</th><th data-s="min_price" class="n">Najtańsze</th><th data-s="min_ppm" class="n">Od zł/m²</th><th data-s="oddanie">Oddanie</th><th data-s="chg30" class="n">Zmiany cen (30 dni)</th><th>Deweloper</th><th>Moja notatka</th></tr></thead><tbody id="tb-invs"></tbody></table></div>
 <p class="mut">Ikona zakładki dodaje całą inwestycję do Mojej listy. Notatki przy inwestycjach <span class="gdzieZapis">zapisują się w tej przeglądarce</span> (te same widać w Mojej liście).</p>
 <p class="mut">„Łącznie” = wszystkie lokale wystawione w inwestycji (także sprzedane), wg deweloperuch.pl, strony dewelopera lub dane.gov.pl; „?” = źródło tego nie podaje. Kliknij nazwę, żeby zobaczyć mieszkania.</p>
@@ -220,10 +247,11 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{ou
 <div id="view-wt" class="view" hidden>
 <h2>Rynek wtórny – Otodom i trojmiasto.pl</h2>
 <div class="kpis" id="kpi-wt"></div>
-<div class="bar"><input type="search" id="wQ" placeholder="Szukaj: tytuł, ulica, dzielnica albo link/numer ogłoszenia…"><select id="wAdd"><option value="">Dodane: kiedykolwiek</option><option value="n">nieprzejrzane (NOWE/TANIEJ)</option><option value="0">dzisiaj</option><option value="2">ostatnie 3 dni</option><option value="6">ostatnie 7 dni</option><option value="13">ostatnie 14 dni</option></select><select id="wDist"><option value="">Wszystkie dzielnice</option></select>
+<div class="bar flt" data-r="wt"><input type="search" id="wQ" placeholder="Szukaj: tytuł, ulica, dzielnica albo link/numer ogłoszenia…"><select id="wAdd"><option value="">Dodane: kiedykolwiek</option><option value="n">nieprzejrzane (NOWE/TANIEJ)</option><option value="0">dzisiaj</option><option value="2">ostatnie 3 dni</option><option value="6">ostatnie 7 dni</option><option value="13">ostatnie 14 dni</option></select><select id="wDist"><option value="">Wszystkie dzielnice</option></select>
  <label class="rng">Pokaż oferty od <input type="range" id="wMin" min="0" max="100" step="5" value="0"> <b id="wMinV">0</b> pkt</label>
+ <select id="wStr"><option value="">Strefa: każda</option><option value="A">A – Dolny Taras</option><option value="B">B – blisko tramwaju/SKM</option><option value="C">C – reszta</option></select>
  <select id="wDj"><option value="">Dojazd: każdy</option><option value="800">do 10 min pieszo</option><option value="1200">do 15 min pieszo</option></select>
- <label><input type="checkbox" id="wLim"> tylko w limicie</label><label><input type="checkbox" id="wGym"> z siłownią</label><label><input type="checkbox" id="wTar"> z dużym tarasem/balkonem</label><label><input type="checkbox" id="wHid" checked> ukryj odrzucone</label><label title="Partery bez Waszej decyzji (Parter OK / nie), od najlepszej oceny"><input type="checkbox" id="wPar"> parter do sprawdzenia</label><label class="mut">Sortuj: <select id="wSort" class="sortsel"><option value="score:-1">ocena</option><option value="price:1">cena – od najniższej</option><option value="kosztT:1">koszt całkowity</option><option value="ppm:1">zł/m²</option><option value="dist:1">dojazd</option><option value="area:-1">metraż – od największego</option><option value="atp:-1">atuty</option><option value="since:-1">najnowsze</option><option value="year:-1">rok budowy</option></select></label><span class="mut" id="wCount"></span></div>
+ <label><input type="checkbox" id="wLim"> tylko w limicie</label><label><input type="checkbox" id="wGym"> z siłownią</label><label><input type="checkbox" id="wTar"> z dużym tarasem/balkonem</label><label><input type="checkbox" id="wHid" checked> ukryj odrzucone</label><label title="Partery bez Waszej decyzji (Parter OK / nie), od najlepszej oceny"><input type="checkbox" id="wPar"> parter do sprawdzenia</label><label class="mut keep">Sortuj: <select id="wSort" class="sortsel"><option value="score:-1">ocena</option><option value="price:1">cena – od najniższej</option><option value="kosztT:1">koszt całkowity</option><option value="ppm:1">zł/m²</option><option value="dist:1">dojazd</option><option value="area:-1">metraż – od największego</option><option value="atp:-1">atuty</option><option value="since:-1">najnowsze</option><option value="year:-1">rok budowy</option></select></label><span class="mut keep" id="wCount"></span></div>
 <div class="oflist" id="tb-wt"></div>
 <p class="mut">Duplikaty z różnych portali są połączone (najtańsze źródło na górze). „Ukryj” w szczegółach oferty chowa ogłoszenie. Położenie z portali bywa przybliżone – takie ogłoszenia mają dopisek przy uwagach i ocenę najwyżej 60–80.</p>
 <h2>Zniknęły z ogłoszeń (30 dni)</h2><ul class="list" id="wGone"></ul>
@@ -253,6 +281,8 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{ou
 <div id="health" class="mut" style="margin-top:28px"></div>
 </div>
 <aside id="det" hidden aria-label="Szczegóły oferty"></aside>
+<div id="toast" role="status" hidden><span></span><button type="button">Cofnij</button></div>
+<dialog id="powod" aria-labelledby="powodT"><form method="dialog"><h3 id="powodT"></h3><div class="pchips"></div><input type="text" aria-label="Powód" placeholder="powód (opcjonalnie)" autocomplete="off"><div class="pend"><button class="btn" type="button" data-anuluj>Anuluj</button><button class="btn on" value="ok">Zapisz</button></div></form></dialog>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
 <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6.5 3.5h11v17l-5.5-3.8-5.5 3.8z"/></symbol>
 <symbol id="i-thumb-down" viewBox="0 0 24 24"><path d="M7.5 14V3.5M7.5 14l3.6 6.5a2.4 2.4 0 0 0 2.4-2.4V15h5a2 2 0 0 0 2-2.3l-1.2-7.4a2.2 2.2 0 0 0-2.2-1.8H7.5M7.5 14H5a1.5 1.5 0 0 1-1.5-1.5v-7.5A1.5 1.5 0 0 1 5 3.5h2.5"/></symbol>
@@ -358,10 +388,11 @@ const ofFakty=(x,krotko)=>{const a=x.area||x.size;return `<span class="facts"><b
 const vsDz=x=>{if(!x.ratio)return '';const p=Math.round((x.ratio-1)*100);return `<span class="${p<=-5?'down':p>=15?'up':''}" title="zł/m² (z wykończeniem, bez parkingu) na tle mediany ofert z budynków od 2000 r. w dzielnicy">${p>0?'+':''}${p}% vs dzielnica</span>`};
 // uwagi (czerwone) i atuty (zielone) – ten sam zestaw dla dewelopera i rynku wtórnego
 // na karcie jedna uwaga: najpierw to, co wyklucza (budżet strefy, podejrzana cena), potem cesja/rezerwacja, potem reszta
+const LAGODNE=/^(możliwa prowizja|położenie|długa ulica|brak położenia|oddanie )/i;   // drobne uwagi: szare, nie zasłaniają werdyktu
 const uwWaga=t=>/budżet|podejrzan/i.test(t)?0:/cesj|rezerwac|spółdziel/i.test(t)?1:2;
 function ofUwagi(x){const u=[],pa=paOf(x);
  if(pa)u.push(['mu',pa.v==='ok'?'parter OK (Wasza decyzja)':'parter – nie (Wasza decyzja)']);
- (x.kind==='p'?(x.snotes||[]).filter(n=>!n.startsWith('apartament')):(x.notes||[]).filter(n=>!(pa&&/^parter /.test(n)))).slice().sort((a,b)=>uwWaga(a)-uwWaga(b)).forEach(n=>u.push(['uw',n]));
+ (x.kind==='p'?(x.snotes||[]).filter(n=>!n.startsWith('apartament')):(x.notes||[]).filter(n=>!(pa&&/^parter /.test(n)))).slice().sort((a,b)=>uwWaga(a)-uwWaga(b)).forEach(n=>u.push([LAGODNE.test(plain(n))?'lg':'uw',n]));
  if(x.status==='reserved')u.push(['uw','rezerwacja']);
  if(x.kind==='p'&&x.chg!=null&&x.chg>=0.05)u.push(['uw','podwyżka '+pct(x.chg)+' od 1. ceny']);
  if(x.kind==='p'&&x.chg!=null&&x.chg<=-0.02)u.push(['dn','obniżka '+pct(x.chg)+' od 1. ceny']);
@@ -386,7 +417,10 @@ const I=n=>`<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const plain=t=>String(t??'').replace(/^[^\p{L}\p{N}]+/u,'');   // atuty z Pythona zaczynają się od emoji – zdejmujemy przy rysowaniu
 const cap=s=>s?s.charAt(0).toUpperCase()+s.slice(1):'';
 const ofImg=(x,i)=>{const u=(x.photos||[])[i];if(!u)return '';const src=/olxcdn\.com\/.*\/image$/.test(u)?u+';s=552x400':u;
- return `<img src="${uu(src)}" loading="lazy" referrerpolicy="no-referrer" alt="" onerror="this.remove()">`};
+ return `<img src="${uu(src)}" loading="lazy" referrerpolicy="no-referrer" alt="" onerror="brakFoto(this)">`};
+function brakFoto(i){const d=document.createElement('div');d.className='none';d.textContent='zdjęcie niedostępne';i.replaceWith(d)}
+// adres na karcie: bez ulicy najpierw dzielnica, potem tytuł ogłoszenia (inaczej długi tytuł zasłania dzielnicę)
+const adrHtml=x=>x.kind==='w'&&!x.street&&x.district?`${esc(x.district)}<span> · ${esc((x.title||'').slice(0,60))}</span>`:`${ofAdr(x)}${x.district?`<span>, ${esc(x.district)}</span>`:''}`;
 const ofCena=x=>isInw(x)?`${fmt(x.netto)} zł netto`:`${fmt(x.price)} zł`;
 const ofBadge=x=>isNew(x)?'<span class="bdg">Nowe</span>':isCheaper(x)?`<span class="bdg cheap">${tys(SEEN[x.id]-x.price)} taniej</span>`:x.active===false?'<span class="bdg gone">Zniknęło</span>':'';
 const favIc=x=>`<button class="fav ${FAV[x.id]?'on':''}" data-fav="${esc(x.id)}" title="${FAV[x.id]?'Na Mojej liście – kliknij, żeby usunąć':'Dodaj do Mojej listy'}" aria-label="Moja lista">${I('bookmark')}</button>`;
@@ -395,16 +429,15 @@ const pietroTxt=x=>x.floor==null?'piętro ?':x.floor===0?'parter':x.floor+'. pi�
 const djTxt=x=>{const s=ofStops(x),t=s.find(o=>o.c!=='pl')||s[0];if(!t)return 'daleko od tramwaju i SKM';
  return `${t.k} ${t.t[3]?'':'≈'}${Math.max(1,Math.round(t.t[0]/80))} min pieszo${t.c==='pl'?' (planowana)':''}`};
 const ofKlasy=x=>[disOf(x)?'disl':'',x.in_limit===false||x.active===false?'over':'',DET===x.id?'sel':''].join(' ');
-// jedna linia sygnału: 👎 z powodem → zniknęło → pierwsza uwaga (czerwona) → „warte obejrzenia” (zielona)
-function ofSig(x){const d=disOf(x),u=ofUwagi(x).find(c=>c[0]==='uw');
+// sygnał: 👎 z powodem → zniknęło → „warte obejrzenia” (zielone) i pod nim poważna uwaga albo „odpuść” (czerwone); drobna uwaga (szara) tylko, gdy nie ma nic innego
+function ofSig(x){const d=disOf(x),uw=ofUwagi(x),u=uw.find(c=>c[0]==='uw'),l=uw.find(c=>c[0]==='lg'),w=x.review&&VD(x.review.verdict)==='w';
  return d?`<div class="sig mu">Nie dla nas${d.why?': '+esc(d.why):''}</div>`
   :x.active===false?`<div class="sig mu">Zniknęło z oferty${x.gone_date?' '+fmtD(x.gone_date):''} ${soldTxt(x)}</div>`
-  :u?`<div class="sig warn">${esc(cap(plain(u[1])))}</div>`
-  :x.review&&VD(x.review.verdict)==='w'?'<div class="sig good">Claude: warte obejrzenia</div>':''}
+  :(w?'<div class="sig good">Claude: warte obejrzenia</div>':'')+(u?`<div class="sig warn">${esc(cap(plain(u[1])))}</div>`:x.review&&VD(x.review.verdict)==='o'?'<div class="sig warn">Claude: odpuść</div>':!w&&l?`<div class="sig mu">${esc(cap(plain(l[1])))}</div>`:'')}
 // o – dodatki z miejsca wywołania: {fav:wpis z Mojej listy, chg:zmiana od dodania, extra:html (np. zmiana ceny)}
 function oferta(x,lvl,o){o=o||{};const id=esc(x.id),a=x.area||x.size,pr=isInw(x)?x.netto:x.price;
- const fakty=`${a?a.toLocaleString('pl-PL',{maximumFractionDigits:1}):'?'} m² · ${x.rooms??'?'} pok. · ${pietroTxt(x)}`;
- const adrL=`${ofAdr(x)}${x.district?`<span>, ${esc(x.district)}</span>`:''}`;
+ const fakty=`${a?a.toLocaleString('pl-PL',{maximumFractionDigits:1}):'?'} m²${x.rooms==null?'':` · ${x.rooms} pok.`} · ${pietroTxt(x)}`;
+ const adrL=adrHtml(x);
  const meta=(o.extra?`<div class="sig">${o.extra}</div>`:'')+(o.fav?`<div class="sig mu">dodane ${fmtD(o.fav.added)}${o.chg!=null&&Math.abs(o.chg)>=1e-4?` · <span class="${o.chg<0?'down':'up'}">${pct(o.chg)}</span>`:''}${o.fav.note?' · jest notatka':''}</div>`:'');
  const at=`data-of="${id}" data-open="${id}" tabindex="0" role="button" aria-label="${esc(plain(ofAdr(x)))} – szczegóły"`;
  const img=ofImg(x,0),none=`<div class="none">${I('building')}<span>${x.kind==='p'?esc(x.investment||'inwestycja'):'brak zdjęć'}</span></div>`;
@@ -422,27 +455,36 @@ const detAkcje=x=>{const f=FAV[x.id],d=DIS[x.id]||disOf(x),w=WN[x.id];return `<d
  ${isNew(x)||isCheaper(x)?`<button class="btn" data-seen="${esc(x.id)}">${I('check')}Przejrzane</button>`:''}
  ${x.kind==='w'&&x.key?`<button class="btn" data-hide="${esc(x.key)}" title="Ukryj ogłoszenie">${I('x')}Ukryj</button>`:''}
  ${ofUrl(x)?`<a class="btn" href="${uu(ofUrl(x))}" target="_blank" rel="noopener">Ogłoszenie ↗</a>`:''}</div>`};
-function ofDet(x){const p=x.parts||{},k=x.koszt,f=FAV[x.id],a=x.area||x.size,ph=(x.photos||[]).slice(0,3),r=x.ratio?Math.round((x.ratio-1)*100):null;
+// dlaczego ocena różni się od sumy składników (limity i kary liczy Python: budzet_cap, dojazd, położenie, werdykt)
+function ocenaTxt(x){if(x.score==null)return '';const s=Math.round(Object.values(x.parts0||x.parts||{}).reduce((a,b)=>a+b,0)),b=x.score0??x.score,d=b-s;
+ const v=x.review?VD(x.review.verdict):'',c=v==='w'?b-5:b,uw=ofUwagi(x).map(u=>u[1]),st=x.strefa?' '+x.strefa:'';let o='';
+ if(d>=2)o=v==='w'?'Resztę dodaje werdykt Claude „warte obejrzenia”.':'';
+ else if(d<=-2&&b<100){const lim=c===35&&uw.some(n=>/^ponad budżet/i.test(n))?`Koszt przekracza budżet strefy${st} o ponad 5%, dlatego ocena to najwyżej 35`:c===50&&uw.some(n=>/^na granicy budżetu/i.test(n))?`Koszt przekracza budżet strefy${st}, dlatego ocena to najwyżej 50`:'';
+  o=lim?lim+(v==='w'?' (+5 za werdykt „warte obejrzenia”).':'.'):b===40&&v==='o'?'Werdykt Claude to „odpuść”, dlatego ocena to najwyżej 40.':'Ocenę obniżają uwagi poniżej (dojazd, niepewne położenie, stan albo werdykt).'}
+ const w=x.score-b;if(w)o+=` Po Waszych decyzjach (wnętrze, parter): ${x.score} pkt.`;
+ return o?`<p class="note2">${o.startsWith(' ')?'':`Składniki dają razem ${s} pkt. `}${o.trim()}</p>`:''}
+function ofDet(x){const p=x.parts||{},k=x.koszt,f=FAV[x.id],a=x.area||x.size,ph=(x.photos||[]).slice(0,4),r=x.ratio?Math.round((x.ratio-1)*100):null;
  const gal=ph.length?`<div class="gal n${ph.length}">${ph.map((u,i)=>`<a href="${uu(ofUrl(x))}" target="_blank" rel="noopener">${ofImg(x,i)}</a>`).join('')}</div>`:'';
- const fakty=[`${a?a.toLocaleString('pl-PL',{maximumFractionDigits:1}):'?'} m²`,`${x.rooms??'?'} pok.`,pietroTxt(x)+(x.floors?' z '+x.floors:''),ofRok(x),x.rent?`czynsz ${fmt(x.rent)} zł`:''].filter(Boolean).join(' · ');
+ const fakty=[`${a?a.toLocaleString('pl-PL',{maximumFractionDigits:1}):'?'} m²`,x.rooms==null?'liczba pokoi nieznana':`${x.rooms} pok.`,pietroTxt(x)+(x.floors?' z '+x.floors:''),ofRok(x),x.rent?`czynsz ${fmt(x.rent)} zł`:''].filter(Boolean).join(' · ');
  const bars=Object.keys(PMAX).filter(n=>n in p).map(n=>{const v=p[n],m=PMAX[n];return `<span>${cap(PNAZ[n])}</span><span class="pbar"><i class="${v<0?'neg':''}" style="width:${Math.min(100,Math.abs(v)/m*100)}%"></i></span><span class="v">${v}/${m}</span>`}).join('');
  const st=ofStops(x).slice(0,3).map(s=>`<div class="li">${I(s.i)}<span class="dj"><span class="${s.c}">${walkTxt(s.t)}</span> pieszo · ${esc(s.k+(s.n?' '+s.n:''))}${s.c==='pl'?' <span class="m">(planowana)</span>':''}</span></div>`).join('');
  const z=x.zycie?`<div class="li">${I('shop')}<span>${zycieTxt(x.zycie)}</span></div>`:'';
- const uw=ofUwagi(x).map(([c,t])=>`<div class="li ${c==='uw'?'warn':c==='dn'?'good':''}">${I(c==='uw'?'alert':c==='dn'?'check':'dot')}<span>${esc(cap(plain(t)))}</span></div>`).join('');
+ const uw=ofUwagi(x).map(([c,t])=>`<div class="li ${c==='uw'?'warn':c==='dn'?'good':''}">${I(c==='uw'?'alert':c==='dn'?'check':'dot')}<span class="${c==='lg'?'m':''}">${esc(cap(plain(t)))}</span></div>`).join('');
  const pl=ofAtuty(x).map(([,t,pk])=>`<div class="li">${I('check')}<span>${esc(cap(plain(t)))}${pk?` <span class="m">+${pk} pkt</span>`:''}</span></div>`).join('');
  const src=x.kind==='w'?(x.sources||[]).map(s=>`<a href="${uu(s.url)}" target="_blank" rel="noopener">${esc(s.source)}</a> · ${fmt(s.price)} zł${s.seller?' · '+esc(String(s.seller).slice(0,30)):''}`).join('<br>')
   :`<a href="${uu(x.url)}" target="_blank" rel="noopener">strona lokalu</a>${x.dev_url?` · <a href="${uu(x.dev_url)}" target="_blank" rel="noopener">strona inwestycji</a>`:''}${x.history_url?` · <a href="${uu(x.history_url)}" target="_blank" rel="noopener">historia ceny (deweloperuch)</a>`:''}`;
  const hist=x.history&&x.history.length>1?`${spark(x.history)} <span class="mut">${x.history.map(h=>fmtD(h[0])+': '+fmt(h[1])).slice(-4).join(' → ')}</span>`:'<span class="mut">Bez zmian ceny.</span>';
- return `<div class="dbar"><button class="icb" data-close title="Zamknij (Esc)"><svg class="i close" aria-hidden="true"><use href="#i-x"/></svg><svg class="i back" aria-hidden="true"><use href="#i-chev"/></svg></button>
+ const ix=DETL.indexOf(x.id),nav=ix>=0&&DETL.length>1?`<div class="dnav"><button class="icb" data-krok="-1" ${ix?'':'disabled'} title="Poprzednia (←)" aria-label="Poprzednia oferta">${I('chev')}</button><span>${ix+1} z ${DETL.length}</span><button class="icb" data-krok="1" ${ix<DETL.length-1?'':'disabled'} title="Następna (→)" aria-label="Następna oferta"><svg class="i nx" aria-hidden="true"><use href="#i-chev"/></svg></button></div>`:'';
+ return `<div class="dbar"><button class="icb" data-close title="Zamknij (Esc)" aria-label="Zamknij">${I('x')}</button>${nav}
   <a class="icb" href="#o=${encodeURIComponent(x.id)}" data-link="${esc(x.id)}" title="Skopiuj link do tej oferty">${I('link')}</a></div>${gal}
  <div class="dh"><div class="l1"><span class="pr">${ofCena(x)}</span>${scTxt(x)}</div>
-  <div class="ad">${ofAdr(x)}${x.district?`<span>, ${esc(x.district)}</span>`:''}${x.strefa?`<span title="${STREFA_T[x.strefa]}"> · strefa ${x.strefa}</span>`:''}</div>
+  <div class="ad">${adrHtml(x)}${x.strefa?`<span title="${STREFA_T[x.strefa]}"> · strefa ${x.strefa}</span>`:''}</div>
   <div class="fa">${fakty}</div><div class="tt">${ofTytul(x)}</div></div>
  ${detAkcje(x)}
  <div class="sec"><h3>Pieniądze</h3><div class="nums"><div>Koszt całkowity<b>${k?fmt(k.total)+' zł':'?'}</b></div><div>Rata miesięcznie<b>${x.rata!=null?fmt(x.rata)+' zł':'–'}</b></div>
   <div>Cena za m²<b>${fmt(isInw(x)?x.ppmn:x.ppm)} zł</b></div><div>Na tle dzielnicy<b class="${r!=null&&r<=-5?'down':r!=null&&r>=15?'up':''}">${r==null?'–':(r>0?'+':'')+r+'%'}</b></div></div>
-  <p class="note2">${k?cap(kosztTip(k))+'.':''}${isInw(x)?` Brutto ${fmt(x.price)} zł.`:''} Rata: wkład ${fmt(K.wk)} zł, ${K.pr}%, ${K.la} lat.</p></div>
- <div class="sec"><h3>Ocena <span>${x.score??'–'} na 100 pkt</span></h3>${bars?`<div class="bars">${bars}</div>`:'<span class="mut">Brak rozbicia.</span>'}</div>
+  <p class="note2">${k?cap(kosztTip(k))+'.':''}${isInw(x)?` Brutto ${fmt(x.price)} zł.`:''} Rata: wkład ${fmt(K.wk)} zł, ${K.pr.toLocaleString('pl-PL')}%, ${K.la} lat.</p></div>
+ <div class="sec"><h3>Ocena <span>${x.score??'–'} na 100 pkt</span></h3>${bars?`<div class="bars">${bars}</div>`:'<span class="mut">Brak rozbicia.</span>'}${bars?ocenaTxt(x):''}</div>
  <div class="sec"><h3>Dojazd i okolica</h3>${st||'<p>Daleko od tramwaju i SKM.</p>'}${z}</div>
  ${uw||pl?`<div class="sec"><h3>Uwagi i plusy</h3>${uw}${pl}</div>`:''}
  ${x.review?`<div class="sec"><h3>Ocena Claude <span>${fmtD(x.review.date)}</span></h3><p><span class="vd ${VD(x.review.verdict)}">${esc(cap(x.review.verdict||'ocena'))}.</span> ${esc(x.review.text||'')}</p></div>`:''}
@@ -450,20 +492,30 @@ function ofDet(x){const p=x.parts||{},k=x.koszt,f=FAV[x.id],a=x.area||x.size,ph=
   ${x.active===false?`<p style="margin-top:6px"><b>Zniknęło z oferty</b>${x.gone_date?' '+fmtD(x.gone_date):''} ${soldTxt(x)}</p>`:''}</div>
  <div class="sec"><h3>Źródła</h3><div class="srcs">${src}</div></div>
  <div class="sec"><h3>Nasza notatka</h3>${f?`<textarea class="note" data-note="${esc(x.id)}" rows="3" placeholder="np. obejrzane, zadzwonić w poniedziałek…">${esc(f.note||'')}</textarea>`:'<p class="mut">Dodaj ofertę do Mojej listy („Na listę”), żeby zapisać notatkę.</p>'}</div>`}
-let DET=null;
-function openDet(id,keep){const x=ofFind(id),el=$('det');if(!x){if(keep)closeDet();return false}DET=x.id;const sc=keep?el.scrollTop:0;
+// DETL – oferty z listy, z której otwarto szczegóły (‹ 3 z 7 ›). Otwarcie dodaje wpis w historii, więc „wstecz” w telefonie zamyka szczegóły.
+let DET=null,DETL=[];try{history.scrollRestoration='manual'}catch(e){}   // inaczej „wstecz” przewija listę do miejsca sprzed otwarcia
+function openDet(id,keep,bezWpisu){const byl=DET;const x=ofFind(id),el=$('det');if(!x){if(keep)closeDet();return false}DET=x.id;const sc=keep?el.scrollTop:0;
  el.innerHTML=ofDet(x);el.hidden=false;el.scrollTop=sc;document.body.classList.add('det-open');if(!keep&&typeof MAP!=='undefined'&&MAP)setTimeout(()=>MAP.invalidateSize(),0);
  document.querySelectorAll('.of[data-of]').forEach(c=>c.classList.toggle('sel',c.dataset.of===x.id));
- if(!keep){history.replaceState(null,'','#o='+encodeURIComponent(x.id));const b=el.querySelector('[data-close]');if(b)b.focus({preventScroll:true})}return true}
+ if(!keep){const u='#o='+encodeURIComponent(x.id);if(byl||bezWpisu)history.replaceState(history.state,'',u);else history.pushState({det:1},'',u);const b=el.querySelector('[data-close]');if(b)b.focus({preventScroll:true})}return true}
 function closeDet(){if(!DET)return;const id=DET;DET=null;$('det').hidden=true;document.body.classList.remove('det-open');if(MAP)setTimeout(()=>MAP.invalidateSize(),0);
- document.querySelectorAll('.of.sel').forEach(c=>c.classList.remove('sel'));history.replaceState(null,'','#'+LS.get('tab','best'));
- const c=document.querySelector(`.of[data-of="${CSS.escape(id)}"]`);if(c)c.focus({preventScroll:true})}
+ document.querySelectorAll('.of.sel').forEach(c=>c.classList.remove('sel'));
+ if(history.state&&history.state.det&&location.hash.startsWith('#o='))history.back();else history.replaceState(null,'','#'+LS.get('tab','best'));
+ const c=document.querySelector(`.of[data-of="${CSS.escape(id)}"]`);if(c){c.focus({preventScroll:true});c.scrollIntoView({block:'nearest'})}}
+// przejście do innej zakładki przy otwartych szczegółach: najpierw je zamknij (cofnij wpis), potem przełącz
+function przejdz(v){if(DET&&history.state&&history.state.det)addEventListener('popstate',()=>setTimeout(()=>show(v),0),{once:true});else{closeDet();show(v);return}closeDet()}
 document.addEventListener('click',e=>{if(e.target.closest('[data-close]')){e.preventDefault();closeDet();return}
- if(e.target.closest('button,a,textarea,input,select,summary,label'))return;const c=e.target.closest('[data-open]');if(!c)return;e.preventDefault();openDet(c.dataset.open)});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&DET){closeDet();return}
- if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('[data-open]')){e.preventDefault();openDet(e.target.dataset.open)}});
+ if(e.target.closest('button,a,textarea,input,select,summary,label'))return;const c=e.target.closest('[data-open]');if(!c)return;e.preventDefault();otworz(c)});
+function otworz(c){const l=c.closest('#news')||c.closest('#today')||c.closest('.oflist');DETL=l?[...new Set([...l.querySelectorAll('[data-open]')].map(k=>k.dataset.open))]:[];openDet(c.dataset.open)}
+function krok(n){const id=DETL[DETL.indexOf(DET)+n];if(!DET||!DETL.includes(DET)||!id||!openDet(id))return;
+ const b=$('det').querySelector(`[data-krok="${n}"]:not(:disabled)`)||$('det').querySelector('[data-krok]:not(:disabled)');if(b)b.focus({preventScroll:true});
+ const c=document.querySelector(`.view:not([hidden]) .of[data-of="${CSS.escape(id)}"]`);if(c)c.scrollIntoView({block:'nearest'})}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-krok]');if(b)krok(+b.dataset.krok)});
+document.addEventListener('keydown',e=>{if($('powod').open)return;if(e.key==='Escape'&&DET){closeDet();return}
+ if(DET&&(e.key==='ArrowLeft'||e.key==='ArrowRight')&&!e.altKey&&!e.metaKey&&!e.ctrlKey&&!e.target.closest('input,textarea,select,#map')){e.preventDefault();krok(e.key==='ArrowLeft'?-1:1);return}
+ if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('[data-open]')){e.preventDefault();otworz(e.target)}});
 document.addEventListener('click',e=>{const a=e.target.closest('[data-link]');if(!a)return;e.preventDefault();const u=location.href.split('#')[0]+'#o='+encodeURIComponent(a.dataset.link);
- history.replaceState(null,'',u);if(navigator.clipboard)navigator.clipboard.writeText(u).then(()=>{a.classList.add('ok');a.title='Skopiowano link'},()=>{})});
+ history.replaceState(history.state,'',u);if(navigator.clipboard)navigator.clipboard.writeText(u).then(()=>{a.classList.add('ok');a.title='Skopiowano link'},()=>{})});
 document.addEventListener('input',e=>{const t=e.target.closest('textarea[data-note]');if(!t||!FAV[t.dataset.note])return;FAV[t.dataset.note].note=t.value;LS.set('fav',FAV)});
 const FAVX={};   // oferty z Mojej listy, których nie ma już w aktywnych (zniknięte lokale deweloperów)
 const ofFind=id=>ALL().find(y=>y.id===id)||FAVX[id]||null;
@@ -489,12 +541,25 @@ const isNew=x=>x&&x.id&&x.score!=null&&!(x.id in SEEN);
 const isCheaper=x=>x&&x.id&&(x.id in SEEN)&&SEEN[x.id]&&x.price&&x.price<SEEN[x.id];
 const newBadge=x=>isNew(x)?`<span class="newb" data-seen="${esc(x.id)}" title="Nowe od Twojej ostatniej wizyty – kliknij, żeby oznaczyć jako przejrzane">NOWE</span>`
  :isCheaper(x)?`<span class="newb cheap" data-seen="${esc(x.id)}" title="Taniej niż przy Twojej ostatniej wizycie (było ${fmt(SEEN[x.id])} zł) – kliknij, żeby oznaczyć jako przejrzane">TANIEJ</span>`:'';
+// zmień i pozwól cofnąć: zapamiętuje poprzednie wartości tylko tych wpisów, które zmieniła funkcja f
+const STAN={seen:()=>SEEN,dislike:()=>DIS,wtHidden:()=>HID,parter:()=>PA,fav:()=>FAV,favInv:()=>FAVI,wnetrze:()=>WN};let _toT=null;
+function zCofnij(txt,f){const kop=o=>JSON.parse(JSON.stringify(o)),przed={};Object.keys(STAN).forEach(n=>przed[n]=kop(STAN[n]()));const lv=LS.get('lastVisit',null);
+ f();const zm=[];Object.keys(STAN).forEach(n=>{const po=STAN[n](),pr=przed[n];new Set([...Object.keys(po),...Object.keys(pr)]).forEach(k=>{if(JSON.stringify(po[k])!==JSON.stringify(pr[k]))zm.push([n,k,pr[k]])})});
+ const t=$('toast'),zam=()=>{clearTimeout(_toT);t.hidden=true};if(!zm.length)return;t.firstElementChild.textContent=txt;t.hidden=false;clearTimeout(_toT);_toT=setTimeout(zam,8000);
+ t.querySelector('button').onclick=()=>{zam();zm.forEach(([n,k,v])=>{if(v===undefined)delete STAN[n]()[k];else STAN[n]()[k]=v});new Set(zm.map(z=>z[0])).forEach(n=>LS.set(n,STAN[n]()));
+  if(LS.get('lastVisit',null)!==lv)LS.set('lastVisit',lv);applyWn();recalc();renderAll()}}
+// okno „dlaczego nie dla nas”: gotowe powody + własny tekst; Anuluj/Esc → null
+const POWODY=['za drogo','za daleko','sypialnia','ciemne','słaby układ','brzydkie wnętrze','za mały balkon','ruchliwa ulica'];
+function pytajPowod(tyt){return new Promise(ok=>{const d=$('powod'),i=d.querySelector('input'),ch=d.querySelector('.pchips'),lst=()=>i.value.split(',').map(s=>s.trim()).filter(Boolean);
+ $('powodT').textContent=tyt;i.value='';const rys=()=>ch.innerHTML=POWODY.map(p=>`<button type="button" class="btn ${lst().includes(p)?'on':''}" aria-pressed="${lst().includes(p)}">${p}</button>`).join('');rys();i.oninput=rys;
+ ch.onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=b.textContent,l=lst();i.value=(l.includes(p)?l.filter(s=>s!==p):l.concat(p)).join(', ');rys()};
+ d.querySelector('[data-anuluj]').onclick=()=>d.close('');d.returnValue='';d.onclose=()=>ok(d.returnValue==='ok'?i.value.trim():null);d.showModal()})}
 const markSeen=ids=>{ids.forEach(id=>{const x=ALL().find(y=>y.id===id);if(x)SEEN[id]=x.price});LS.set('seen',SEEN)};
-document.addEventListener('click',e=>{const b=e.target.closest('[data-seen]');if(!b)return;e.preventDefault();markSeen([b.dataset.seen]);renderAll()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-seen]');if(!b)return;e.preventDefault();zCofnij('Oznaczono jako przejrzane',()=>markSeen([b.dataset.seen]));renderAll()});
 // podsumowanie ostatniego pobrania z rynku wtórnego: ile ogłoszeń, ile nowych, ile już znanych, ile odpadło i dlaczego
 const rsHtml=()=>{const r=D.runStats;if(!r||!r.total)return '';const od=r.odrz.reduce((a,b)=>a+b[1],0);
  const kn=r.znane.map(z=>`<li><a href="${uu(z.url)}" target="_blank">${esc(z.adr)}</a> · ${z.area?z.area.toFixed(0)+' m² · ':''}${z.price?fmt(z.price)+' zł · ':''}<span class="mut">znane od ${fmtD(z.od)}</span></li>`).join('');
- return `<details class="rs"><summary><b>Pobranie ${fmtD(r.day)}:</b> skrypt znalazł ${r.total} ogłoszeń z rynku wtórnego → <b>${r.nowe} nowych w raporcie</b> (z nich w Twoim limicie: ${W.filter(x=>x.first_seen===r.day&&x.in_limit).length}, reszta tylko w listach), ${r.znane.length} już znanych (ponownie wystawione lub z innego portalu), ${od} odpadło na kryteriach <span class="mut">(szczegóły)</span></summary>
+ return `<details class="rs"><summary><b>Pobranie ${fmtD(r.day)}:</b> ogłoszenia z rynku wtórnego: ${r.total}, nowe: <b>${r.nowe}</b> (w limicie ${W.filter(x=>x.first_seen===r.day&&x.in_limit).length}), już znane: ${r.znane.length}, odpadło: ${od}</summary>
  <div class="mut" style="margin:4px 0 0 14px">Odpadło: ${r.odrz.map(([w,n])=>`${esc(w)} – ${n}`).join(' · ')||'nic'}</div>
  ${kn?`<div style="margin:4px 0 0 14px"><span class="mut">Już znane (liczone od pierwszego pojawienia się, więc nie są „nowe”):</span><ul>${kn}</ul></div>`:''}</details>`};
 function renderNews(){const nw=watched().filter(isNew),ch=watched().filter(isCheaper),box=$('news');
@@ -512,17 +577,17 @@ function renderNews(){const nw=watched().filter(isNew),ch=watched().filter(isChe
   return `<div class="nwday"><h4>${k==='c'?'Taniej niż przy Twojej ostatniej wizycie':k.slice(1)===D.today?'Nowe dziś':'Dodane '+dl(k.slice(1))+' – jeszcze nieprzejrzane'} <span class="mut">${arr.length}</span> <button class="nwDay" data-k="${k}" title="Oznacz te oferty jako przejrzane">Przejrzane</button></h4><div class="oflist">${show.map(li).join('')}</div>${arr.length>show.length?`<p class="mut" style="margin:4px 0">+ ${arr.length-show.length} więcej</p>`:''}</div>`};
  const body=keys.map(sec).join('');
  const dzis=lim.some(x=>isNew(x)&&x.first_seen===D.today),poza=all.length-lim.length;
- box.innerHTML=`<h3>${lim.length} do przejrzenia</h3><p class="mut" style="margin:0 0 6px">Oferty w Twoim limicie, których jeszcze nie oznaczyłeś jako przejrzane${lim.length?` (${lim.filter(isNew).length} nowe${lim.some(isCheaper)?`, ${lim.filter(isCheaper).length} taniej`:''})`:''}. `+
+ box.innerHTML=`<h3>${lim.length} do przejrzenia</h3><p class="mut" style="margin:0 0 6px">Oferty w limicie, jeszcze nieprzejrzane${lim.some(isCheaper)?` (nowe: ${lim.filter(isNew).length}, taniej: ${lim.filter(isCheaper).length})`:''}. `+
   `${dzis?'':'<b>Dziś nie doszło nic nowego w limicie</b> – poniżej starsze, nieprzejrzane. '}${poza?`Poza limitem: ${poza} (widać je w zakładkach). `:''}${lv?'Ostatnia wizyta '+fmtD(lv)+'.':''}</p>`+
   rsHtml()+(lim.length?body+(hidden||NEWALL?`<p><a href="#" id="nwMore">${NEWALL?'zwiń':`pokaż wszystkie (jeszcze ${hidden})`}</a></p>`:''):'<p class="mut">Żadna nie mieści się w limicie.</p>')+
   `<div class="nwfoot"><button id="nwSeen">${I('check')}Wszystkie przejrzane</button><button id="nwOnly" class="${NEWONLY?'on':''}">${NEWONLY?'Pokaż wszystko':'Tylko nowe w zakładkach'}</button><button id="nwDisAll">${I('thumb-down')}Wszystkie nowe – nie dla nas</button>
   <span class="mut">Oferty zostają tu, dopóki nie oznaczysz ich jako przejrzane.</span></div>`;
  $('nwOnly').onclick=()=>{NEWONLY=!NEWONLY;renderAll()};
  const mo=$('nwMore');if(mo)mo.onclick=e=>{e.preventDefault();NEWALL=!NEWALL;renderNews()};
- box.querySelectorAll('.nwDay').forEach(b=>b.onclick=()=>{markSeen(G[b.dataset.k].map(x=>x.id));renderAll()});
- $('nwSeen').onclick=()=>{markSeen(all.map(x=>x.id));LS.set('lastVisit',D.today);NEWONLY=false;renderAll()}
- $('nwDisAll').onclick=()=>{const why=prompt(`Oznaczyć wszystkie ${all.length} nowe oferty jako „nie podoba mi się”? Powód (opcjonalnie):`,'');if(why===null)return;
-  all.forEach(x=>{if(!DIS[x.id])DIS[x.id]={date:D.today,why:why.trim()}});LS.set('dislike',DIS);markSeen(all.map(x=>x.id));LS.set('lastVisit',D.today);NEWONLY=false;renderAll()}}
+ box.querySelectorAll('.nwDay').forEach(b=>b.onclick=()=>{zCofnij('Oznaczono jako przejrzane: '+G[b.dataset.k].length,()=>markSeen(G[b.dataset.k].map(x=>x.id)));renderAll()});
+ $('nwSeen').onclick=()=>{zCofnij('Oznaczono jako przejrzane: '+all.length,()=>{markSeen(all.map(x=>x.id));LS.set('lastVisit',D.today)});NEWONLY=false;renderAll()}
+ $('nwDisAll').onclick=async()=>{const why=await pytajPowod(`Wszystkie nowe (${all.length}) – nie dla nas?`);if(why===null)return;
+  zCofnij('Nie dla nas: '+all.length,()=>{all.forEach(x=>{if(!DIS[x.id])DIS[x.id]={date:D.today,why}});LS.set('dislike',DIS);markSeen(all.map(x=>x.id));LS.set('lastVisit',D.today)});NEWONLY=false;renderAll()}}
 // 👎 nie podoba mi się: DIS[id] = {date, why}; id oferty ('p:…'/'w:…') albo całej inwestycji ('inv:Nazwa')
 let DIS=LS.get('dislike',{});
 // migracja: oferta z rynku wtórnego mogła wcześniej mieć inne id (inne ogłoszenie z tej samej grupy) –
@@ -550,35 +615,37 @@ function applyWn(){W.forEach(x=>{if(x.score0===undefined){x.score0=x.score;x.kos
   x.score=Math.max(0,sc);x.koszt=Object.assign({},x.koszt0,{remont:r,total:t1});x.parts=Object.assign({},x.parts0,{wnetrze:x.score-sb})}})}
 applyWn();recalc();
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pa]');if(!b)return;const id=b.dataset.pa,v=b.dataset.pv;
- if(PA[id]&&PA[id].v===v)delete PA[id];else PA[id]={v,date:D.today};
- LS.set('parter',PA);applyWn();recalc();if(v==='nie'&&PA[id])closeDet();renderAll()});
+ const ust=()=>{if(PA[id]&&PA[id].v===v)delete PA[id];else PA[id]={v,date:D.today};LS.set('parter',PA)};
+ zCofnij(PA[id]&&PA[id].v===v?'Zdjęto decyzję o parterze':v==='nie'?'Ukryto ofertę (parter)':'Oznaczono: parter OK',ust);
+ applyWn();recalc();if(v==='nie'&&PA[id])closeDet();renderAll()});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-wn]');if(!b)return;const id=b.dataset.wn,cur=WN[id]?WN[id].v:null;
- const nx=WNO[(WNO.indexOf(cur)+1)%WNO.length];if(nx)WN[id]={v:nx,date:D.today};else delete WN[id];
- LS.set('wnetrze',WN);applyWn();recalc();renderAll()});
+ const nx=WNO[(WNO.indexOf(cur)+1)%WNO.length];zCofnij('Wnętrze: '+(nx?WNT[nx]:'bez oceny'),()=>{if(nx)WN[id]={v:nx,date:D.today};else delete WN[id];LS.set('wnetrze',WN)});
+ applyWn();recalc();renderAll()});
 const disOf=x=>x&&(DIS[x.id]||(x.investment&&DIS['inv:'+x.investment])||(x.name&&x.available!=null&&DIS['inv:'+x.name])||(x.same_as&&DIS[x.same_as.id]))||null;
 const disBtn=(id,x)=>{const d=DIS[id],inh=!d&&disOf(x);return `<button class="ib dis ${d||inh?'on':''}" data-dis="${esc(id)}" title="${d?'Nie podoba mi się'+(d.why?': '+esc(d.why):'')+' – kliknij, żeby cofnąć':inh?'Nie podoba mi się cała inwestycja'+(inh.why?': '+esc(inh.why):''):'Nie podoba mi się – przesuń na koniec listy'}">${I('thumb-down')}</button>${(d||inh)&&(d||inh).why?`<div class="why">${esc((d||inh).why)}</div>`:''}`};
 const favBtn=x=>newBadge(x)+`<button class="ib ${FAV[x.id]?'on':''}" data-fav="${x.id}" title="Moja lista">${I('bookmark')}</button>`+(x.id?disBtn(x.id,x):'')+wnBtn(x);
-document.addEventListener('click',e=>{const b=e.target.closest('[data-dis]');if(!b)return;const id=b.dataset.dis;
- if(DIS[id])delete DIS[id];else{const why=prompt('Co Ci się nie podoba? (opcjonalnie – np. „sypialnia”, „ciemne”, „za mały balkon”)','');if(why===null)return;DIS[id]={date:D.today,why:why.trim()};if(!id.startsWith('inv:'))markSeen([id])}
- LS.set('dislike',DIS);renderAll()});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-dis]');if(!b)return;const id=b.dataset.dis;
+ if(DIS[id])zCofnij('Zdjęto oznaczenie „nie dla nas”',()=>{delete DIS[id];LS.set('dislike',DIS)});else{const why=await pytajPowod('Co Wam się nie podoba?');if(why===null)return;
+  zCofnij('Oznaczono: nie dla nas',()=>{DIS[id]={date:D.today,why};LS.set('dislike',DIS);if(!id.startsWith('inv:'))markSeen([id])})}
+ renderAll()});
 // wiersze z 👎 – wyszarzone (po każdym renderowaniu tabel)
 const markDis=()=>document.querySelectorAll('tbody tr').forEach(tr=>{const b=tr.querySelector('.ib.dis.on');tr.classList.toggle('disl',!!b);tr.classList.toggle('isnew',!!tr.querySelector('.newb'))});
 let _mdT=null;new MutationObserver(()=>{clearTimeout(_mdT);_mdT=setTimeout(markDis,0)}).observe(document.body,{childList:true,subtree:true});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-fav]');if(!b)return;const id=b.dataset.fav,x=ALL().find(y=>y.id===id);
- if(FAV[id])delete FAV[id];else FAV[id]={added:D.today,price:x?x.price:null,note:''};LS.set('fav',FAV);renderAll()});
+ zCofnij(FAV[id]?'Usunięto z Mojej listy':'Dodano do Mojej listy',()=>{if(FAV[id])delete FAV[id];else FAV[id]={added:D.today,price:x?x.price:null,note:''};LS.set('fav',FAV)});renderAll()});
 // inwestycje: ulubione (favInv) i notatki (invNote) – osobno, żeby notatka została po zdjęciu gwiazdki
 let FAVI=LS.get('favInv',{}), INOTE=LS.get('invNote',{});
 const favInvBtn=n=>`<button class="ib ${FAVI[n]?'on':''}" data-favinv="${esc(n)}" title="Moja lista">${I('bookmark')}</button>`;
 const invNoteBox=n=>`<textarea class="note" data-invnote="${esc(n)}" rows="2" placeholder="np. dzwoniłem, promocja do…">${esc(INOTE[n]||'')}</textarea>`;
 document.addEventListener('click',e=>{const b=e.target.closest('[data-favinv]');if(!b)return;const n=b.dataset.favinv;
- if(FAVI[n])delete FAVI[n];else FAVI[n]={added:D.today};LS.set('favInv',FAVI);renderAll()});
+ zCofnij(FAVI[n]?'Usunięto z Mojej listy':'Dodano do Mojej listy',()=>{if(FAVI[n])delete FAVI[n];else FAVI[n]={added:D.today};LS.set('favInv',FAVI)});renderAll()});
 document.addEventListener('input',e=>{const t=e.target.closest('textarea[data-invnote]');if(!t)return;const n=t.dataset.invnote;
  if(t.value)INOTE[n]=t.value;else delete INOTE[n];LS.set('invNote',INOTE);
  document.querySelectorAll('textarea[data-invnote]').forEach(o=>{if(o!==t&&o.dataset.invnote===n)o.value=t.value})});
 
 // ---------- nagłówek
 const C=D.crit,CI=D.critInw||C,WC=D.wtCfg||{};
-$('meta').textContent=`${fmtD(D.today)}${D.lastRun?', pobrano '+D.lastRun.slice(11,16):''} · śledzone: ${devRows.length} od deweloperów, ${inwRows.length} apartamentów, ${wtAct.length} z rynku wtórnego`;
+$('meta').innerHTML=`${fmtD(D.today)}${D.lastRun?', pobrano '+esc(D.lastRun.slice(11,16)):''}<span class="dsk"> · śledzone: ${devRows.length} od deweloperów, ${inwRows.length} apartamentów, ${wtAct.length} z rynku wtórnego</span>`;
 $('critText').innerHTML=`<b>Mieszkania:</b> od ${C.metraz_min} m², od ${C.pietro_min}. piętra, do ${fmt(C.limit_zl_m2)} zł/m² i ${fmt(C.cena_max)} zł; śledzone też do ${fmt(C.obserwuj_do_zl_m2)} zł/m² i ${fmt(C.obserwuj_do_ceny)} zł (wyszarzone). `+
  `<b>Apartamenty inwestycyjne:</b> od ${CI.metraz_min} m², do ${fmt(CI.limit_zl_m2)} zł/m² i ${fmt(CI.cena_max)} zł ${CI.limit_netto?'netto':'brutto'}. `+
  (WC.cena_max?`<b>Rynek wtórny:</b> do ${fmt(WC.cena_max)} zł i ${fmt(WC.limit_zl_m2)} zł/m²${WC.wyjatek_zl_m2?` (Dolny Taras: do ${fmt(WC.wyjatek_zl_m2.limit_zl_m2)} zł/m² od ${WC.wyjatek_zl_m2.pietro_min}. piętra, gdy koszt całkowity do ${fmt(WC.wyjatek_zl_m2.koszt_max)} zł)`:''}, od ${WC.metraz_min} m², ${WC.pietro_min>0?'od '+WC.pietro_min+'. piętra':'parter tylko z prywatnością (zwykły parter: −'+((WC.parter||{}).kara_pkt??15)+' pkt i poza limitem, do Waszej decyzji „Parter OK / nie”)'}, budynki od ${WC.rok_min} r., min. 2 pokoje. `:'')+
@@ -591,7 +658,7 @@ function renderToday(){const y=new Date(Date.parse(D.today+'T12:00:00Z')-864e5).
  const zm=(a,b,d)=>` <span class="${b<a?'down':'up'}">${fmt(a)} → ${fmt(b)} (${pct(b/a-1)})</span>`;
  const pChg=P.filter(r=>r.last&&since(r.last.d)).map(r=>oferta(r,'K',{extra:zm(r.last.prev,r.last.p)}));
  const wDrop=W.filter(x=>x.active&&x.drop&&since(x.drop.date)&&x.drop.now<x.drop.prev).map(x=>oferta(x,'K',{extra:zm(x.drop.prev,x.drop.now)}));
- const rev=W.filter(x=>x.active&&x.review&&since(x.review.date)&&!isNew(x)).sort((a,b)=>(b.score??0)-(a.score??0)).map(x=>oferta(x,'K',{extra:` <span class="sub">Claude: ${esc(x.review.verdict||'')}</span>`}));
+ const rev=W.filter(x=>x.active&&x.review&&since(x.review.date)&&!isNew(x)).sort((a,b)=>(b.score??0)-(a.score??0)).map(x=>oferta(x,'K',{extra:VD(x.review.verdict)?'':` <span class="sub">Claude: ${esc(x.review.verdict||'')}</span>`}));
  const gone=D.flats.filter(r=>!r.active&&since(r.gone_date)).map(r=>`<li>${esc(r.investment)} – ${esc(r.name)} · ${fmt(r.price)} zł</li>`).concat(W.filter(x=>!x.active&&since(x.gone_date)).map(x=>`<li><a href="${uu(x.url)}" target="_blank" rel="noopener">${esc(x.street||x.title)}</a>${x.district?', '+esc(x.district):''} · ${fmt(x.price)} zł</li>`));
  const n=pChg.length+wDrop.length+rev.length+gone.length;
  $('today').innerHTML=`<details class="today card"><summary>Inne zmiany od wczoraj <span class="mut">(${n}: zmiany cen, obniżki, oceny Claude, zniknięte)</span></summary>`+
@@ -648,6 +715,16 @@ function sorter(tbId,def,defDir,render){sortState[tbId]={k:def,d:defDir};documen
 const doSort=(a,tbId)=>{const {k,d}=sortState[tbId];if(NEWONLY&&tbId!=='tb-invs')a=a.filter(x=>isNew(x)||isCheaper(x));return a.sort((x,y)=>{const dx=disOf(x)?1:0,dy=disOf(y)?1:0;if(dx!==dy)return dx-dy;const p=x[k],q=y[k];if(p==null)return 1;if(q==null)return -1;return(typeof p==='string'?p.localeCompare(q,'pl'):p-q)*d})};
 const rataCell=x=>`<td class="n" title="${kosztTip(x.koszt)}">${x.rata!=null?fmt(x.rata):'–'}</td>`;
 
+// ---------- jedna karta na inwestycję: zostaje pierwszy lokal wg sortowania, reszta pod „i N innych lokali”
+let GRB=null;   // „Wszystkie oferty”: pokazana cała ta inwestycja
+function grupuj(v,wl){const n={},ile={};if(!wl)return [v,()=>undefined];v.forEach(x=>{if(x.kind==='p')ile[x.investment]=(ile[x.investment]||0)+1});
+ const o=v.filter(x=>x.kind!=='p'||!n[x.investment]&&(n[x.investment]=1));
+ return [o,x=>x.kind==='p'&&ile[x.investment]>1?{extra:`<button type="button" class="lnk" data-grp="${esc(x.investment)}">i ${ile[x.investment]-1} ${ile[x.investment]===2?'inny lokal':'innych lokali'} w tej inwestycji</button>`}:undefined]}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-grp]');if(!b)return;const n=b.dataset.grp;
+ if(b.closest('#tb-dev')){$('dInv').value=n;PAGE.dev=40;renderDev()}else{GRB=n;PAGE.best=40;renderBest()}
+ const f=document.querySelector('.view:not([hidden]) .flt');if(f)f.scrollIntoView({block:'center'})});
+const ofert=n=>n===1?'1 oferta':(n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?n+' oferty':n+' ofert');
+
 // ---------- wszystkie oferty
 function renderBest(){const ry=$('bRyn').value,pk=$('bPok').value,inw=$('bInw').checked;
  const lim=$('bLim').checked,dj=+$('bDj').value||0,q=$('bQ').value;
@@ -655,7 +732,9 @@ function renderBest(){const ry=$('bRyn').value,pk=$('bPok').value,inw=$('bInw').
  v=v.filter(x=>(!lim||x.in_limit)&&(!dj||Math.min(x.dist,x.pkm?x.pkm[0]:1e9)<=dj)&&qHit(x,(x.title||'')+' '+(x.street||'')+' '+(x.district||'')+' '+(x.investment||''),q));
  const bm=+$('bMin').value;$('bMinV').textContent=bm;
  const ad=$('bAdd').value;v=v.filter(x=>addOk(x,ad)&&(x.score??0)>=bm&&(!ry||x.kind===ry)&&(!pk||(pk==='2'?x.rooms===2:(x.rooms||0)>=3)));
- v=doSort(v,'tb-best');$('bCount').textContent=v.length+' ofert';ofList($('tb-best'),v,'P','best')}
+ const st=$('bStr').value;v=v.filter(x=>(!st||x.strefa===st)&&(!GRB||x.kind==='p'&&x.investment===GRB));
+ $('bInv').hidden=!GRB;$('bInv').textContent=GRB?GRB+' ✕':'';
+ v=doSort(v,'tb-best');const [g,o]=grupuj(v,$('bGr').checked&&!GRB);$('bCount').textContent=ofert(v.length)+(g.length<v.length?`, ${g.length} na liście`:'');ofList($('tb-best'),g,'P','best',o);filtryStan()}
 
 // ---------- deweloperzy / apartamenty
 // wyszukiwanie bez wielkości liter i polskich znaków: „kolodzieja” znajdzie „Kołodzieja”
@@ -664,9 +743,9 @@ const nq=t=>String(t||'').toLowerCase().replace(/ł/g,'l').normalize('NFD').repl
 const qHit=(x,hay,raw)=>{raw=String(raw||'').trim();if(!raw)return true;const urls=(x.sources||[]).map(s=>s.url||'').join(' ');
  const num=(raw.match(/ogl(\d{5,})/i)||raw.match(/-(ID[0-9A-Za-z]{4,})/)||raw.match(/^(\d{6,})$/)||[])[1];
  return num?urls.includes(num):nq(hay+' '+urls).includes(nq(raw))};
-function renderDev(){const q=nq($('dQ').value),inv=$('dInv').value,pk=$('dPok').value,lim=$('dLim').checked,gym=$('dGym').checked;
- let v=devRows.filter(r=>(!lim||r.in_limit)&&(!gym||r.gym)&&(!inv||r.investment===inv)&&(!pk||String(r.rooms)===pk)&&(!q||nq(r.investment+' '+r.name).includes(q)));
- v=doSort(v,'tb-dev');$('dCount').textContent=v.length+' mieszkań';ofList($('tb-dev'),v,'P','dev')}
+function renderDev(){const st=$('dStr').value,q=nq($('dQ').value),inv=$('dInv').value,pk=$('dPok').value,lim=$('dLim').checked,gym=$('dGym').checked;
+ let v=devRows.filter(r=>(!lim||r.in_limit)&&(!st||r.strefa===st)&&(!gym||r.gym)&&(!inv||r.investment===inv)&&(!pk||String(r.rooms)===pk)&&(!q||nq(r.investment+' '+r.name).includes(q)));
+ v=doSort(v,'tb-dev');const [g,o]=grupuj(v,$('dGr').checked&&!inv);$('dCount').textContent=ofert(v.length)+(g.length<v.length?`, ${g.length} na liście`:'');ofList($('tb-dev'),g,'P','dev',o);filtryStan()}
 function renderInw(){const inv=$('aInv').value,lim=$('aLim').checked;
  let v=inwRows.filter(r=>(!lim||r.in_limit)&&(!inv||r.investment===inv));v=doSort(v,'tb-inw');$('aCount').textContent=v.length+' lokali';ofList($('tb-inw'),v,'P','inw')}
 function fillSel(id,vals){vals.forEach(i=>{const o=document.createElement('option');o.value=o.textContent=i;$(id).appendChild(o)})}
@@ -687,20 +766,22 @@ function renderInvs(){IVL.forEach(i=>i.fav=FAVI[i.name]?1:0);const ty=$('iTyp').
  const v=doSort(IVL.filter(i=>!ty||(ty==='i')===(i.typ==='inwestycyjny')),'tb-invs');$('iCount').textContent=v.length+' inwestycji';
  $('tb-invs').innerHTML=v.map(i=>{const host=i.dev_url?new URL(i.dev_url).hostname.replace(/^www\./,''):'';
   const sold=i.soldpct==null?'<span class="mut">?</span>':`<span class="prog"><i style="width:${Math.max(0,Math.min(100,i.soldpct*100)).toFixed(0)}%"></i></span>${Math.round(i.soldpct*100)}%`;
-  return `<tr><td>${favInvBtn(i.name)}${disBtn('inv:'+i.name,i)}</td><td class="inv"><a href="#" data-inv="${esc(i.name)}" data-typ="${i.typ}">${esc(i.name)}</a>${i.typ==='inwestycyjny'?' <span class="chip inw">inwestycyjny</span>':''}<div class="am">${i.gym?'<span class="chip gym">siłownia</span> ':''}<span class="mut">${esc(i.amenities||'bez szczególnych udogodnień')}</span></div></td>
-  <td class="n"><b>${i.available}</b> / ${i.total??'?'}</td><td>${sold}</td><td class="n">${i.reserved||'–'}</td><td class="n">${i.in_limit||'–'}</td><td class="n">${i.best!=null?scBadge({score:i.best}):'–'}</td>
-  <td class="n">${i.min_price?fmt(i.min_price)+' zł':'–'}</td><td class="n">${fmt(i.min_ppm)}${i.min_ppm_net?`<span class="net">netto ${fmt(i.min_ppm_net)}</span>`:''}</td><td>${(i.oddanie||'').slice(0,7)}</td>
-  <td class="n">${i.chg30||'–'}</td><td>${i.dev_url?`<a href="${uu(i.dev_url)}" target="_blank">${host}</a>`:'–'}</td><td>${invNoteBox(i.name)}</td></tr>`}).join('');
+  return `<tr><td class="akc">${favInvBtn(i.name)}${disBtn('inv:'+i.name,i)}</td><td class="inv"><a href="#" data-inv="${esc(i.name)}" data-typ="${i.typ}">${esc(i.name)}</a>${i.typ==='inwestycyjny'?' <span class="chip inw">inwestycyjny</span>':''}<div class="am">${i.gym?'<span class="chip gym">siłownia</span> ':''}<span class="mut">${esc(i.amenities||'bez szczególnych udogodnień')}</span></div></td>
+  <td class="n" data-l="Dostępne"><b>${i.available}</b> / ${i.total??'?'}</td><td data-l="Sprzedane">${sold}</td><td class="n" data-l="Rezerwacje">${i.reserved||'–'}</td><td class="n" data-l="W kryteriach">${i.in_limit||'–'}</td><td class="n" data-l="Najlepsza ocena">${i.best!=null?scBadge({score:i.best}):'–'}</td>
+  <td class="n" data-l="Najtańsze">${i.min_price?fmt(i.min_price)+' zł':'–'}</td><td class="n" data-l="Od zł/m²">${fmt(i.min_ppm)}${i.min_ppm_net?`<span class="net">netto ${fmt(i.min_ppm_net)}</span>`:''}</td><td data-l="Oddanie">${(i.oddanie||'').slice(0,7)||'–'}</td>
+  <td class="n" data-l="Zmiany cen">${i.chg30||'–'}</td><td class="cala" data-l="Deweloper">${i.dev_url?`<a href="${uu(i.dev_url)}" target="_blank">${host}</a>`:'–'}</td><td class="cala">${invNoteBox(i.name)}</td></tr>`}).join('');
  document.querySelectorAll('#tb-invs a[data-inv]').forEach(a=>a.onclick=e=>{e.preventDefault();const inw=a.dataset.typ==='inwestycyjny';
-  if(inw){$('aInv').value=a.dataset.inv;$('aLim').checked=false;renderInw();show('inw')}else{$('dInv').value=a.dataset.inv;$('dLim').checked=false;renderDev();show('dev')}})}
+  pokazInw(a.dataset.inv,inw)})}
+// lokale jednej inwestycji: pozostałe filtry wyczyszczone, żeby lista nie była pusta
+function pokazInw(n,inw){if(inw){$('aInv').value=n;$('aLim').checked=false;PAGE.inw=40;renderInw()}else{['dQ','dStr','dPok'].forEach(i=>$(i).value='');$('dGym').checked=false;$('dInv').value=n;$('dLim').checked=false;PAGE.dev=40;renderDev()}przejdz(inw?'inw':'dev')}
 
 // ---------- rynek wtórny
 fillSel('wDist',[...new Set(wtAct.map(v=>v.district).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pl')));
-function renderWt(){const q=$('wQ').value,dd=$('wDist').value,mn=+$('wMin').value,_w=($('wMinV').textContent=mn),dj=+$('wDj').value||0,lim=$('wLim').checked,ad=$('wAdd').value,hid=$('wHid').checked,gym=$('wGym').checked,tar=$('wTar').checked,par=$('wPar').checked;
- let v=wtAct.filter(x=>x.score>=mn&&(!gym||x.atuty.some(a=>a.t.includes('siłownia na'))) &&(!tar||x.atuty.some(a=>a.p&&a.t.startsWith('☀')))&&(!lim||x.in_limit)&&addOk(x,ad)&&(!dd||x.district===dd)&&(!dj||x.dist<=dj)&&(!hid||!ukryte(x))&&(!par||paDoSprawdzenia(x))&&qHit(x,(x.title||'')+' '+(x.street||'')+' '+(x.district||''),q));
- v=doSort(v,'tb-wt');if(par)v=v.slice().sort((a,b)=>(b.score??-1)-(a.score??-1));$('wCount').textContent=v.length+' ogłoszeń';
- ofList($('tb-wt'),v,'P','wt')}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-hide]');if(!b)return;e.preventDefault();HID[b.dataset.hide]=1;LS.set('wtHidden',HID);closeDet();renderWt();renderBest()});
+function renderWt(){const st=$('wStr').value,q=$('wQ').value,dd=$('wDist').value,mn=+$('wMin').value,_w=($('wMinV').textContent=mn),dj=+$('wDj').value||0,lim=$('wLim').checked,ad=$('wAdd').value,hid=$('wHid').checked,gym=$('wGym').checked,tar=$('wTar').checked,par=$('wPar').checked;
+ let v=wtAct.filter(x=>x.score>=mn&&(!st||x.strefa===st)&&(!gym||x.atuty.some(a=>a.t.includes('siłownia na'))) &&(!tar||x.atuty.some(a=>a.p&&a.t.startsWith('☀')))&&(!lim||x.in_limit)&&addOk(x,ad)&&(!dd||x.district===dd)&&(!dj||x.dist<=dj)&&(!hid||!ukryte(x))&&(!par||paDoSprawdzenia(x))&&qHit(x,(x.title||'')+' '+(x.street||'')+' '+(x.district||''),q));
+ v=doSort(v,'tb-wt');if(par)v=v.slice().sort((a,b)=>(b.score??-1)-(a.score??-1));$('wCount').textContent=ofert(v.length);
+ ofList($('tb-wt'),v,'P','wt');filtryStan()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-hide]');if(!b)return;e.preventDefault();zCofnij('Ukryto ogłoszenie',()=>{HID[b.dataset.hide]=1;LS.set('wtHidden',HID)});closeDet();renderWt();renderBest()});
 $('wGone').innerHTML=W.filter(x=>!x.active&&x.gone_date&&ago(x.gone_date,30)).sort((a,b)=>b.gone_date.localeCompare(a.gone_date)).slice(0,40).map(x=>`<li><span class="mut">${x.gone_date}</span> · <a href="${uu(x.url)}" target="_blank">${esc(x.title)}</a> · ${x.area.toFixed(1)} m², ostatnio ${fmt(x.price)} zł${soldTxt(x)?' · '+soldTxt(x):''}</li>`).join('')||'<li class="mut">Nic.</li>';
 
 // ---------- moja lista
@@ -718,17 +799,17 @@ $('bkFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f
  if(!o||(!o.fav&&!o.favInv&&!o.invNote)){alert('W pliku nie ma Mojej listy.');return}
  // scalanie: nic z obecnej listy nie ginie, z kopii dochodzi to, czego brakuje (notatki: pusta lokalna -> z kopii)
  const merge=(cur,inc,isNote)=>{inc=inc||{};Object.keys(inc).forEach(k=>{if(isNote){if(!cur[k])cur[k]=inc[k]}else if(!cur[k])cur[k]=inc[k];else if(!cur[k].note&&inc[k].note)cur[k].note=inc[k].note});return cur};
- const before=Object.keys(FAV).length+Object.keys(FAVI).length;
+ $('toast').hidden=true;const before=Object.keys(FAV).length+Object.keys(FAVI).length;
  FAV=merge(FAV,o.fav);FAVI=merge(FAVI,o.favInv);INOTE=merge(INOTE,o.invNote,true);HID=Object.assign(HID,o.wtHidden||{});DIS=merge(DIS,o.dislike);
  LS.set('dislike',DIS);LS.set('fav',FAV);LS.set('favInv',FAVI);LS.set('invNote',INOTE);LS.set('wtHidden',HID);
  alert(`Wczytano kopię z ${(o.zapisano||'').slice(0,10)}. Dodano pozycji: ${Object.keys(FAV).length+Object.keys(FAVI).length-before}.`);renderAll();renderFav()};
 function renderFav(){bkInfo();const fi=Object.entries(FAVI).sort((a,b)=>a[1].added.localeCompare(b[1].added));
  $('tb-favinv').innerHTML=fi.length?fi.map(([n,f])=>{const i=IVL.find(v=>v.name===n);
-  if(!i)return `<tr><td>${favInvBtn(n)}</td><td>${esc(n)} <span class="mut">· już nie śledzona</span></td><td colspan="6"></td><td>${invNoteBox(n)}</td></tr>`;
-  return `<tr><td>${favInvBtn(n)}</td><td class="inv"><a href="#" data-inv="${esc(n)}" data-typ="${i.typ}">${esc(n)}</a><div class="src">dodane ${f.added}${i.dev_url?` · <a href="${uu(i.dev_url)}" target="_blank">strona dewelopera</a>`:''}</div></td>
-  <td class="n">${i.available}</td><td class="n">${i.in_limit||'–'}</td><td class="n">${i.best!=null?scBadge({score:i.best}):'–'}</td><td class="n">${i.min_price?fmt(i.min_price)+' zł':'–'}</td><td class="n">${fmt(i.min_ppm)}</td><td>${(i.oddanie||'').slice(0,7)}</td><td>${invNoteBox(n)}</td></tr>`}).join('')
+  if(!i)return `<tr><td class="akc">${favInvBtn(n)}</td><td class="cala">${esc(n)} <span class="mut">· już nie śledzona</span></td><td colspan="6"></td><td class="cala">${invNoteBox(n)}</td></tr>`;
+  return `<tr><td class="akc">${favInvBtn(n)}</td><td class="inv"><a href="#" data-inv="${esc(n)}" data-typ="${i.typ}">${esc(n)}</a><div class="src">dodane ${f.added}${i.dev_url?` · <a href="${uu(i.dev_url)}" target="_blank">strona dewelopera</a>`:''}</div></td>
+  <td class="n" data-l="Dostępne">${i.available}</td><td class="n" data-l="W kryteriach">${i.in_limit||'–'}</td><td class="n" data-l="Najlepsza ocena">${i.best!=null?scBadge({score:i.best}):'–'}</td><td class="n" data-l="Najtańsze">${i.min_price?fmt(i.min_price)+' zł':'–'}</td><td class="n" data-l="Od zł/m²">${fmt(i.min_ppm)}</td><td data-l="Oddanie">${(i.oddanie||'').slice(0,7)||'–'}</td><td class="cala">${invNoteBox(n)}</td></tr>`}).join('')
   :'<tr><td colspan="9" class="mut">Pusto – kliknij ikonę zakładki przy inwestycji w zakładce Inwestycje.</td></tr>';
- document.querySelectorAll('#tb-favinv a[data-inv]').forEach(a=>a.onclick=e=>{e.preventDefault();if(a.dataset.typ==='inwestycyjny'){$('aInv').value=a.dataset.inv;$('aLim').checked=false;renderInw();show('inw')}else{$('dInv').value=a.dataset.inv;$('dLim').checked=false;renderDev();show('dev')}});
+ document.querySelectorAll('#tb-favinv a[data-inv]').forEach(a=>a.onclick=e=>{e.preventDefault();pokazInw(a.dataset.inv,a.dataset.typ==='inwestycyjny')});
  const items=Object.entries(FAV).map(([id,f])=>({f,x:ALL().find(y=>y.id===id)||D.flats.map(r=>Object.assign({},r,{id:'p:'+r.key,title:r.investment+' – '+r.name,area:r.size,kind:'p',gone:true})).find(y=>y.id===id)||null,id}));
  items.forEach(it=>{const x=it.x;if(x&&!ALL().includes(x))FAVX[it.id]=x;it.chg=x&&it.f.price&&x.price?x.price/it.f.price-1:null;
   it.s={score:x&&x.score,price:x&&x.price,kosztT:x&&x.koszt?x.koszt.total:null,chg:it.chg,dist:x&&x.dist,added:it.f.added}});
@@ -758,20 +839,36 @@ function renderMap(){if(typeof L==='undefined'){$('map').innerHTML='<p class="mu
    if(fo&&!FAVI[n]&&!a.some(r=>FAV[r.id]))return;
    const lim=a.filter(r=>r.in_limit),b=best(lim),c=(lim.length?lim:a).slice().sort((x,y)=>x.price-y.price)[0],inw=a[0].typ==='inwestycyjny';
    const lab=b?b.score:'–',col=b?scColor(b.score):'#8a8a85';
-   L.marker([lat,lon],{icon:L.divIcon({className:'',html:`<div style="background:${col};color:#fff;font-weight:700;font-size:11px;padding:1px 4px;border-radius:3px;border:1px solid #fff;white-space:nowrap">${lab}${inw?' inw.':''}</div>`,iconSize:[26,16],iconAnchor:[13,8]})})
+   L.marker([lat,lon],{icon:L.divIcon({className:'',html:`<div style="background:${col};color:#fff;font-weight:700;font-size:11px;padding:1px 4px;border-radius:3px;border:1px solid #fff;white-space:nowrap;width:max-content;transform:translate(-50%,-50%)">${lab}${inw?' inw.':''}</div>`,iconSize:null})})
    .bindTooltip(n).bindPopup(`<b>${esc(n)}</b>${inw?' (apartamenty inwestycyjne)':''}<br>${lim.length} z ${a.length} mieszkań w limicie · najtańsze ${fmt(c.price)} zł (${c.size.toFixed(1)} m²)`+
     (b?`<br>najlepsze: <a href="${uu(b.url)}" target="_blank">${esc(b.name)}</a> (ocena ${b.score}, ${b.size.toFixed(1)} m², ${fmt(b.price)} zł)`:'<br><span style="color:#b3412e">brak mieszkań w Twoim limicie</span>')+
     `<br>${dojazd(b||a[0])}`).addTo(LAY)})}
  if($('mWt').checked)wtAct.filter(x=>x.in_limit&&x.lat&&x.score>=mn&&!ukryte(x)&&(!fo||FAV[x.id])).forEach(x=>L.circleMarker([x.lat,x.lon],{radius:7,color:'#fff',weight:1,fillColor:scColor(x.score),fillOpacity:.9}).bindPopup(pop(x),{maxWidth:360,minWidth:260}).addTo(LAY));
  setTimeout(()=>MAP.invalidateSize(),50)}
 
+// ---------- pasek filtrów: na telefonie zwinięty pod „Filtry (N)”, „Wyczyść” przywraca ustawienia domyślne
+const FLT=[...document.querySelectorAll('.flt')];
+const fltPola=f=>[...f.querySelectorAll('select:not(.sortsel),input:not([type=search])')];
+const fltZm=i=>i.type==='checkbox'?i.checked!==i.defaultChecked:i.type==='range'?+i.value>0:i.value!=='';
+FLT.forEach(f=>{const q=f.querySelector('input[type=search]');q.insertAdjacentHTML('afterend','<button type="button" class="fbtn" aria-expanded="false">Filtry</button>');
+ f.insertAdjacentHTML('beforeend','<button type="button" class="lnk keep" data-czysc hidden>Wyczyść filtry</button>');
+ f.querySelector('.fbtn').onclick=e=>{e.currentTarget.setAttribute('aria-expanded',f.classList.toggle('open'))};
+ f.querySelector('[data-czysc]').onclick=()=>{fltPola(f).concat(q).forEach(i=>{if(i.type==='checkbox')i.checked=i.defaultChecked;else i.value=i.type==='range'?0:'';if(i.type==='range')LS.set('rng_'+i.id,0)});
+  const k=f.dataset.r;if(k==='best')GRB=null;PAGE[k]=40;({best:renderBest,dev:renderDev,wt:renderWt})[k]()}});
+function filtryStan(){FLT.forEach(f=>{const n=fltPola(f).filter(fltZm).length+(f.dataset.r==='best'&&GRB?1:0);
+ f.querySelector('.fbtn').textContent=n?`Filtry (${n})`:'Filtry';f.querySelector('[data-czysc]').hidden=!n&&!f.querySelector('input[type=search]').value})}
+$('bInv').onclick=()=>{GRB=null;PAGE.best=40;renderBest()};
+
 // ---------- zakładki
-const TABS=[['new','Nowe'],['best','Wszystkie oferty'],['wt','Rynek wtórny'],['dev','Od deweloperów'],['invs','Inwestycje'],['inw','Apartamenty inwestycyjne'],['map','Mapa'],['fav','Moja lista']];
+const TABS=[['new','Nowe'],['fav','Moja lista'],['best','Wszystkie oferty'],['wt','Rynek wtórny'],['dev','Od deweloperów'],['invs','Inwestycje'],['map','Mapa'],['inw','Apartamenty inwestycyjne']];
 $('tabs').innerHTML=TABS.map(([k,t])=>`<button data-v="${k}">${t}</button>`).join('');
-function show(v){TABS.forEach(([k])=>{$('view-'+k).hidden=k!==v;$('tabs').querySelector(`[data-v="${k}"]`).classList.toggle('on',k===v)});LS.set('tab',v);if(v==='map')renderMap();if(v==='fav')renderFav();
- $('linked').hidden=true;history.replaceState(null,'','#'+v);const t=$('tabs');if(t.getBoundingClientRect().top<0||scrollY>t.offsetTop)scrollTo(0,t.offsetTop)}
-$('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>show(b.dataset.v));
+function show(v){TABS.forEach(([k])=>{$('view-'+k).hidden=k!==v;const b=$('tabs').querySelector(`[data-v="${k}"]`);b.classList.toggle('on',k===v);if(k===v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});LS.set('tab',v);if(v==='map')renderMap();if(v==='fav')renderFav();
+ $('linked').hidden=true;history.replaceState(null,'','#'+v);const t=$('tabs'),b=t.querySelector('.on');t.scrollLeft=b.offsetLeft-(t.clientWidth-b.offsetWidth)/2;
+ // pasek jest przyklejony, więc jego miejsce liczymy od elementu nad nim
+ const g=t.previousElementSibling.getBoundingClientRect().bottom+scrollY+8;if(scrollY>g)scrollTo(0,g)}
+$('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>przejdz(b.dataset.v));
 sorter('tb-invs','in_limit',-1,renderInvs);
+$('iSort').addEventListener('input',()=>{const [k,d]=$('iSort').value.split(':');sortState['tb-invs']={k,d:+d};renderInvs()});
 // sortowanie list ofert: lista „Sortuj” (pamiętana w przeglądarce)
 const sortSel=(sel,tb,def,key,render)=>{const s=$(sel);s.value=LS.get('sort_'+sel,def);if(!s.value)s.value=def;
  const set=()=>{const [k,d]=s.value.split(':');sortState[tb]={k,d:+d}};set();s.addEventListener('input',()=>{set();LS.set('sort_'+sel,s.value);PAGE[key]=40;render()})};
@@ -780,15 +877,15 @@ sortSel('wSort','tb-wt','score:-1','wt',renderWt);sortSel('fSort','tb-fav','adde
 // suwaki „od X pkt” – pamiętane w przeglądarce, domyślnie 0 (nic nie jest ukryte)
 ['bMin','wMin','mMin'].forEach(id=>{$(id).value=LS.get('rng_'+id,0);$(id).addEventListener('input',()=>LS.set('rng_'+id,+$(id).value))});
 // zmiana filtra – lista od początku (pierwsze 40)
-['bRyn','bPok','bInw','bMin','bAdd','bLim','bDj','bQ'].forEach(id=>$(id).addEventListener('input',()=>{PAGE.best=40;renderBest()}));
-['dQ','dInv','dPok','dLim','dGym'].forEach(id=>$(id).addEventListener('input',()=>{PAGE.dev=40;renderDev()}));
+['bRyn','bStr','bGr','bPok','bInw','bMin','bAdd','bLim','bDj','bQ'].forEach(id=>$(id).addEventListener('input',()=>{PAGE.best=40;renderBest()}));
+['dQ','dStr','dGr','dInv','dPok','dLim','dGym'].forEach(id=>$(id).addEventListener('input',()=>{PAGE.dev=40;renderDev()}));
 ['aInv','aLim'].forEach(id=>$(id).addEventListener('input',()=>{PAGE.inw=40;renderInw()}));
 $('iTyp').value=LS.get('invTyp','m');$('iTyp').addEventListener('input',renderInvs);
-['wQ','wDist','wMin','wDj','wLim','wAdd','wHid','wGym','wTar','wPar'].forEach(id=>$(id).addEventListener('input',()=>{PAGE.wt=40;renderWt()}));
+['wQ','wStr','wDist','wMin','wDj','wLim','wAdd','wHid','wGym','wTar','wPar'].forEach(id=>$(id).addEventListener('input',()=>{PAGE.wt=40;renderWt()}));
 ['mDev','mWt','mMin','mTram','mFav'].forEach(id=>$(id).addEventListener('input',renderMap));
 ['kWk','kPr','kLa'].forEach(id=>$(id).addEventListener('input',()=>{K={wk:+$('kWk').value||0,pr:+$('kPr').value||0,la:+$('kLa').value||25};LS.set('kredyt',K);recalc();renderAll()}));
 function renderRataInfo(){
- $('rataInfo').innerHTML=`<b>Kolumna „Rata”</b> = miesięczna rata kredytu: wkład własny <b>${fmt(K.wk)} zł</b>, oprocentowanie <b>${K.pr}%</b>, <b>${K.la} lat</b>, raty równe. `+
+ $('rataInfo').innerHTML=`<b>Kolumna „Rata”</b> = miesięczna rata kredytu: wkład własny <b>${fmt(K.wk)} zł</b>, oprocentowanie <b>${K.pr.toLocaleString('pl-PL')}%</b>, <b>${K.la} lat</b>, raty równe. `+
   `Kwota kredytu = koszt całkowity − wkład, gdzie koszt całkowity to cena`+
   ` + na rynku wtórnym PCC ${KC.pcc_wtorny_proc??2}% i prowizja biura ${KC.prowizja_biura_proc??2}% (gdy sprzedaje biuro)`+
   ` + wykończenie ${fmt(KC.wykonczenie_zl_m2??1600)} zł/m² przy stanie deweloperskim (wszystkie mieszkania od deweloperów). Apartamenty inwestycyjne: od ceny netto. `+
@@ -797,19 +894,19 @@ function renderRataInfo(){
 function renderAll(){renderNews();renderRataInfo();kpis();renderToday();renderBest();renderDev();renderInw();renderInvs();renderWt();if(!$('view-fav').hidden)renderFav();if(!$('view-map').hidden)renderMap();markDis();if(DET)openDet(DET,1)}
 renderAll();
 // start: link do oferty (#o=…) → panel szczegółów;
-{const hs=decodeURIComponent((location.hash||'').slice(1)),nn=watched().some(x=>(isNew(x)||isCheaper(x))&&x.in_limit);
+{const st0=history.state,hs=decodeURIComponent((location.hash||'').slice(1)),nn=watched().some(x=>(isNew(x)||isCheaper(x))&&x.in_limit);
  const t0=TABS.some(t=>t[0]===hs)?hs:nn?'new':LS.get('tab','best');show(TABS.some(t=>t[0]===t0)?t0:'best');
- if(hs.startsWith('o='))openDet(hs.slice(2))}
+ if(hs.startsWith('o=')&&ofFind(hs.slice(2))){history.replaceState(st0,'');openDet(hs.slice(2),0,1)}}
 // ręczna zmiana końcówki adresu albo Wstecz/Dalej: przełącz zakładkę lub otwórz szczegóły (replaceState tego nie wywołuje)
 addEventListener('hashchange',()=>{const hs=decodeURIComponent((location.hash||'').slice(1));
- if(hs.startsWith('o=')){openDet(hs.slice(2));return}
- if(TABS.some(t=>t[0]===hs)){closeDet();show(hs)}});
+ if(hs.startsWith('o=')){openDet(hs.slice(2),0,1);return}
+ if(TABS.some(t=>t[0]===hs)){closeDet();if($('view-'+hs).hidden)show(hs)}});
 // ---------- stan źródeł
 // kropka w nagłówku: czy wszystkie źródła odpowiedziały (szczegóły w stopce)
-$('meta').insertAdjacentHTML('beforeend',` · <a href="#health" class="srcdot ${D.errors.length?'bad':'ok'}" onclick="document.getElementById('health').scrollIntoView();return false">● ${D.errors.length?'problemy ze źródłami: '+D.errors.length:'źródła OK'}</a>`);
+$('meta').insertAdjacentHTML('beforeend',` · <a href="#health" class="srcdot ${D.errors.length?'bad':'ok'}" onclick="document.getElementById('health').scrollIntoView();return false">● ${D.errors.length?'problemy<span class="dsk"> ze źródłami</span>: '+D.errors.length:'źródła OK'}</a>`);
 // teksty zależne od wersji: lokalny plik (localStorage) albo strona z logowaniem (wspólne w Supabase)
 if(ONLINE){document.querySelectorAll('.gdzieZapis').forEach(e=>e.textContent='są wspólne dla Was obojga (zapisywane na serwerze)')}
-$('health').innerHTML=`<b>Stan źródeł:</b> ostatnie pobranie ${esc(D.lastRun||'?')}. `+(D.errors.length?`<span class="err">Problemy (${D.errors.length}):</span><ul>${D.errors.map(e=>`<li class="err">${esc(e)}</li>`).join('')}</ul>`:'wszystkie źródła odpowiedziały poprawnie.')+
+$('health').innerHTML=`<b>Stan źródeł:</b> ostatnie pobranie ${D.lastRun?fmtD(D.lastRun.slice(0,10))+' '+esc(D.lastRun.slice(11,16)):'?'}. `+(D.errors.length?`<span class="err">Problemy (${D.errors.length}):</span><ul>${D.errors.map(e=>`<li class="err">${esc(e)}</li>`).join('')}</ul>`:'wszystkie źródła odpowiedziały poprawnie.')+
  ` Dane: deweloperuch.pl, strony deweloperów, dane.gov.pl, Otodom, trojmiasto.pl, OpenStreetMap; mediany transakcji: RCN przez deweloperuch.pl; ceny transakcyjne przy ofertach: Rejestr Cen Nieruchomości (geoportal.gov.pl), akty do ${mr(RCNDO)||'?'}.`;
 </script></body></html>"""
 
@@ -864,16 +961,19 @@ async function boot(session){
  const pend={};let timer=null;
  const err=t=>{const e=$$('saveErr');e.textContent=t;e.style.display=t?'block':'none'};
  // zapis wspólnych map z 3-stronnym scalaniem: zmiany drugiej osoby zapisane w międzyczasie nie giną
- async function flush(){clearTimeout(timer);timer=null;const ks=Object.keys(pend);ks.forEach(k=>delete pend[k]);
-  for(const k of ks){const scope=k[0]==='w'?'wspolne':uid,key=k.slice(2);let val=S[k];
-   if(k[0]==='w'&&val&&typeof val==='object'&&!Array.isArray(val)){
+ // BASE = to, co ta strona miała przy ostatnim zapisie (bez wpisów drugiej osoby – inaczej kolejny zapis uznałby je za skasowane tutaj);
+ // zapisy idą jeden po drugim, żeby zmiana zrobiona w trakcie wysyłania nie zginęła
+ let kolej=Promise.resolve();const flush=()=>{clearTimeout(timer);timer=null;return kolej=kolej.then(zapisz,zapisz)};
+ async function zapisz(){const ks=Object.keys(pend);ks.forEach(k=>delete pend[k]);
+  for(const k of ks){const scope=k[0]==='w'?'wspolne':uid,key=k.slice(2),mine=clone(S[k]);let val=mine;
+   if(k[0]==='w'&&mine&&typeof mine==='object'&&!Array.isArray(mine)){
     const base=BASE[k]||{};const cur=await sb.from('mieszkania_stan').select('value').eq('scope',scope).eq('key',key).maybeSingle();
-    const srv=(cur.data&&cur.data.value)||{};const out=Object.assign({},srv);
-    Object.keys(val).forEach(i=>{if(JSON.stringify(val[i])!==JSON.stringify(base[i]))out[i]=val[i]});
-    Object.keys(base).forEach(i=>{if(!(i in val))delete out[i]});
-    val=out;S[k]=out}
+    if(cur.error){err('Nie zapisano zmian ('+cur.error.message+'). Sprawdź internet i odśwież stronę.');pend[k]=1;continue}
+    val=Object.assign({},(cur.data&&cur.data.value)||{});
+    Object.keys(mine).forEach(i=>{if(JSON.stringify(mine[i])!==JSON.stringify(base[i]))val[i]=mine[i]});
+    Object.keys(base).forEach(i=>{if(!(i in mine))delete val[i]})}
    const {error}=await sb.from('mieszkania_stan').upsert({scope,key,value:val,updated_at:new Date().toISOString()});
-   if(error){err('Nie zapisano zmian ('+error.message+'). Sprawdź internet i odśwież stronę.');pend[k]=1}else{BASE[k]=clone(val);err('')}}}
+   if(error){err('Nie zapisano zmian ('+error.message+'). Sprawdź internet i odśwież stronę.');pend[k]=1}else{BASE[k]=mine;err('')}}}
  window.__LS={get(k,d){const sk=SH.has(k)?'w:'+k:ME.has(k)?'u:'+k:null;if(sk)return clone(S[sk])??d;try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},
   set(k,v){const sk=SH.has(k)?'w:'+k:ME.has(k)?'u:'+k:null;if(!sk){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}return}
    S[sk]=clone(v);pend[sk]=1;clearTimeout(timer);timer=setTimeout(flush,600)}};
@@ -902,7 +1002,7 @@ LOGIN_CSS = ("body.locked .wrap{display:none}.lgf{display:flex;gap:8px;flex-wrap
              ".lgf[hidden]{display:none}.lgf input{flex:1;min-width:180px;padding:9px;border:1px solid var(--line);"
              "border-radius:8px;background:var(--card);color:var(--ink);font:inherit}.lgf button{padding:9px 14px;border:0;"
              "border-radius:8px;background:var(--acc);color:var(--bg);font:inherit;cursor:pointer}#saveErr{display:none;position:fixed;"
-             "left:12px;right:12px;bottom:12px;padding:10px 14px;border-radius:8px;background:#b3412e;color:#fff;z-index:9999}")
+             "left:12px;right:12px;bottom:12px;padding:10px 14px;border-radius:8px;background:#b3412e;color:#fff;z-index:9999}#saveErr[style*=block]~#toast{bottom:96px}")
 
 
 def write_web(path, supa_url, supa_key):
