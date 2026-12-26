@@ -71,6 +71,27 @@ class Ranking(unittest.TestCase):
         self.assertGreater(wrzeszcz["score"], niepolomicka["score"])
         self.assertGreater(wrzeszcz["score"], lostowice["score"])
 
+    def test_wykonczenie_przy_ofercie_dewelopera(self):
+        opis = "Gotowe do odbioru. Kupujesz bezpośrednio od dewelopera – 0% prowizji i brak podatku PCC."
+        r = ocen(oferta(year=2026, descr=opis))
+        self.assertEqual(r["koszt"]["wykonczenie"], 50 * KC.get("wykonczenie_zl_m2", 1600))
+        self.assertEqual(r["koszt"]["pcc"], 0)
+        self.assertTrue(any("szacunkowo" in n for n in r["notes"]))
+        for stan in ("Mieszkanie wykończone pod klucz.", "W pełni umeblowane.", "Gotowe do zamieszkania."):
+            self.assertEqual(ocen(oferta(year=2026, descr=opis + " " + stan))["koszt"]["wykonczenie"], 0, stan)
+        self.assertGreater(ocen(oferta(year=2026, descr=opis + " Możliwość wykończenia pod klucz."))["koszt"]["wykonczenie"], 0)
+
+    def test_zero_prowizji_z_drugiej_reki_to_nie_deweloper(self):
+        r = ocen(oferta(year=2006, seller="Agencja X", descr="0% prowizji. Osiedle znanego dewelopera, zadbane."))
+        self.assertGreater(r["koszt"]["pcc"], 0)
+        self.assertEqual(r["koszt"]["prowizja"], 0)
+        self.assertEqual(r["koszt"]["wykonczenie"], 0)
+        self.assertFalse(any("oferta dewelopera" in n for n in r["notes"]))
+
+    def test_development_w_nazwie_sprzedawcy_tylko_przy_nowym_budynku(self):
+        self.assertFalse(ocena.od_dewelopera("", "Harmony Development sp. z o.o.", 2005))
+        self.assertTrue(ocena.od_dewelopera("", "Tree Development sp. z o.o.", ocena.dt.date.today().year))
+
     def test_sama_pkm_nie_spelnia_warunku_dojazdu(self):
         r = ocen(oferta(district="Ujeścisko-Łostowice", price=600000, lat=54.3100 + 200 * M, lon=18.6300))
         self.assertLessEqual(r["parts"]["dojazd"], ocena.PKM_PKT[0])

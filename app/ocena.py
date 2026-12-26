@@ -228,10 +228,30 @@ def score_pierwotny(r, info, median, stops, today, kc):
                 tram=t["tram"], kolej=t["kolej"], pkm=t["pkm"], budowa=t["budowa"], strefa=sl, atuty=at, koszt=k, notes=notes, zycie=z)
 
 
-def stan_deweloperski(text):
+def od_dewelopera(text, seller=None, year=None):
+    """Sprzedaż od dewelopera (bez PCC). Samo „0% prowizji” nie wystarcza – tak reklamują się też agencje
+    sprzedające mieszkania z drugiej ręki, a wtedy kupujący płaci PCC. Nazwa sprzedawcy („… Development”)
+    liczy się tylko przy nowym budynku, bo noszą ją też agencje."""
+    t = (text or "").lower()
+    return bool(re.search(r"(bez|brak|0 ?%)( \d ?%)?( podatku)? pcc|bez prowizji i pcc|bezpośrednio od( \w+)? dewelopera", t)
+                or ((year or 0) >= dt.date.today().year - 1 and re.search(r"develop|dewelop", (seller or "").lower())))
+
+
+def bez_prowizji(text):
+    return bool(re.search(r"bez prowizji|0 ?% prowizji|prowizj\w+[^.|]{0,20} 0 ?%", (text or "").lower()))
+
+
+WYKONCZONE = (r"(?<!do )wykończon\w* (\w+ )?(pod klucz|w wysokim|w podwyższonym)|gotow\w+ do (zamieszkania|wprowadzenia)|"
+              r"w pełni (wyposażon|wykończon|umeblowan)|umeblowan|meble w cenie|sprzęt\w* agd|po remoncie")
+
+
+def stan_deweloperski(text, pierwotny=False):
+    """Czy doliczyć wykończenie. pierwotny=True (sprzedaje deweloper): tak, chyba że opis mówi, że mieszkanie jest wykończone."""
     t = (text or "").lower()
     if re.search(r"wykończon\w* pod klucz|w pełni wykończon|gotowe do zamieszkania|umeblowan", t):
         return False
+    if re.search(r"rozpoczęci\w+ prac wykończeniowych", t) or (pierwotny and not re.search(WYKONCZONE, t)):
+        return True
     # „podwyższony standard wykończenia: tynk, szpachlowanie, malowanie raz na biało…” to też stan deweloperski
     return bool(re.search(r"stan(ie|u)? deweloperski|do wykończenia|surow|standard(zie)? wykończenia|"
                           r"szpachl|tynkiem gipsowym|jednokrotnie malujemy", t))

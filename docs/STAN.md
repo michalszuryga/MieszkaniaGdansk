@@ -268,6 +268,12 @@ Dokument przekazania dla nowych czatów i agentów. Czytaj po `AGENTS.md` i `REA
   z ostrzeżeniem, gdy przed obniżką cena wzrosła. „Akcje deweloperów”: ręczna lista `config.json` → `promocje`,
   po terminie znika sama.
 
+- **2026-12-26 (koszt ofert dewelopera z Otodom/trojmiasto.pl)** – `ocena.od_dewelopera`, `ocena.stan_deweloperski(…, pierwotny)`:
+  - sprzedaje deweloper, a opis nie mówi, że mieszkanie jest wykończone → doliczane wykończenie (1600 zł/m²) i uwaga
+    „wykończenie doliczone szacunkowo – sprawdź stan w ogłoszeniu”;
+  - samo „0% prowizji” nie oznacza już dewelopera (tak reklamują się agencje z rynku wtórnego) → doliczane PCC 2%;
+  - „Development” w nazwie sprzedawcy liczy się tylko przy budynku z ostatnich dwóch lat. Testy: `tests/test_ocena.py`.
+
 ## Otwarte sprawy (kolejność = priorytet)
 
 0. **Parter (21.12):** zmiana w raporcie (przyciski, filtr) trafi online dopiero po „Run workflow” na GitHubie
@@ -307,7 +313,8 @@ Dokument przekazania dla nowych czatów i agentów. Czytaj po `AGENTS.md` i `REA
 
 9. **deweloperuch pokazuje nieaktualne lokale (26.12):** Osiedle Warszawska poprawione (`potwierdz`). Do zrobienia:
    sprawdzić pozostałe inwestycje z deweloperucha na stronach deweloperów, także Javorovą II, Wiszące Ogrody
-   i Pas Startowy bud. C.
+   i Pas Startowy bud. C. Potwierdzony kolejny przypadek: Srebrniki VII, B41 – u nas dostępne, u dewelopera (pbgorski.pl)
+   zarezerwowane; wolne jest tylko B55.
 10. **Orunia Park:** gdy ruszy sprzedaż (napis w nagłówku raportu, „sprawdź” w zakładce Inwestycje) – dodać
    do śledzonych i usunąć z `czekamy_na_sprzedaz`.
 

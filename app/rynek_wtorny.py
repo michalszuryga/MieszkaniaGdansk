@@ -814,12 +814,12 @@ def score(r, c, medians, stops, kc):
                  r"(miejsc\w* postojow\w*|garaż\w*)[^.|]{0,60}(dodatkowo|za dopłatą|dodatkowo płatn|dostępne za|w cenie \d)", low):
         has_parking = False
     extras_val = (40000 if has_parking and ("w cenie" in low or "cena obejmuje" in low or r["source"] == "otodom") else 0)
-    od_dewelopera = bool(re.search(r"bez (podatku )?pcc|0 ?% prowizji|bez prowizji.*dewelop|bezpośrednio od dewelopera", low))
+    od_dewelopera = ocena.od_dewelopera(low, r["seller"], r["year"])
     # cena netto, do której trzeba doliczyć 23% VAT (apartamenty inwestycyjne / lokale usługowe)
     plus_vat = bool(re.search(r"doliczy\w*\s+(\w+\s+){0,2}23\s?%\s?vat|\+\s?23\s?%\s?vat|\+\s?vat\b|cen\w* netto", low))
     price = round(r["price"] * 1.23) if plus_vat else r["price"]
     k = ocena.koszt(price, r["area"], "pierwotny" if (od_dewelopera or plus_vat) else "wtorny", kc, seller=r["seller"],
-                    stan_deweloperski=ocena.stan_deweloperski(low), bez_prowizji="bez prowizji" in low)
+                    stan_deweloperski=ocena.stan_deweloperski(low, od_dewelopera), bez_prowizji=ocena.bez_prowizji(low))
     med = medians.get(norm_district(r["district"])) or medians.get("_gdansk")
     parts, notes = {}, []
     if plus_vat:
@@ -864,6 +864,8 @@ def score(r, c, medians, stops, kc):
         notes.append("do remontu")
     if od_dewelopera:
         notes.append("oferta dewelopera / cesja")
+        if k["wykonczenie"] and not ocena.stan_deweloperski(low):
+            notes.append("wykończenie doliczone szacunkowo – sprawdź stan w ogłoszeniu")
     elif k["prowizja"]:
         notes.append("możliwa prowizja")
     total = round(max(0, min(100, sum(parts.values()) - pen)))
