@@ -263,6 +263,11 @@ Dokument przekazania dla nowych czatów i agentów. Czytaj po `AGENTS.md` i `REA
     ramka w zakładce Inwestycje; gdy fraza zniknie – jednorazowe powiadomienie na Macu
     (mail tylko, gdy zmianę wykryje komputer z SMTP) i stały napis w nagłówku raportu. Test: `tests/test_zapowiedzi.py`.
 
+- **2026-12-26 (zakładka Promocje)** – „Obniżki cen”: oferty (deweloperzy bez apartamentów inwestycyjnych + wtórny),
+  których ostatnia zmiana ceny to spadek ≥ 1% w ostatnich 60 dniach; liczone w przeglądarce (`obnizka` w `dashboard.py`),
+  z ostrzeżeniem, gdy przed obniżką cena wzrosła. „Akcje deweloperów”: ręczna lista `config.json` → `promocje`,
+  po terminie znika sama.
+
 ## Otwarte sprawy (kolejność = priorytet)
 
 0. **Parter (21.12):** zmiana w raporcie (przyciski, filtr) trafi online dopiero po „Run workflow” na GitHubie

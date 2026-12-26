@@ -700,7 +700,7 @@ def main(argv):
         errors = json.loads(last[1] or "[]")
     extra = dict(wnetrze=dict(cfg.get("wnetrze", {}), kwota_pelne=ocena.KWOTA_PELNE), kredyt=cfg.get("kredyt", {}), mediany=cfg.get("mediany_dzielnic", {}),
                  stops=rynek_wtorny.load_stops(), info=cfg.get("inwestycje_info", {}),
-                 zapowiedzi=zapowiedzi_view(con, cfg),
+                 zapowiedzi=zapowiedzi_view(con, cfg), promocje=cfg.get("promocje", {}),
                  lastRun=last[0] if last else None, rcnInw=rcn_inw, rcnDo=rcn_do,
                  runStats=rynek_wtorny.run_stats(con, cfg, view) if wt_cfg.get("wlaczony") else None)
     html_path = dashboard.write(rows, crit, today, errors, os.path.join(DATA, "raport.html"), invs,

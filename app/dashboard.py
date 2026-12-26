@@ -212,7 +212,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{ou
  <label class="rng">Pokaż oferty od <input type="range" id="bMin" min="0" max="100" step="5" value="0"> <b id="bMinV">0</b> pkt</label>
  <label><input type="checkbox" id="bInw"> pokaż apartamenty inwestycyjne</label><label title="Z każdej inwestycji tylko pierwszy lokal wg wybranego sortowania"><input type="checkbox" id="bGr" checked> po jednym lokalu z inwestycji</label>
  <button type="button" class="chipx" id="bInv" hidden></button><label class="mut keep">Sortuj: <select id="bSort" class="sortsel"><option value="score:-1">ocena</option><option value="price:1">cena – od najniższej</option><option value="kosztT:1">koszt całkowity</option><option value="ppm:1">zł/m²</option><option value="dist:1">dojazd</option><option value="area:-1">metraż – od największego</option><option value="atp:-1">atuty</option><option value="since:-1">najnowsze</option></select></label><span class="mut keep" id="bCount"></span></div><div class="oflist" id="tb-best"></div>
-<details class="crit" style="margin-top:28px"><summary>Jak liczymy ocenę 0–100</summary><div class="mut">Ocena 0–100 jest liczona tak samo dla obu rynków. <b>Strefa</b>: A – Dolny Taras (Wrzeszcz, Oliwa, Przymorze, Zaspa, Żabianka, Strzyża, Śródmieście, Aniołki, Siedlce) +10 pkt i budżet 800 tys.; B – do 850 m pieszo (≈11 min) do tramwaju/SKM albo budowanego tramwaju +5 i budżet 720 tys.; C – reszta, w tym sama planowana PKM, budżet 650 tys. Koszt całkowity ponad budżet strefy – ocena najwyżej 50, ponad budżet +5% – najwyżej 35. <b>Cena</b> (35): kwota (20 – pełne do 650 tys. kosztu całkowitego, zero przy budżecie strefy) + zł/m² na tle mediany ofert z budynków od 2000 r. w dzielnicy (15). <b>Dojazd</b> (30) – prawdziwa droga piesza z OpenStreetMap (80 m ≈ 1 min; „≈” = szacunek z linii prostej × 1,3): tramwaj/SKM do 6 min (500 m) = 30, do 11 min (850 m) = 24, do 15 min (1,2 km) = 15; budowany tramwaj 26 / 20 / 12; planowana PKM Południe 18 / 14 / 9 i nie spełnia warunku dojazdu. Dalej niż 15 min od tramwaju/SKM: sama PKM – najwyżej 65, inaczej najwyżej 40, a dalej niż ok. 20 min (1,6 km) – najwyżej 25. Wielkość (15), wiek budynku (10), dodatki (10: parking, komórka, balkon; winda przyjęta jako standard). <b>Atuty</b> (−3…10, zielone): siłownia na osiedlu +4 (plenerowa +1), taras/balkon/loggia od 8 m² +3, od 15 m² +5, czynsz do 8 zł/m² lub bez czynszu +4, do 10 zł/m² +2, „niski czynsz” w opisie +1; czynsz od 17 zł/m² −3. Życie okolicy (OpenStreetMap, 1 km): sypialnia −8, spokojnie −3, żywo +3, tętniąco +6. Położenie niepewne (np. długa ulica bez numeru): najwyżej 60; werdykt „odpuść”: najwyżej 40; „warte obejrzenia”: +5.</div></details>
+<details class="crit" style="margin-top:28px"><summary>Jak liczymy ocenę 0–100</summary><div class="mut">Ocena 0–100 jest liczona tak samo dla obu rynków. <b>Strefa</b>: A – Dolny Taras (Wrzeszcz, Oliwa, Przymorze, Zaspa, Żabianka, Strzyża, Śródmieście, Aniołki, Siedlce, Brzeźno) +10 pkt i budżet 800 tys.; B – do 850 m pieszo (≈11 min) do tramwaju/SKM albo budowanego tramwaju +5 i budżet 720 tys.; C – reszta, w tym sama planowana PKM, budżet 650 tys. Koszt całkowity ponad budżet strefy – ocena najwyżej 50, ponad budżet +5% – najwyżej 35. <b>Cena</b> (35): kwota (20 – pełne do 650 tys. kosztu całkowitego, zero przy budżecie strefy) + zł/m² na tle mediany ofert z budynków od 2000 r. w dzielnicy (15). <b>Dojazd</b> (30) – prawdziwa droga piesza z OpenStreetMap (80 m ≈ 1 min; „≈” = szacunek z linii prostej × 1,3): tramwaj/SKM do 6 min (500 m) = 30, do 11 min (850 m) = 24, do 15 min (1,2 km) = 15; budowany tramwaj 26 / 20 / 12; planowana PKM Południe 18 / 14 / 9 i nie spełnia warunku dojazdu. Dalej niż 15 min od tramwaju/SKM: sama PKM – najwyżej 65, inaczej najwyżej 40, a dalej niż ok. 20 min (1,6 km) – najwyżej 25. Wielkość (15), wiek budynku (10), dodatki (10: parking, komórka, balkon; winda przyjęta jako standard). <b>Atuty</b> (−3…10, zielone): siłownia na osiedlu +4 (plenerowa +1), taras/balkon/loggia od 8 m² +3, od 15 m² +5, czynsz do 8 zł/m² lub bez czynszu +4, do 10 zł/m² +2, „niski czynsz” w opisie +1; czynsz od 17 zł/m² −3. Życie okolicy (OpenStreetMap, 1 km): sypialnia −8, spokojnie −3, żywo +3, tętniąco +6. Położenie niepewne (np. długa ulica bez numeru): najwyżej 60; werdykt „odpuść”: najwyżej 40; „warte obejrzenia”: +5.</div></details>
 </div>
 
 <div id="view-dev" class="view" hidden>
@@ -233,6 +233,16 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{ou
 <div class="bar"><select id="aInv"><option value="">Wszystkie inwestycje</option></select><label><input type="checkbox" id="aLim" checked> tylko w limicie</label><label class="mut">Sortuj: <select id="aSort" class="sortsel"><option value="score:-1">ocena</option><option value="price:1">cena – od najniższej</option><option value="kosztT:1">koszt całkowity</option><option value="ppm:1">zł/m²</option><option value="dist:1">dojazd</option><option value="area:-1">metraż – od największego</option><option value="atp:-1">atuty</option><option value="since:-1">najnowsze</option></select></label><span class="mut" id="aCount"></span></div>
 <div class="oflist" id="tb-inw"></div>
 <p class="mut">Apartamenty inwestycyjne to zwykle lokale usługowe: 23% VAT, trudniejszy kredyt (wkład 20–30%), bez ulgi mieszkaniowej. Rata liczona od ceny netto – zakłada odliczenie VAT.</p>
+</div>
+
+<div id="view-promo" class="view" hidden>
+<h2>Obniżki cen</h2>
+<p class="mut">Oferty, których ostatnia zmiana ceny to obniżka o co najmniej 1%, z ostatnich 60 dni. <a href="#akcje" id="pAkc" onclick="document.getElementById('akcjeH').scrollIntoView();return false"></a></p>
+<div class="bar"><select id="pRyn"><option value="">Rynek: oba</option><option value="p">od deweloperów</option><option value="w">wtórny</option></select><label><input type="checkbox" id="pLim" checked> tylko w limicie</label><label class="mut">Sortuj: <select id="pSort" class="sortsel"><option value="score:-1">ocena</option><option value="obnP:1">największa obniżka</option><option value="obnD:-1">najnowsza obniżka</option><option value="kosztT:1">koszt całkowity</option></select></label><span class="mut" id="pCount"></span></div>
+<div class="oflist" id="tb-promo"></div>
+<h2 id="akcjeH" style="scroll-margin-top:64px">Akcje deweloperów</h2>
+<p class="mut">Wpisywane ręcznie (np. tańszy parking). Po terminie znikają same.</p>
+<div id="akcje"></div>
 </div>
 
 <div id="view-invs" class="view" hidden>
@@ -759,6 +769,24 @@ fillSel('aInv',[...new Set(inwRows.map(r=>r.investment))].sort((a,b)=>a.localeCo
  const g=D.flats.filter(r=>!r.active&&r.gone_date&&ago(r.gone_date,90)).sort((a,b)=>b.gone_date.localeCompare(a.gone_date));
  $('dGone').innerHTML=g.map(r=>`<li><span class="mut">${r.gone_date}</span> · ${esc(r.investment)} – ${esc(r.name)} · ${r.size.toFixed(1)} m² · ostatnio ${fmt(r.price)} zł</li>`).join('')||'<li class="mut">Nic.</li>'})();
 
+// ---------- promocje: obniżki z historii cen (liczone tu) i akcje deweloperów z config.json
+const OBN_DNI=60, OBN_MIN=-0.01;
+// obniżka, jeśli to ostatnia zmiana ceny; wcz – najniższa cena sprzed podwyżki, która poprzedziła obniżkę
+function obnizka(h){const u=(h||[]).filter((x,i)=>!i||x[1]!==h[i-1][1]),n=u.length;if(n<2)return null;
+ const [d,now]=u[n-1],prev=u[n-2][1],pr=now/prev-1;if(pr>OBN_MIN||!ago(d,OBN_DNI))return null;
+ const wcz=u.slice(0,-2).filter(x=>x[1]<prev).sort((a,b)=>a[1]-b[1])[0];return {d,now,prev,pr,wcz:wcz||null}}
+P.concat(W).forEach(x=>{x.obn=obnizka(x.history);x.obnP=x.obn?x.obn.pr:null;x.obnD=x.obn?x.obn.d:null});
+const obnHtml=o=>`<s>${fmt(o.prev)}</s> → <b>${fmt(o.now)} zł</b> <span class="down">${pct(o.pr)}</span> <span class="mut">od ${fmtD(o.d)}</span>`+
+ (o.wcz?`<br><span class="up">${o.now>=o.wcz[1]?'wcześniej było taniej lub tak samo':'wcześniej cena wzrosła'}: ${fmt(o.wcz[1])} zł (${fmtD(o.wcz[0])})</span>`:'');
+const AKCJE=((D.promocje||{}).lista||[]).filter(a=>!a.do||a.do>=D.today).sort((a,b)=>(a.do||'9').localeCompare(b.do||'9'));
+$('pAkc').textContent=AKCJE.length?`Akcje deweloperów (${AKCJE.length}) są niżej ↓`:'';
+function renderPromo(){const ry=$('pRyn').value,lim=$('pLim').checked;
+ let v=devRows.concat(wtAct.filter(x=>!ukryte(x))).filter(x=>x.obn&&(!ry||x.kind===ry)&&(!lim||x.in_limit));
+ v=doSort(v,'tb-promo');$('pCount').textContent=ofert(v.length);ofList($('tb-promo'),v,'P','promo',x=>({extra:obnHtml(x.obn)}));
+ $('akcje').innerHTML=AKCJE.map(a=>{const i=(D.invs||[]).find(i=>i.name===a.sledzona);
+  return `<div class="card" style="margin-bottom:8px"><b>${esc(a.inwestycja)}</b> <span class="mut">${a.do?'do '+fmtD(a.do):'do odwołania'}</span><div>${esc(a.opis)}</div>${a.uwaga?`<div class="mut">${esc(a.uwaga)}</div>`:''}<div><a href="${uu(a.url)}" target="_blank" rel="noopener">strona promocji</a>${i?` · <a href="#" data-akc="${esc(i.name)}" data-typ="${i.typ}">pokaż mieszkania</a>`:''}</div></div>`}).join('')||'<p class="mut">Brak trwających akcji.</p>';
+ $('akcje').querySelectorAll('[data-akc]').forEach(a=>a.onclick=e=>{e.preventDefault();pokazInw(a.dataset.akc,a.dataset.typ==='inwestycyjny')})}
+
 // ---------- inwestycje
 const chg30={};P.forEach(r=>{const h=r.history;for(let i=1;i<h.length;i++)if(h[i][1]!==h[i-1][1]&&ago(h[i][0],30))chg30[r.investment]=(chg30[r.investment]||0)+1});
 const IVL=(D.invs||[]).map(v=>Object.assign(v,{soldpct:v.total?1-(v.available+v.reserved)/v.total:null,chg30:chg30[v.name]||0,
@@ -863,7 +891,7 @@ function filtryStan(){FLT.forEach(f=>{const n=fltPola(f).filter(fltZm).length+(f
 $('bInv').onclick=()=>{GRB=null;PAGE.best=40;renderBest()};
 
 // ---------- zakładki
-const TABS=[['new','Nowe'],['fav','Moja lista'],['best','Wszystkie oferty'],['wt','Rynek wtórny'],['dev','Od deweloperów'],['invs','Inwestycje'],['map','Mapa'],['inw','Apartamenty inwestycyjne']];
+const TABS=[['new','Nowe'],['promo','Promocje'],['fav','Moja lista'],['best','Wszystkie oferty'],['wt','Rynek wtórny'],['dev','Od deweloperów'],['invs','Inwestycje'],['map','Mapa'],['inw','Apartamenty inwestycyjne']];
 $('tabs').innerHTML=TABS.map(([k,t])=>`<button data-v="${k}">${t}</button>`).join('');
 function show(v){TABS.forEach(([k])=>{$('view-'+k).hidden=k!==v;const b=$('tabs').querySelector(`[data-v="${k}"]`);b.classList.toggle('on',k===v);if(k===v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});LS.set('tab',v);if(v==='map')renderMap();if(v==='fav')renderFav();
  $('linked').hidden=true;history.replaceState(null,'','#'+v);const t=$('tabs'),b=t.querySelector('.on');t.scrollLeft=b.offsetLeft-(t.clientWidth-b.offsetWidth)/2;
@@ -876,12 +904,14 @@ $('iSort').addEventListener('input',()=>{const [k,d]=$('iSort').value.split(':')
 const sortSel=(sel,tb,def,key,render)=>{const s=$(sel);s.value=LS.get('sort_'+sel,def);if(!s.value)s.value=def;
  const set=()=>{const [k,d]=s.value.split(':');sortState[tb]={k,d:+d}};set();s.addEventListener('input',()=>{set();LS.set('sort_'+sel,s.value);PAGE[key]=40;render()})};
 sortSel('bSort','tb-best','score:-1','best',renderBest);sortSel('dSort','tb-dev','score:-1','dev',renderDev);sortSel('aSort','tb-inw','score:-1','inw',renderInw);
+sortSel('pSort','tb-promo','score:-1','promo',renderPromo);
 sortSel('wSort','tb-wt','score:-1','wt',renderWt);sortSel('fSort','tb-fav','added:1','fav',renderFav);
 // suwaki „od X pkt” – pamiętane w przeglądarce, domyślnie 0 (nic nie jest ukryte)
 ['bMin','wMin','mMin'].forEach(id=>{$(id).value=LS.get('rng_'+id,0);$(id).addEventListener('input',()=>LS.set('rng_'+id,+$(id).value))});
 // zmiana filtra – lista od początku (pierwsze 40)
 ['bRyn','bStr','bGr','bPok','bInw','bMin','bAdd','bLim','bDj','bQ'].forEach(id=>$(id).addEventListener('input',()=>{PAGE.best=40;renderBest()}));
 ['dQ','dStr','dGr','dInv','dPok','dLim','dGym'].forEach(id=>$(id).addEventListener('input',()=>{PAGE.dev=40;renderDev()}));
+['pRyn','pLim'].forEach(id=>$(id).addEventListener('input',()=>{PAGE.promo=40;renderPromo()}));
 ['aInv','aLim'].forEach(id=>$(id).addEventListener('input',()=>{PAGE.inw=40;renderInw()}));
 $('iTyp').value=LS.get('invTyp','m');$('iTyp').addEventListener('input',renderInvs);
 ['wQ','wStr','wDist','wMin','wDj','wLim','wAdd','wHid','wGym','wTar','wPar'].forEach(id=>$(id).addEventListener('input',()=>{PAGE.wt=40;renderWt()}));
@@ -894,7 +924,7 @@ function renderRataInfo(){
   ` + wykończenie ${fmt(KC.wykonczenie_zl_m2??1600)} zł/m² przy stanie deweloperskim (wszystkie mieszkania od deweloperów). Apartamenty inwestycyjne: od ceny netto. `+
   `Rozbicie kosztu i raty: kliknij ofertę.`;
 }
-function renderAll(){renderNews();renderRataInfo();kpis();renderToday();renderBest();renderDev();renderInw();renderInvs();renderWt();if(!$('view-fav').hidden)renderFav();if(!$('view-map').hidden)renderMap();markDis();if(DET)openDet(DET,1)}
+function renderAll(){renderNews();renderRataInfo();kpis();renderToday();renderPromo();renderBest();renderDev();renderInw();renderInvs();renderWt();if(!$('view-fav').hidden)renderFav();if(!$('view-map').hidden)renderMap();markDis();if(DET)openDet(DET,1)}
 renderAll();
 // start: link do oferty (#o=…) → panel szczegółów;
 {const st0=history.state,hs=decodeURIComponent((location.hash||'').slice(1)),nn=watched().some(x=>(isNew(x)||isCheaper(x))&&x.in_limit);

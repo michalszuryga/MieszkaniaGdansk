@@ -142,6 +142,49 @@
     "Wiszące Ogrody": "grupa-inwestycyjna-hossa/wiszace-ogrody",
     "Pas Startowy bud. C": "robyg/pas-startowy-bud-c-gdansk"
   },
+  "promocje": {
+    "_uwaga": "Akcje deweloperów wpisywane ręcznie (zakładka Promocje): inwestycja, opis, do (RRRR-MM-DD albo null = do odwołania), url, uwaga; sledzona = nazwa z listy śledzonych. Po terminie znikają z raportu same. Obniżki cen raport liczy sam – tu tylko to, czego nie widać w cenie.",
+    "lista": [
+      {
+        "inwestycja": "Kusocińskiego bud. B",
+        "sledzona": "Kusocińskiego bud. B",
+        "opis": "Miejsce postojowe 50% taniej",
+        "uwaga": "Przy 2 pokojach dotyczy tylko miejsca na platformie parkingowej. Umowa deweloperska do 15 stycznia (portale podają 31 grudnia).",
+        "do": "2027-01-15",
+        "url": "https://www.kusocinskiego.pl/promocje/swiateczny-prezent-miejsce-postojowe-50-taniej"
+      },
+      {
+        "inwestycja": "K48",
+        "sledzona": "K48",
+        "opis": "Trzy lokale z miejscem postojowym w cenie (normalnie 50 tys. zł)",
+        "uwaga": "Najtańszy z nich, A.3.2, kosztuje z wykończeniem ok. 908 tys. zł – ponad budżet.",
+        "do": "2026-12-31",
+        "url": "https://elfekoinvest.pl/k48-ul-kolobrzeska/"
+      },
+      {
+        "inwestycja": "Murapol Panorama",
+        "opis": "Ceny do 20% niższe",
+        "uwaga": "Orunia Górna, do tramwaju ok. 2,5 km. Nieśledzona.",
+        "do": "2026-12-31",
+        "url": "https://tabelaofert.pl/inwestycja/murapol-panorama-czerska-gdansk-orunia-gorna-gdansk-poludnie-mieszkania-na-sprzedaz,i9347380"
+      },
+      {
+        "inwestycja": "Unikat",
+        "opis": "Ok. 3% taniej na większych lokalach",
+        "uwaga": "Dwupokojowe nie są przecenione. Nieśledzona, ponad budżet.",
+        "do": "2026-12-31",
+        "url": "https://rutkowskidevelopment.pl/ho-ho-home-promocja-swiateczna/"
+      },
+      {
+        "inwestycja": "Przystań Brzeźno",
+        "sledzona": "Przystań Brzeźno",
+        "opis": "6% taniej na wybranych lokalach (od 4 grudnia)",
+        "uwaga": "A 55 wcześniej podrożał o 39 tys. zł, więc realnie jest prawie po cenie startowej.",
+        "do": null,
+        "url": "https://www.eurostyl.com.pl/pl-pl/trojmiasto/oferty-specjalne"
+      }
+    ]
+  },
   "czekamy_na_sprzedaz": {
     "_uwaga": "Inwestycje przed startem sprzedaży. Dopóki wszystkie frazy są na stronie – czekamy; gdy któraś zniknie, przychodzi powiadomienie, a w nagłówku raportu i w zakładce Inwestycje jest napis. Po starcie: dodać inwestycję do śledzonych i usunąć stąd.",
     "Orunia Park": {

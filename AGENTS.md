@@ -69,6 +69,8 @@ prosto i konkretnie. Przy każdej ofercie, o której mówisz, podawaj **adres i 
   koszt całkowity i ratę, wypunktuj plusy/minusy wg kryteriów, zaproponuj cenę do negocjacji.
 - „Dodaj inwestycję dewelopera”: zwykle wystarczy deweloperuch.pl; inaczej nowa funkcja w `app/zrodla_inne.py`
   (najpierw robots.txt strony, potem publiczne dane strony lub dane.gov.pl).
+- „Dodaj promocję <reklama/link>”: sprawdź warunki i termin na stronie dewelopera, wpisz do `config.json` → `promocje`
+  (zakładka Promocje). Obniżek cen nie wpisuj – raport liczy je sam z historii cen.
 - Zmiany w raporcie: `app/dashboard.py` (szablon HTML/JS w `TEMPLATE`; `LS` to warstwa zapisu – w wersji online
   podmieniana na Supabase w `write_web`). Klucze wspólne/prywatne: zbiory `SH`/`ME` w `LOGIN`.
   Wygląd strony online zmienia się dopiero po przebiegu GitHuba (job „strona”) – po zmianie szablonu poproś
