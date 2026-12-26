@@ -107,7 +107,11 @@
     "Lawendowe Wzgórza C12": "https://robyg.pl/gdansk/inwestycje/lawendowe-wzgorza",
     "Osiedle Pastelowe IV": "https://dekpoldeweloper.pl/portfolio/osiedle-pastelowe/",
     "Osiedle Pastelowe V": "https://dekpoldeweloper.pl/portfolio/osiedle-pastelowe/",
-    "Osiedle Pastelowe VI": "https://dekpoldeweloper.pl/portfolio/osiedle-pastelowe/"
+    "Osiedle Pastelowe VI": "https://dekpoldeweloper.pl/portfolio/osiedle-pastelowe/",
+    "Przystań Brzeźno": "https://www.eurostyl.com.pl/pl-pl/trojmiasto/lista-inwestycji/przystan-brzezno",
+    "Javorova II": "https://bravodeveloper.pl/inwestycja/javorova/",
+    "Wiszące Ogrody": "https://www.hossa.gda.pl/wiszace-ogrody/wyniki-wyszukiwania/",
+    "Pas Startowy bud. C": "https://robyg.pl/gdansk/inwestycje/pas-startowy"
   },
   "deweloperuch": {
     "GreenLine": "domesta/greenline-gdansk",
@@ -133,7 +137,22 @@
     "Lawendowe Wzgórza C12": "robyg/lawendowe-wzgorza-bud-c12-gdansk",
     "Osiedle Pastelowe IV": "dekpol-deweloper/osiedle-pastelowe-etap-iv",
     "Osiedle Pastelowe V": "dekpol-deweloper/osiedle-pastelowe-etap-v-gdansk",
-    "Osiedle Pastelowe VI": "dekpol-deweloper/osiedle-pastelowe-vi-etap-gdansk"
+    "Osiedle Pastelowe VI": "dekpol-deweloper/osiedle-pastelowe-vi-etap-gdansk",
+    "Javorova II": "bravo-developer/javorova-ii-gdansk",
+    "Wiszące Ogrody": "grupa-inwestycyjna-hossa/wiszace-ogrody",
+    "Pas Startowy bud. C": "robyg/pas-startowy-bud-c-gdansk"
+  },
+  "czekamy_na_sprzedaz": {
+    "_uwaga": "Inwestycje przed startem sprzedaży. Dopóki wszystkie frazy są na stronie – czekamy; gdy któraś zniknie, przychodzi powiadomienie, a w nagłówku raportu i w zakładce Inwestycje jest napis. Po starcie: dodać inwestycję do śledzonych i usunąć stąd.",
+    "Orunia Park": {
+      "url": "https://oruniapark.pl/",
+      "opis": "Trakt św. Wojciecha 153A, 30 mieszkań",
+      "frazy": [
+        "Rozpoczęcie sprzedaży już wkrótce",
+        "Sprzedaż nie została jeszcze rozpoczęta",
+        "ceny nie zostały ustalone"
+      ]
+    }
   },
   "rynek_wtorny": {
     "wlaczony": true,
@@ -418,6 +437,31 @@
       "dzielnica": "Orunia Górna - Gdańsk Południe",
       "oddanie": "2028-03-31",
       "foto": "https://dekpoldeweloper.pl/wp-content/uploads/2023/12/osiedle-pastelowe-II-wizualizacje-osiedla-2-1.jpg"
+    },
+    "Przystań Brzeźno": {
+      "lat": 54.397252,
+      "lon": 18.635642,
+      "dzielnica": "Brzeźno",
+      "oddanie": "2028-06-30",
+      "foto": ""
+    },
+    "Javorova II": {
+      "lat": 54.336582,
+      "lon": 18.562517,
+      "dzielnica": "Jasień",
+      "oddanie": "2028-06-30"
+    },
+    "Wiszące Ogrody": {
+      "lat": 54.353288,
+      "lon": 18.531869,
+      "dzielnica": "Jasień",
+      "oddanie": "2028-03-31"
+    },
+    "Pas Startowy bud. C": {
+      "lat": 54.392296,
+      "lon": 18.599396,
+      "dzielnica": "Zaspa-Młyniec",
+      "oddanie": "2028-03-31"
     }
   },
   "kredyt": {
@@ -455,7 +499,8 @@
         "Dolne Miasto",
         "Młode Miasto",
         "Aniołki",
-        "Siedlce"
+        "Siedlce",
+        "Brzeźno"
       ]
     },
     "B": {

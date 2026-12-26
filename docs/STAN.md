@@ -1,7 +1,7 @@
 # Stan projektu i dziennik decyzji
 
 Dokument przekazania dla nowych czatów i agentów. Czytaj po `AGENTS.md` i `README.md`. Aktualizuj go
-(sekcje „Co gdzie działa” i „Otwarte sprawy”) po każdej większej zmianie. Ostatnia aktualizacja: 2026-12-26 (zdjęcia i położenie z trojmiasto.pl).
+(sekcje „Co gdzie działa” i „Otwarte sprawy”) po każdej większej zmianie. Ostatnia aktualizacja: 2026-12-26 (nowe inwestycje, Orunia Park).
 
 ## Co gdzie działa
 
@@ -245,6 +245,24 @@ Dokument przekazania dla nowych czatów i agentów. Czytaj po `AGENTS.md` i `REA
 - Raport „Co mnie ominęło” (`Co mnie ominelo *.html`, poza repo) generował jednorazowy skrypt w scratchpadzie
   czatu – nie jest częścią aplikacji.
 
+- **2026-12-26 (Przystań Brzeźno)** – nowa śledzona inwestycja (Euro Styl, ul. Uczniowska), źródło `brzezno_web`
+  w `app/zrodla_inne.py`: lista lokali ze strony inwestycji (`/iapi/search/single`, robots.txt nie zabrania) + ceny
+  z pliku XLSX Euro Stylu na dane.gov.pl (instytucja 829; `xlsx_na_csv` → `parse_dane_csv`). Nie z deweloperucha,
+  bo pokazuje ceny sprzed promocji i nie ma budynku D. Przegląd z 17.12 odrzucił ją jako „za drogą” (ceny przed
+  promocją z 4.12). `oddanie` dotyczy budynków B–D; bud. A (został A 55) – III kw. 2027. Test: `tests/test_eurostyl.py`.
+  Aplikacja nie szuka nowych inwestycji sama – lista jest ręczna (`config.json` → `deweloperuch`, `zrodla_inne.SOURCES`).
+
+- **2026-12-26 (nowe inwestycje, Warszawska, Orunia Park)** – decyzje właściciela:
+  - **Brzeźno liczone jako Dolny Taras** (strefa A, 800 tys.); dotyczy też rynku wtórnego. B 13: 50 → 64 pkt.
+  - Nowe z deweloperucha: **Javorova II** (Bravo), **Wiszące Ogrody** (Hossa), **Pas Startowy bud. C** (Robyg).
+    Położenie z deweloperucha (Wiszące Ogrody to duże osiedle – przybliżone).
+  - **Osiedle Warszawska II–IV:** o dostępności, pokojach i cenie decyduje strona Euro Stylu (`zrodla_inne.potwierdz`),
+    klucze i historia zostają z deweloperucha (ulubione, notatki). Gdy strona Euro Stylu nie działa, lokale zostają bez
+    zmian i jest wpis w „Stan źródeł”. Dla potwierdzonych list bezpiecznik zniknięć (60%) nie działa (`monitor.POTWIERDZONE`).
+  - **Czekamy na start sprzedaży:** `config.json` → `czekamy_na_sprzedaz` (frazy ze strony), tabela `zapowiedzi`,
+    ramka w zakładce Inwestycje; gdy fraza zniknie – jednorazowe powiadomienie na Macu
+    (mail tylko, gdy zmianę wykryje komputer z SMTP) i stały napis w nagłówku raportu. Test: `tests/test_zapowiedzi.py`.
+
 ## Otwarte sprawy (kolejność = priorytet)
 
 0. **Parter (21.12):** zmiana w raporcie (przyciski, filtr) trafi online dopiero po „Run workflow” na GitHubie
@@ -281,6 +299,12 @@ Dokument przekazania dla nowych czatów i agentów. Czytaj po `AGENTS.md` i `REA
    `moja-lista-2026-12-19.json` → 43 ulubione, zgodne z kopią).
 7. Do decyzji: repo prywatne? (GitHub Pages dla prywatnego repo wymaga GitHub Pro albo innego hostingu).
 8. Kiedyś: przegląd ofert w Alicante (kryteria do ustalenia z właścicielem).
+
+9. **deweloperuch pokazuje nieaktualne lokale (26.12):** Osiedle Warszawska poprawione (`potwierdz`). Do zrobienia:
+   sprawdzić pozostałe inwestycje z deweloperucha na stronach deweloperów, także Javorovą II, Wiszące Ogrody
+   i Pas Startowy bud. C.
+10. **Orunia Park:** gdy ruszy sprzedaż (napis w nagłówku raportu, „sprawdź” w zakładce Inwestycje) – dodać
+   do śledzonych i usunąć z `czekamy_na_sprzedaz`.
 
 ## Podział czatów (od 2026-12-17)
 

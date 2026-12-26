@@ -238,6 +238,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{ou
 <div id="view-invs" class="view" hidden>
 <h2>Inwestycje</h2>
 <div class="kpis" id="kpi-invs"></div>
+<div id="zapow"></div>
 <div class="bar"><select id="iTyp"><option value="m">Mieszkaniowe</option><option value="i">Apartamenty inwestycyjne</option><option value="">Wszystkie</option></select><label class="mut tel">Sortuj: <select id="iSort" class="sortsel"><option value="in_limit:-1">w kryteriach</option><option value="best:-1">najlepsza ocena</option><option value="min_price:1">najtańsze</option><option value="oddanie:1">termin oddania</option><option value="name:1">nazwa</option></select></label><span class="mut" id="iCount"></span></div>
 <div class="tablebox"><table><thead><tr><th data-s="fav"></th><th data-s="name">Inwestycja i udogodnienia</th><th data-s="available" class="n">Dostępne / łącznie</th><th data-s="soldpct">Sprzedane</th><th data-s="reserved" class="n">Rezerwacje</th><th data-s="in_limit" class="n">W kryteriach</th><th data-s="best" class="n">Najlepsza ocena</th><th data-s="min_price" class="n">Najtańsze</th><th data-s="min_ppm" class="n">Od zł/m²</th><th data-s="oddanie">Oddanie</th><th data-s="chg30" class="n">Zmiany cen (30 dni)</th><th>Deweloper</th><th>Moja notatka</th></tr></thead><tbody id="tb-invs"></tbody></table></div>
 <p class="mut">Ikona zakładki dodaje całą inwestycję do Mojej listy. Notatki przy inwestycjach <span class="gdzieZapis">zapisują się w tej przeglądarce</span> (te same widać w Mojej liście).</p>
@@ -762,6 +763,8 @@ fillSel('aInv',[...new Set(inwRows.map(r=>r.investment))].sort((a,b)=>a.localeCo
 const chg30={};P.forEach(r=>{const h=r.history;for(let i=1;i<h.length;i++)if(h[i][1]!==h[i-1][1]&&ago(h[i][0],30))chg30[r.investment]=(chg30[r.investment]||0)+1});
 const IVL=(D.invs||[]).map(v=>Object.assign(v,{soldpct:v.total?1-(v.available+v.reserved)/v.total:null,chg30:chg30[v.name]||0,
  best:(best(P.filter(r=>r.investment===v.name&&r.in_limit))||{}).score??null,oddanie:((D.info||{})[v.name]||{}).oddanie||''}));
+const ZAP=D.zapowiedzi||[];
+$('zapow').innerHTML=ZAP.length?`<div class="card" style="margin-bottom:12px"><b>Czekamy na start sprzedaży</b>${ZAP.map(z=>`<div style="margin-top:6px"><a href="${uu(z.url)}" target="_blank" rel="noopener">${esc(z.name)}</a> <span class="mut">${esc(z.opis)}</span> – ${z.status==='zmiana'?`<b class="err">strona zmieniła się ${fmtD(z.od)}, sprzedaż mogła ruszyć – sprawdź</b>`:z.status?'jeszcze nie w sprzedaży':'jeszcze nie sprawdzono'}${z.sprawdzono?` <span class="mut">(sprawdzono ${fmtD(z.sprawdzono)})</span>`:''}</div>`).join('')}</div>`:'';
 function renderInvs(){IVL.forEach(i=>i.fav=FAVI[i.name]?1:0);const ty=$('iTyp').value;LS.set('invTyp',ty);
  const v=doSort(IVL.filter(i=>!ty||(ty==='i')===(i.typ==='inwestycyjny')),'tb-invs');$('iCount').textContent=v.length+' inwestycji';
  $('tb-invs').innerHTML=v.map(i=>{const host=i.dev_url?new URL(i.dev_url).hostname.replace(/^www\./,''):'';
@@ -904,6 +907,7 @@ addEventListener('hashchange',()=>{const hs=decodeURIComponent((location.hash||'
 // ---------- stan źródeł
 // kropka w nagłówku: czy wszystkie źródła odpowiedziały (szczegóły w stopce)
 $('meta').insertAdjacentHTML('beforeend',` · <a href="#health" class="srcdot ${D.errors.length?'bad':'ok'}" onclick="document.getElementById('health').scrollIntoView();return false">● ${D.errors.length?'problemy<span class="dsk"> ze źródłami</span>: '+D.errors.length:'źródła OK'}</a>`);
+ZAP.filter(z=>z.status==='zmiana').forEach(z=>$('meta').insertAdjacentHTML('beforeend',` · <a href="${uu(z.url)}" target="_blank" rel="noopener" class="srcdot bad">● ${esc(z.name)}: sprzedaż mogła ruszyć</a>`));
 // teksty zależne od wersji: lokalny plik (localStorage) albo strona z logowaniem (wspólne w Supabase)
 if(ONLINE){document.querySelectorAll('.gdzieZapis').forEach(e=>e.textContent='są wspólne dla Was obojga (zapisywane na serwerze)')}
 $('health').innerHTML=`<b>Stan źródeł:</b> ostatnie pobranie ${D.lastRun?fmtD(D.lastRun.slice(0,10))+' '+esc(D.lastRun.slice(11,16)):'?'}. `+(D.errors.length?`<span class="err">Problemy (${D.errors.length}):</span><ul>${D.errors.map(e=>`<li class="err">${esc(e)}</li>`).join('')}</ul>`:'wszystkie źródła odpowiedziały poprawnie.')+

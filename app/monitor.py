@@ -9,6 +9,7 @@ Uruchomienie:
 Dane: dane/mieszkania.db (SQLite), raport: dane/raport.html, dziennik zmian: dane/zmiany.md
 """
 import datetime as dt
+import html as htmllib
 import json
 import os
 import re
@@ -57,12 +58,21 @@ def connect():
     return con
 
 
+# inwestycje sprawdzone na stronie dewelopera – duży spadek liczby lokali jest tu prawdziwy, bezpiecznik zniknięć nie działa
+POTWIERDZONE = set()
+
+
 def collect(cfg):
     """Zwraca (lista lokali, zbiór (source, investment) pobranych poprawnie, lista błędów)."""
     flats, ok, errors = [], set(), []
     for inv, slug in cfg["deweloperuch"].items():
         try:
             got = zrodlo_deweloperuch.fetch(inv, slug)
+            if zrodla_inne is not None:
+                n = len(got)
+                got = zrodla_inne.potwierdz(inv, got)
+                if len(got) < n:
+                    POTWIERDZONE.add(("deweloperuch", inv))
             flats += got
             ok.add(("deweloperuch", inv))
         except Exception as e:  # noqa: BLE001
@@ -147,7 +157,8 @@ def store(con, flats, ok, today, errors=None):
         byl[(src, inv)] = byl.get((src, inv), 0) + 1
         if k in seen:
             jest[(src, inv)] = jest.get((src, inv), 0) + 1
-    podejrzane = {si for si, n in byl.items() if n >= 5 and jest.get(si, 0) < ZNIKNIECIA_MIN_UDZIAL * n}
+    podejrzane = {si for si, n in byl.items() if n >= 5 and jest.get(si, 0) < ZNIKNIECIA_MIN_UDZIAL * n
+                  and si not in POTWIERDZONE}
     for si in sorted(podejrzane):
         if si in ok and errors is not None:
             errors.append(f"{si[0]} / {si[1]}: dziś {jest.get(si, 0)} z {byl[si]} znanych lokali – zniknięć nie oznaczam (sprawdź źródło)")
@@ -349,6 +360,44 @@ def report_md(ch, today, first_run, n_watch, errors):
         out.append("### Problemy z pobraniem")
         out += [f"- {e}" for e in errors]
     return "\n".join(out) + "\n"
+
+
+def sprawdz_zapowiedzi(con, cfg, today, errors, pobierz=None):
+    """Inwestycje przed startem sprzedaży (config: czekamy_na_sprzedaz). Zwraca te, których strona właśnie się zmieniła."""
+    import foto_inwestycji
+    pobierz = pobierz or foto_inwestycji._pobierz
+    con.execute("CREATE TABLE IF NOT EXISTS zapowiedzi(name TEXT PRIMARY KEY, status TEXT, od TEXT, sprawdzono TEXT)")
+    nowe = []
+    for name, z in cfg.get("czekamy_na_sprzedaz", {}).items():
+        if name.startswith("_"):
+            continue
+        try:
+            strona = pobierz(z["url"])
+        except Exception as e:  # noqa: BLE001
+            errors.append(f"czekamy na sprzedaż / {name}: {e}")
+            continue
+        tekst = re.sub(r"\s+", " ", htmllib.unescape(re.sub(r"<[^>]+>", " ", strona))).lower()
+        status = "czekamy" if all(f.lower() in tekst for f in z["frazy"]) else "zmiana"
+        stary = con.execute("SELECT status FROM zapowiedzi WHERE name=?", (name,)).fetchone()
+        if stary and stary[0] == status:
+            con.execute("UPDATE zapowiedzi SET sprawdzono=? WHERE name=?", (today, name))
+            continue
+        con.execute("INSERT OR REPLACE INTO zapowiedzi VALUES(?,?,?,?)", (name, status, today, today))
+        if status == "zmiana":
+            nowe.append(dict(name=name, **z))
+    con.commit()
+    return nowe
+
+
+def zapowiedzi_view(con, cfg):
+    con.execute("CREATE TABLE IF NOT EXISTS zapowiedzi(name TEXT PRIMARY KEY, status TEXT, od TEXT, sprawdzono TEXT)")
+    st = {r[0]: r[1:] for r in con.execute("SELECT name, status, od, sprawdzono FROM zapowiedzi")}
+    out = []
+    for name, z in cfg.get("czekamy_na_sprzedaz", {}).items():
+        if not name.startswith("_"):
+            s = st.get(name, (None, None, None))
+            out.append(dict(name=name, url=z["url"], opis=z.get("opis", ""), status=s[0], od=s[1], sprawdzono=s[2]))
+    return out
 
 
 def powiadom(title, msg):
@@ -571,6 +620,7 @@ def main(argv):
         for name, total in totals.items():
             con.execute("INSERT OR REPLACE INTO investments VALUES(?,?,?)", (name, int(total), today))
         con.commit()
+    start = [] if only_report else sprawdz_zapowiedzi(con, cfg, today, errors)
     rows = flats_view(con)
     pages = cfg.get("strony_deweloperow", {})
     for r in rows:
@@ -650,6 +700,7 @@ def main(argv):
         errors = json.loads(last[1] or "[]")
     extra = dict(wnetrze=dict(cfg.get("wnetrze", {}), kwota_pelne=ocena.KWOTA_PELNE), kredyt=cfg.get("kredyt", {}), mediany=cfg.get("mediany_dzielnic", {}),
                  stops=rynek_wtorny.load_stops(), info=cfg.get("inwestycje_info", {}),
+                 zapowiedzi=zapowiedzi_view(con, cfg),
                  lastRun=last[0] if last else None, rcnInw=rcn_inw, rcnDo=rcn_do,
                  runStats=rynek_wtorny.run_stats(con, cfg, view) if wt_cfg.get("wlaczony") else None)
     html_path = dashboard.write(rows, crit, today, errors, os.path.join(DATA, "raport.html"), invs,
@@ -668,6 +719,16 @@ def main(argv):
                 parts.append(f"{len(wt_drops)} obniżek")
             msg = "; ".join(parts).replace('"', "'")
             powiadom("Rynek wtórny – Gdańsk", msg)
+    for z in start:
+        tresc = f"{z['name']}: strona się zmieniła, sprzedaż mogła ruszyć"
+        print(tresc)
+        if cfg.get("powiadomienia", True) and "--bez-powiadomien" not in argv:
+            powiadom("Mieszkania Gdańsk", tresc)
+        if w_chmurze:
+            try:
+                wyslij_mail(tresc, f"Sprawdź: {z['url']}\n{z.get('opis', '')}")
+            except Exception as ex:  # noqa: BLE001
+                print("mail nie wyszedł:", ex)
     if w_chmurze:
         con.commit()
         con.close()

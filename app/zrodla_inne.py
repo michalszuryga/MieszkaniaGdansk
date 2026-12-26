@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Per-flat offer data for 5 Gdańsk investments not covered by deweloperuch.pl.
+"""Per-flat offer data for Gdańsk investments not covered by deweloperuch.pl.
 
 Stdlib only. Usage:
     from sources_extra import fetch_all, ERRORS
@@ -16,6 +16,7 @@ the dane.gov.pl view on its own (handy for cross-checking).
 from __future__ import annotations
 
 import csv
+import datetime as dt
 import html
 import io
 import json
@@ -24,6 +25,7 @@ import sys
 import time
 import urllib.parse
 import urllib.request
+import zipfile
 
 UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/130.0 Safari/537.36")
@@ -53,6 +55,12 @@ def _get_json(url, data=None, headers=None):
     if headers:
         hh.update(headers)
     return json.loads(_get(url, data, hh))
+
+
+def _get_bytes(url) -> bytes:
+    req = urllib.request.Request(url, headers={"User-Agent": UA})
+    with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
+        return r.read()
 
 
 def _num(s):
@@ -119,7 +127,6 @@ def dane_latest_resource(institution_id, title_keywords, default_dataset):
     if best is None:
         raise RuntimeError(f"no dane.gov.pl resources for institution {institution_id}")
     try:
-        import datetime as dt
         age = (dt.date.today() - dt.date.fromisoformat(best["created"][:10])).days
         if age > STALE_DAYS:
             ERRORS.append(f"warning: newest dane.gov.pl resource for dataset {best['dataset_id']} "
@@ -452,6 +459,147 @@ def cg01_dane():
     return out
 
 
+# --------------------------------------------------------------------------- 8. Przystań Brzeźno (Euro Styl)
+# deweloperuch.pl pokazuje tu ceny sprzed promocji i nie ma budynku D. Lista lokali (pokoje, piętro, cena promocyjna)
+# jest na stronie inwestycji, ceny pozostałych lokali – w pliku XLSX Euro Stylu na dane.gov.pl.
+BRZEZNO = ("Przystań Brzeźno", "Euro Styl")
+EUROSTYL = "https://www.eurostyl.com.pl"
+EUROSTYL_LISTA = EUROSTYL + "/iapi/search/single?resultsFor={}&city=trojmiasto&language=pl-pl&apartmentsCount=500"
+BRZEZNO_ID = "0510a3e7-5c8d-f011-b82d-005056925bc5"
+WARSZAWSKA_ID = "029e9e7e-d63a-ef11-b825-005056927028"
+
+
+def xlsx_na_csv(dane: bytes) -> str:
+    """Pierwszy arkusz pliku XLSX jako CSV (dla parse_dane_csv)."""
+    z = zipfile.ZipFile(io.BytesIO(dane))
+
+    def tekst(x):
+        return html.unescape("".join(re.findall(r"<t(?: [^>]*)?>(.*?)</t>", x, flags=re.S)))
+
+    wspolne = []
+    if "xl/sharedStrings.xml" in z.namelist():
+        wspolne = [tekst(x) for x in re.findall(r"<si>(.*?)</si>", z.read("xl/sharedStrings.xml").decode("utf-8"), flags=re.S)]
+    out = io.StringIO()
+    w = csv.writer(out, lineterminator="\n")
+    for wiersz in re.findall(r"<row[^>]*>(.*?)</row>", z.read("xl/worksheets/sheet1.xml").decode("utf-8"), flags=re.S):
+        pola = {}
+        for atr, tresc in re.findall(r"<c ([^>]*?)(?:/>|>(.*?)</c>)", wiersz, flags=re.S):
+            nr = 0
+            for litera in re.search(r'r="([A-Z]+)', atr).group(1):
+                nr = nr * 26 + ord(litera) - 64
+            v = re.search(r"<v>(.*?)</v>", tresc)
+            pola[nr - 1] = (wspolne[int(v.group(1))] if v and 't="s"' in atr else html.unescape(v.group(1)) if v
+                            else tekst(tresc))
+        w.writerow([pola.get(i, "") for i in range(max(pola, default=-1) + 1)])
+    return out.getvalue()
+
+
+def _bez_ogonkow(s):
+    return s.lower().translate(str.maketrans("ąćęłńóśźż", "acelnoszz"))
+
+
+def eurostyl_lokale(j, ceny, investment, developer):
+    """j = JSON listy lokali ze strony inwestycji; ceny = {identyfikator lokalu: rekord z parse_dane_csv}."""
+    out = []
+    for tab in j.get("tabs", []):
+        if tab.get("id") != "mk":                  # bez miejsc postojowych i komórek
+            continue
+        for f in (f for inw in tab.get("investments", []) for f in inw.get("flats", [])):
+            href = f["more"]["href"]
+            size = _num(_text(f["area"]))
+            pietro = _text(f["floor"])
+            rec = ceny.get(_bez_ogonkow(urllib.parse.unquote(href.split("id=")[-1]))) or {}
+            p, od = f.get("price") or {}, (rec.get("date") or "")[:10]
+            cena, hist = rec.get("price"), []
+            if p.get("isPromo") and p.get("new") and size:
+                cena = int(round(_num(_text(p["new"])) * size))
+                if od and rec.get("price") and abs(rec["price"] - cena) <= 1 and p.get("old"):
+                    cena = rec["price"]
+                    dzien_przed = (dt.date.fromisoformat(od) - dt.timedelta(days=1)).isoformat()
+                    hist.append((dzien_przed, int(round(_num(_text(p["old"])) * size))))
+            if od and cena and cena == rec.get("price"):
+                hist.append((od, cena))
+            r = _row("eurostyl.com.pl", investment, developer, f["flat"], size, _int(_text(f["rooms"])),
+                     0 if pietro.lower().startswith("parter") else _int(pietro), cena, "available",
+                     EUROSTYL + urllib.parse.quote(urllib.parse.unquote(href), safe="/?=&"))
+            r["history"] = hist
+            out.append(r)
+    return out
+
+
+_EUROSTYL_CENY = {}
+
+
+def eurostyl_ceny():
+    """{identyfikator lokalu: rekord} z pliku Euro Stylu na dane.gov.pl (raz na przebieg)."""
+    if not _EUROSTYL_CENY:
+        res = dane_latest_resource(829, ["Euro Styl"], 26998)
+        b = _get_bytes(res["download_url"])
+        recs = parse_dane_csv(xlsx_na_csv(b) if b[:2] == b"PK" else b.decode("utf-8-sig", "replace"))
+        _EUROSTYL_CENY.update({_bez_ogonkow(r["name"]): r for r in recs})
+    return _EUROSTYL_CENY
+
+
+def _eurostyl_web(inv_id, investment, developer):
+    ceny = {}
+    try:
+        ceny = eurostyl_ceny()
+    except Exception as e:  # noqa: BLE001 – bez pliku znamy tylko ceny promocyjne, reszta zostaje z poprzedniego dnia
+        ERRORS.append(f"{investment}: ceny z dane.gov.pl: {type(e).__name__}: {e}")
+    j = _get_json(EUROSTYL_LISTA.format(inv_id))
+    lokale = eurostyl_lokale(j, ceny, investment, developer)
+    ile = sum(_int(i.get("count")) or 0 for t in j.get("tabs", []) if t.get("id") == "mk" for i in t.get("investments", []))
+    if len(lokale) != ile:
+        raise RuntimeError(f"{investment}: strona podaje {ile} lokali, odczytano {len(lokale)}")
+    return lokale
+
+
+def brzezno_web():
+    return _eurostyl_web(BRZEZNO_ID, *BRZEZNO)
+
+
+# --------------------------------------------------------------------------- 9. Osiedle Warszawska: korekta deweloperucha
+# deweloperuch.pl trzyma na liście lokale, których deweloper już nie sprzedaje. Klucze i historia cen zostają
+# z deweloperucha (od nich zależą ulubione i notatki), a o dostępności, pokojach i cenie decyduje strona Euro Stylu.
+WARSZAWSKA_ETAPY = {"2": "Osiedle Warszawska II", "3": "Osiedle Warszawska III", "4": "Osiedle Warszawska IV"}
+_WARSZAWSKA = {}
+
+
+def _numer(nazwa):
+    return re.sub(r"[^a-z0-9]", "", _bez_ogonkow(nazwa))
+
+
+def warszawska_etapy(lokale):
+    """Lokale ze strony Euro Stylu -> {nazwa etapu: {numer lokalu: rekord}}; etap jest w identyfikatorze (warszawska_1_4_a_mk_39)."""
+    out = {n: {} for n in WARSZAWSKA_ETAPY.values()}
+    for r in lokale:
+        m = re.search(r"warszawska_\d+_(\d+)_", r["url"])
+        if m and m.group(1) in WARSZAWSKA_ETAPY:
+            out[WARSZAWSKA_ETAPY[m.group(1)]][_numer(r["name"])] = r
+    return out
+
+
+def potwierdz(investment, lokale):
+    """Lista z deweloperucha ograniczona do lokali, które są na stronie dewelopera; bez korekty dla innych inwestycji."""
+    if investment not in WARSZAWSKA_ETAPY.values():
+        return lokale
+    if not _WARSZAWSKA:
+        web = _eurostyl_web(WARSZAWSKA_ID, "Osiedle Warszawska", "Euro Styl")
+        if not web:
+            raise RuntimeError("strona Euro Stylu nie zwróciła lokali (zmiana formatu?)")
+        _WARSZAWSKA.update(warszawska_etapy(web))
+    strona = _WARSZAWSKA[investment]
+    out = []
+    for f in lokale:
+        w = strona.get(_numer(f["name"]))
+        if w:
+            out.append(dict(f, price=w["price"] or f["price"], rooms=w["rooms"] or f["rooms"]))
+    brak = sorted(set(strona) - {_numer(f["name"]) for f in lokale})
+    if brak:
+        ERRORS.append(f"{investment}: na stronie Euro Stylu są lokale, których nie ma deweloperuch: {', '.join(brak)}")
+    return out
+
+
 # --------------------------------------------------------------------------- orchestration
 # Allcon: www.allcon.pl blokuje /api/ w robots.txt, więc nie korzystamy z ich API (panel.allcon.pl),
 # tylko z oficjalnych plików dane.gov.pl (cena + metraż; piętro z numeru lokalu, bez statusu).
@@ -463,6 +611,7 @@ SOURCES = [
     ("Madalińskiego", madalinskiego_web, madalinskiego_dane),
     ("Murapol Stoczniova", stoczniova_web, None),   # apartamenty inwestycyjne – nie ma ich w dane.gov.pl
     ("CG01", None, cg01_dane),
+    ("Przystań Brzeźno", brzezno_web, None),
 ]
 
 
