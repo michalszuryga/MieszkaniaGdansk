@@ -367,6 +367,46 @@ def _street_or_none(x):
     return None if not x or x.lower() in _TRM_LABELS or x.lower().startswith(("cena ", "powierzchnia")) else x
 
 
+# nazwy dzielnic używane przez portal – do odróżnienia dzielnicy od ulicy (dłuższe nazwy przed krótszymi)
+_TRM_DZIELNICE = sorted((
+    "Aniołki", "Brętowo", "Brzeźno", "Chełm", "Dolne Miasto", "Jasień", "Jelitkowo", "Karczemki", "Kiełpinek", "Kokoszki",
+    "Kowale", "Krakowiec - Górki Zachodnie", "Letnica", "Łostowice", "Maćkowy", "Matarnia", "Matemblewo", "Młode Miasto",
+    "Młyniska", "Morena", "Niedźwiednik", "Nowy Port", "Oliwa", "Olszynka", "Orunia", "Orunia Górna", "Osowa",
+    "Piecki-Migowo", "Przeróbka", "Przymorze", "Przymorze Małe", "Przymorze Wielkie", "Rudniki", "Siedlce", "Sobieszewo",
+    "Stare Miasto", "Stogi", "Strzyża", "Suchanino", "Śródmieście", "Św. Wojciech - Lipce", "Ujeścisko", "VII Dwór",
+    "Wrzeszcz", "Wrzeszcz Dolny", "Wrzeszcz Górny", "Zakoniczyn", "Zaspa", "Żabianka"), key=len, reverse=True)
+_TRM_DZIELNICE_N = {norm_district(d) for d in _TRM_DZIELNICE}
+_NR_DOMU = r"\d+\s*[a-zA-Z]?(?:\s*/\s*\d+\s*[a-zA-Z]?)?"
+
+
+def _trm_adres(a, b, tytul=""):
+    """(dzielnica, ulica) z dwóch pól adresu po „Gdańsk”. Portal pomija puste pola, więc bez dzielnicy pierwsze jest
+    ulica, a drugie numer domu („ul. Hermesa | 40”) – dzielnicę bierzemy wtedy z tytułu albo zostaje pusta."""
+    a, b = (a or "").strip(), _street_or_none(b)
+    nr = bool(b and re.fullmatch(_NR_DOMU, b))
+    if norm_district(a) in _TRM_DZIELNICE_N:
+        return a, None if nr else b
+    if not (nr or re.match(r"(ul\.|ulica|al\.|aleja|aleje|pl\.|plac)\s", a, re.I) or re.search(r"\s" + _NR_DOMU + "$", a)):
+        return a or None, b
+    dz = next((d for d in _TRM_DZIELNICE if re.search(r"(?<!\w)" + re.escape(d) + r"(?!\w)", tytul or "", re.I)), None)
+    return dz, f"{a} {b}" if nr else (b or a)
+
+
+def _trm_foto(t):
+    """Zdjęcia tylko z tego ogłoszenia: z danych strukturalnych, a bez nich z galerii nad opisem. Pod opisem są zdjęcia
+    „podobnych ofert”. Numer w adresie zdjęcia bywa inny niż numer ogłoszenia (wystawione ponownie) – nie filtrować po nim."""
+    for m in re.finditer(r'<script type="application/ld\+json">(.*?)</script>', t, re.S):
+        try:
+            d = json.loads(m.group(1))
+        except ValueError:
+            continue
+        typ = d.get("@type") if isinstance(d, dict) else None
+        if "Product" in (typ if isinstance(typ, list) else [typ]) and d.get("image"):
+            return _photos(d["image"] if isinstance(d["image"], list) else [d["image"]])
+    galeria = t[:max(t.find('class="ogl__description"'), 0)]
+    return _photos(re.findall(r'https://s-trojmiasto\.pl/ogloszenia/foto/[^"\'\s]+?_900x700\.jpg', galeria))
+
+
 def trojmiasto_details(rec):
     t = _get(rec["url"])
     txt = _text(t)
@@ -380,6 +420,7 @@ def trojmiasto_details(rec):
     # ogłoszenie bez dzielnicy/ulicy: regex łapie wtedy kolejny parametr („Powierzchnia | 47,5”) – odrzucamy
     if loc and (loc.group(2).strip().lower() in _TRM_LABELS or not re.search(r"[A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż]", loc.group(2))):
         loc = None
+    dzielnica, ulica = _trm_adres(loc.group(2), loc.group(3), rec.get("title")) if loc else (None, None)
     desc = ""
     for m in re.finditer(r'<script type="application/ld\+json">(.*?)</script>', t, re.S):
         try:
@@ -408,10 +449,10 @@ def trojmiasto_details(rec):
             extras.append(k)
     return dict(area=_num(field("Powierzchnia")), rooms=int(rooms) if rooms else None, floor=floor,
                 floors=int(floors) if floors else None, year=int(year) if year else None,
-                district=loc.group(2).strip() if loc else None, street=_street_or_none(loc.group(3)) if loc else None,
+                district=dzielnica, street=ulica,
                 ownership="cooperative_ownership" if "spółdziel" in low else None, extras=json.dumps(extras),
                 descr=re.sub(r"\s+", " ", desc)[:3000], details_ok=1, city=city,
-                photos=_photos(re.findall(r'https://s-trojmiasto\.pl/ogloszenia/foto/[^"\'\s]+?_900x700\.jpg', t)),
+                photos=_trm_foto(t),
                 seller="biuro" if re.search(r"biuro nieruchomo|agencj|prowizj", low) else None)
 
 
@@ -458,12 +499,16 @@ _CENTROIDS = {}
 
 
 def district_centroid(con, district):
-    """Środek dzielnicy liczony z ogłoszeń o pewnym położeniu (mediana współrzędnych)."""
+    """Środek dzielnicy: mediana współrzędnych ogłoszeń o pewnym położeniu, a gdy jest ich za mało (np. Oliwa) – także
+    ustalonych po krótkiej ulicy."""
     if not district:
         return None
     if district not in _CENTROIDS:
-        pts = con.execute("SELECT lat, lon FROM wt_listings WHERE district=? AND loc='dokladne' AND lat IS NOT NULL",
-                          (district,)).fetchall()
+        for loc in ("('dokladne')", "('dokladne', 'ulica')"):
+            pts = con.execute(f"SELECT lat, lon FROM wt_listings WHERE district=? AND loc IN {loc} AND lat IS NOT NULL",
+                              (district,)).fetchall()
+            if len(pts) >= 3:
+                break
         if len(pts) >= 3:
             la = sorted(p[0] for p in pts)[len(pts) // 2]
             lo = sorted(p[1] for p in pts)[len(pts) // 2]
@@ -493,7 +538,8 @@ def fix_location(con, det, f):
     elif short:
         det["lat"], det["lon"], det["loc"] = pts[0][0], pts[0][1], "ulica"
     elif pts:
-        p = min(pts, key=lambda p: dist_m(o, p)) if o_ok else pts[0]
+        ref = o if o_ok else cen         # bez punktu z portalu: odcinek najbliżej środka dzielnicy, nie pierwszy z brzegu
+        p = min(pts, key=lambda p: dist_m(ref, p)) if ref else pts[0]
         det["lat"], det["lon"], det["loc"] = p[0], p[1], "ulica_dluga"
     elif o_ok:
         det["lat"], det["lon"], det["loc"] = o[0], o[1], "nieznane"       # nie ma czym sprawdzić
@@ -605,7 +651,7 @@ def uzupelnij_zdjecia(con, limit, cena_max=850000):
                 ad = json.loads(m.group(1))["props"]["pageProps"].get("ad") if m else None
                 ph = _otodom_ad_photos(ad) if ad else None
             else:
-                ph = _photos(re.findall(r'https://s-trojmiasto\.pl/ogloszenia/foto/[^"\'\s]+?_900x700\.jpg', t))
+                ph = _trm_foto(t)
             con.execute("UPDATE wt_listings SET photos=? WHERE key=?", (ph or "[]", k))   # „[]” = sprawdzone, brak zdjęć
         except urllib.error.HTTPError as e:
             if e.code in (404, 410):     # zdjęte – zniknięcie oznaczy still_live; tu tylko nie próbujemy w kółko

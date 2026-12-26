@@ -1,7 +1,7 @@
 # Stan projektu i dziennik decyzji
 
 Dokument przekazania dla nowych czatów i agentów. Czytaj po `AGENTS.md` i `README.md`. Aktualizuj go
-(sekcje „Co gdzie działa” i „Otwarte sprawy”) po każdej większej zmianie. Ostatnia aktualizacja: 2026-12-24 (obsługa raportu, zapis online).
+(sekcje „Co gdzie działa” i „Otwarte sprawy”) po każdej większej zmianie. Ostatnia aktualizacja: 2026-12-26 (zdjęcia i położenie z trojmiasto.pl).
 
 ## Co gdzie działa
 
@@ -192,6 +192,14 @@ Dokument przekazania dla nowych czatów i agentów. Czytaj po `AGENTS.md` i `REA
   - „Cofnij” przez 8 s po oznaczeniu, ukryciu, usunięciu z listy (`zCofnij`); powód „nie dla nas” w okienku z gotowymi powodami.
   - Listy: „po jednym lokalu z inwestycji” (domyślnie włączone), filtr strefy, „Wyczyść filtry”; na telefonie filtry
     zwinięte, bez kafelków ze statystykami, Inwestycje jako bloki zamiast tabeli. Moja lista jako druga zakładka.
+
+- **2026-12-26 (trojmiasto.pl: zdjęcia i położenie)** – trzy błędy w `app/rynek_wtorny.py`, testy `tests/test_trojmiasto.py`:
+  - zdjęcia brane były z całej strony ogłoszenia, także z ramki „podobne oferty”; teraz z danych strukturalnych albo
+    z galerii nad opisem (`_trm_foto`). Inny numer w adresie zdjęcia nie znaczy, że zdjęcie jest cudze (ponowne wystawienie);
+  - portal pomija puste pola adresu: bez dzielnicy „ul. Hermesa | 40” dawało dzielnicę „ul. Hermesa” i ulicę „40”
+    (punkt we Wrzeszczu zamiast w Osowej); teraz `_trm_adres` i lista dzielnic `_TRM_DZIELNICE`;
+  - długa ulica bez punktu z portalu: odcinek najbliżej środka dzielnicy, a nie pierwszy z listy (al. Grunwaldzka
+    w Oliwie lądowała przy Politechnice). Środek dzielnicy liczony też z krótkich ulic, gdy brak pewnych punktów.
 
 ## Znane pułapki
 
