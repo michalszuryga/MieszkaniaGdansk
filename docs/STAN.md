@@ -1,7 +1,7 @@
 # Stan projektu i dziennik decyzji
 
 Dokument przekazania dla nowych czatów i agentów. Czytaj po `AGENTS.md` i `README.md`. Aktualizuj go
-(sekcje „Co gdzie działa” i „Otwarte sprawy”) po każdej większej zmianie. Ostatnia aktualizacja: 2026-12-26 (nowe inwestycje, Orunia Park).
+(sekcje „Co gdzie działa” i „Otwarte sprawy”) po każdej większej zmianie. Ostatnia aktualizacja: 2026-12-27 (zajęte lokale znikają).
 
 ## Co gdzie działa
 
@@ -201,6 +201,16 @@ Dokument przekazania dla nowych czatów i agentów. Czytaj po `AGENTS.md` i `REA
   - długa ulica bez punktu z portalu: odcinek najbliżej środka dzielnicy, a nie pierwszy z listy (al. Grunwaldzka
     w Oliwie lądowała przy Politechnice). Środek dzielnicy liczony też z krótkich ulic, gdy brak pewnych punktów.
 
+- **2026-12-27 (zajęte lokale znikają z oferty)** – deweloperuch.pl trzyma na liście lokale sprzedane i zarezerwowane
+  (61 z 517 pokazywanych):
+  - `app/dostepnosc.py` przy każdym pobraniu czyta strony 12 inwestycji (GreenLine, Zaspa Wysoko, Platynowe, Park Migowo,
+    Srebrniki VII, Kusocińskiego, 3 lipy, Wzgórze Oruni, Javorova II, Sky Point, Pas Startowy, Lawendowe Wzgórza) i pomija
+    zajęte. Klucze, ceny i historia zostają z deweloperucha. Gdy strony nie da się odczytać: błąd w raporcie, a inwestycja
+    zostaje bez zmian z poprzedniego dnia. Robyg: tylko zwykłe podstrony list, nie `/webpages/modules` (robots.txt).
+  - Pozostałe zajęte: ręczna lista `config.json` → `zajete` (patrz Otwarte sprawy, pkt 9).
+  - Javorova II: do kosztu całkowitego doliczane 50 tys. zł za obowiązkowe miejsce postojowe i komórkę
+    (`inwestycje_info` → `obowiazkowe`); cena i zł/m² bez zmian. Testy: `tests/test_dostepnosc.py`.
+
 ## Znane pułapki
 
 - deweloperuch.pl zaniża liczbę pokoi (zgaduje z metrażu, niekonsekwentnie) – nie używać jej; patrz K7 w `docs/RECENZJA-2026-12.md`.
@@ -311,10 +321,10 @@ Dokument przekazania dla nowych czatów i agentów. Czytaj po `AGENTS.md` i `REA
 7. Do decyzji: repo prywatne? (GitHub Pages dla prywatnego repo wymaga GitHub Pro albo innego hostingu).
 8. Kiedyś: przegląd ofert w Alicante (kryteria do ustalenia z właścicielem).
 
-9. **deweloperuch pokazuje nieaktualne lokale (26.12):** Osiedle Warszawska poprawione (`potwierdz`). Do zrobienia:
-   sprawdzić pozostałe inwestycje z deweloperucha na stronach deweloperów, także Javorovą II, Wiszące Ogrody
-   i Pas Startowy bud. C. Potwierdzony kolejny przypadek: Srebrniki VII, B41 – u nas dostępne, u dewelopera (pbgorski.pl)
-   zarezerwowane; wolne jest tylko B55.
+9. **Lista ręczna zajętych lokali** (`config.json` → `zajete`; ostatnio 2026-12-27): Wiszące Ogrody, Pastelowe IV–VI,
+   Zamojska Vita, Dualis. Listy tych deweloperów działają tylko w przeglądarce, więc co 2–4 tygodnie porównać je z raportem:
+   dopisać nowe zajęte, usunąć te, które wróciły, zmienić datę. Bez żadnego sprawdzania (27.12 wszystko się zgadzało):
+   Rakoczego 17, Mäki, Skandinavia, Remedium, Żywiecka Vita, Dualis II.
 10. **Orunia Park:** gdy ruszy sprzedaż (napis w nagłówku raportu, „sprawdź” w zakładce Inwestycje) – dodać
    do śledzonych i usunąć z `czekamy_na_sprzedaz`.
 

@@ -158,8 +158,10 @@ def rata(kwota, proc, lata):
     return kwota * i / (1 - (1 + i) ** -n)
 
 
-def koszt(price, area, rynek, kc, seller=None, stan_deweloperski=False, bez_prowizji=False, vat_netto_div=0.0):
+def koszt(price, area, rynek, kc, seller=None, stan_deweloperski=False, bez_prowizji=False, vat_netto_div=0.0,
+          obowiazkowe=0):
     """Koszt całkowity zakupu i rata kredytu.
+    obowiazkowe = dopłaty, bez których deweloper nie sprzeda mieszkania (np. miejsce postojowe i komórka).
     rynek: 'pierwotny' | 'wtorny'. Dla apartamentu inwestycyjnego z odliczeniem VAT podaj vat_netto_div=0.23."""
     cena = price / (1 + vat_netto_div)
     pcc = cena * kc.get("pcc_wtorny_proc", 2) / 100 if rynek == "wtorny" else 0
@@ -167,9 +169,10 @@ def koszt(price, area, rynek, kc, seller=None, stan_deweloperski=False, bez_prow
     if rynek == "wtorny" and seller and seller != "prywatny" and not bez_prowizji:
         prow = cena * kc.get("prowizja_biura_proc", 2) / 100
     wyk = (area or 0) * kc.get("wykonczenie_zl_m2", 1600) if stan_deweloperski else 0
-    total = cena + pcc + prow + wyk
+    total = cena + pcc + prow + wyk + obowiazkowe
     kredyt = max(0, total - kc.get("wklad_wlasny", 200000))
-    return dict(cena=round(cena), pcc=round(pcc), prowizja=round(prow), wykonczenie=round(wyk), total=round(total),
+    return dict(cena=round(cena), pcc=round(pcc), prowizja=round(prow), wykonczenie=round(wyk), obowiazkowe=round(obowiazkowe),
+                total=round(total),
                 kredyt=round(kredyt), rata=round(rata(kredyt, kc.get("oprocentowanie_proc", 5.35), kc.get("lata", 25))))
 
 
@@ -196,7 +199,8 @@ def score_pierwotny(r, info, median, stops, today, kc):
     """Ocena mieszkania od dewelopera (lub apartamentu inwestycyjnego). median = mediana zł/m² ofert z budynków
     od 2000 r. w dzielnicy."""
     inw = r.get("typ") == "inwestycyjny"
-    k = koszt(r["price"], r["size"], "pierwotny", kc, stan_deweloperski=True, vat_netto_div=r.get("vat_div", 0))
+    k = koszt(r["price"], r["size"], "pierwotny", kc, stan_deweloperski=True, vat_netto_div=r.get("vat_div", 0),
+              obowiazkowe=(info.get("obowiazkowe") or {}).get("kwota", 0))
     parts, notes = {}, []
     t = transport(stops, info.get("lat"), info.get("lon"))
     sl, sc = strefa(info.get("dzielnica"), t)
@@ -217,6 +221,8 @@ def score_pierwotny(r, info, median, stops, today, kc):
         if lat > 1:
             pen += round(2 * (lat - 1))
             notes.append(f"oddanie {odd[:7]}")
+    if k["obowiazkowe"]:
+        notes.append(f"do ceny doliczono ok. {k['obowiazkowe']} zł: {info['obowiazkowe']['opis']}")
     if inw:
         notes.append("apartament inwestycyjny (ceny netto)")
     total = round(max(0, min(100, sum(parts.values()) - pen)))

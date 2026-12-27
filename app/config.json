@@ -142,6 +142,68 @@
     "Wiszące Ogrody": "grupa-inwestycyjna-hossa/wiszace-ogrody",
     "Pas Startowy bud. C": "robyg/pas-startowy-bud-c-gdansk"
   },
+  "zajete": {
+    "_uwaga": "Lokale zajęte u dewelopera, sprawdzane ręcznie w przeglądarce (te strony nie dają się czytać automatycznie; reszta: app/dostepnosc.py). Ukryte, dopóki są na tej liście – przy kolejnym sprawdzeniu dopisać nowe, usunąć te, które wróciły, i zmienić datę.",
+    "Wiszące Ogrody": {
+      "sprawdzone": "2026-12-27",
+      "lokale": [
+        "WO/O19/38",
+        "WO/O19/56",
+        "WO/O20/20",
+        "WO/P3/15",
+        "WO/P3/16",
+        "WO/P3/19",
+        "WO/P3/33",
+        "WO/P3/40",
+        "WO/P3/42",
+        "WO/P3/46",
+        "WO/P3/63",
+        "WO/P3/67",
+        "WO/P31/21",
+        "WO/P31/33"
+      ]
+    },
+    "Osiedle Pastelowe IV": {
+      "sprawdzone": "2026-12-27",
+      "lokale": [
+        "22.32",
+        "22.44"
+      ]
+    },
+    "Osiedle Pastelowe V": {
+      "sprawdzone": "2026-12-27",
+      "lokale": [
+        "14.15",
+        "14.29",
+        "14.38",
+        "15.15",
+        "15.23"
+      ]
+    },
+    "Osiedle Pastelowe VI": {
+      "sprawdzone": "2026-12-27",
+      "lokale": [
+        "16.35",
+        "17.11",
+        "17.22",
+        "17.34"
+      ]
+    },
+    "Zamojska Vita": {
+      "sprawdzone": "2026-12-27",
+      "lokale": [
+        "A.2.01",
+        "C.1.02",
+        "C.2.08"
+      ]
+    },
+    "Dualis": {
+      "sprawdzone": "2026-12-27",
+      "lokale": [
+        "A09"
+      ]
+    }
+  },
   "promocje": {
     "_uwaga": "Akcje deweloperów wpisywane ręcznie (zakładka Promocje): inwestycja, opis, do (RRRR-MM-DD albo null = do odwołania), url, uwaga; sledzona = nazwa z listy śledzonych. Po terminie znikają z raportu same. Obniżki cen raport liczy sam – tu tylko to, czego nie widać w cenie.",
     "lista": [
@@ -492,7 +554,11 @@
       "lat": 54.336582,
       "lon": 18.562517,
       "dzielnica": "Jasień",
-      "oddanie": "2028-06-30"
+      "oddanie": "2028-06-30",
+      "obowiazkowe": {
+        "kwota": 50000,
+        "opis": "obowiązkowe miejsce postojowe i komórka (47–52 tys. zależnie od lokalu)"
+      }
     },
     "Wiszące Ogrody": {
       "lat": 54.353288,

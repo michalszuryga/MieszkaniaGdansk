@@ -57,6 +57,7 @@ laptop domowy 24/7 (główne pobieranie, ok. 7:00)        GitHub Actions (zapas,
 | Źródło | Co daje | Uwagi |
 |---|---|---|
 | deweloperuch.pl | lokale deweloperów z historią cen | `app/zrodlo_deweloperuch.py` |
+| strony 12 inwestycji z deweloperucha | które lokale są już zajęte (deweloperuch ich nie usuwa) | `app/dostepnosc.py`; pozostałe inwestycje: ręczna lista `config.json` → `zajete` |
 | strony deweloperów + dane.gov.pl | inwestycje spoza deweloperucha (Quercus, Linea, Puenta Morena, K48, Madalińskiego…) | `app/zrodla_inne.py`; API Allcon zablokowane w robots.txt – nie używać |
 | Otodom | rynek wtórny | dane z `__NEXT_DATA__` na stronach ogłoszeń |
 | trojmiasto.pl | rynek wtórny (sporo ofert prywatnych, często tylko tam) | **tylko z domowego internetu** |

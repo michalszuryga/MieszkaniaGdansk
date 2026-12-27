@@ -326,7 +326,7 @@ const scBadge=x=>x.score==null?'<span class="mut">–</span>':`<span class="wsc 
 const KC=D.kredyt||{};let K=Object.assign({wk:KC.wklad_wlasny||200000,pr:KC.oprocentowanie_proc||5.35,la:KC.lata||25},LS.get('kredyt',{}));
 $('kWk').value=K.wk;$('kPr').value=K.pr;$('kLa').value=K.la;
 function rata(total){if(!total)return null;const kw=Math.max(0,total-K.wk),i=K.pr/100/12,n=K.la*12;return kw<=0?0:kw*i/(1-Math.pow(1+i,-n))}
-const kosztTip=k=>k?`cena ${fmt(k.cena)}${k.pcc?' + PCC '+fmt(k.pcc):''}${k.prowizja?' + prowizja '+fmt(k.prowizja):''}${k.wykonczenie?' + wykończenie '+fmt(k.wykonczenie):''}${k.remont?' + remont (🔨) '+fmt(k.remont):''} = ${fmt(k.total)} zł`:'';
+const kosztTip=k=>k?`cena ${fmt(k.cena)}${k.pcc?' + PCC '+fmt(k.pcc):''}${k.prowizja?' + prowizja '+fmt(k.prowizja):''}${k.wykonczenie?' + wykończenie '+fmt(k.wykonczenie):''}${k.obowiazkowe?' + obowiązkowe dopłaty u dewelopera (np. miejsce postojowe, komórka) '+fmt(k.obowiazkowe):''}${k.remont?' + remont (🔨) '+fmt(k.remont):''} = ${fmt(k.total)} zł`:'';
 
 // ---------- dane
 const atp=x=>(x.atuty||[]).reduce((a,b)=>a+(b.p||0),0);

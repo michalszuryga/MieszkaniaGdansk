@@ -26,6 +26,7 @@ LOG = os.path.join(DATA, "zmiany.md")
 sys.path.insert(0, APP)
 
 import dashboard  # noqa: E402
+import dostepnosc  # noqa: E402
 import ocena  # noqa: E402
 import rynek_wtorny  # noqa: E402
 import zrodlo_deweloperuch  # noqa: E402
@@ -64,20 +65,23 @@ POTWIERDZONE = set()
 
 def collect(cfg):
     """Zwraca (lista lokali, zbiór (source, investment) pobranych poprawnie, lista błędów)."""
-    flats, ok, errors = [], set(), []
+    flats, ok, errors, oferta, ile = [], set(), [], {}, {}
     for inv, slug in cfg["deweloperuch"].items():
         try:
             got = zrodlo_deweloperuch.fetch(inv, slug)
-            if zrodla_inne is not None:
-                n = len(got)
-                got = zrodla_inne.potwierdz(inv, got)
-                if len(got) < n:
-                    POTWIERDZONE.add(("deweloperuch", inv))
-            flats += got
-            ok.add(("deweloperuch", inv))
+            ile[inv] = len(got)
+            oferta[inv] = zrodla_inne.potwierdz(inv, got) if zrodla_inne is not None else got
         except Exception as e:  # noqa: BLE001
             errors.append(f"deweloperuch / {inv}: {e}")
         time.sleep(1)
+    for inv, got in dostepnosc.sprawdz(oferta, cfg.get("zajete")).items():
+        if isinstance(got, Exception):
+            errors.append(f"deweloperuch / {inv}: {got}")
+            continue
+        if len(got) < ile[inv]:
+            POTWIERDZONE.add(("deweloperuch", inv))
+        flats += got
+        ok.add(("deweloperuch", inv))
     if zrodla_inne is None:
         errors.append(f"zrodla_inne: nie udało się zaimportować ({_IMPORT_ERR})")
     else:
