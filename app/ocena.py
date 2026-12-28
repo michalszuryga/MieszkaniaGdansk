@@ -67,15 +67,16 @@ def norm_district(s):
 
 
 def strefa(district, t):
-    """Strefa lokalizacji: (litera, ustawienia). A = dzielnica z listy (Dolny Taras), B = pieszo do tramwaju, SKM
-    albo budowanego tramwaju w zasięgu strefy B (domyślnie 850 m ≈ 11 min), C = reszta (w tym sama planowana PKM)."""
+    """Strefa lokalizacji: (litera, ustawienia). A = dzielnica z listy (Dolny Taras), B = dzielnica z listy B
+    (Letnica, Brzeźno) albo pieszo do tramwaju, SKM lub budowanego tramwaju w zasięgu strefy B (domyślnie
+    850 m ≈ 11 min), C = reszta (w tym sama planowana PKM)."""
     if not STREFY:
         return None, {}
     nd = norm_district(district)
-    a = STREFY.get("A", {})
-    if nd and any(nd == norm_district(x) or nd.startswith(norm_district(x)) for x in a.get("dzielnice", [])):
-        return "A", a
-    b = STREFY.get("B", {})
+    a, b = STREFY.get("A", {}), STREFY.get("B", {})
+    for litera, s in (("A", a), ("B", b)):
+        if nd and any(nd.startswith(norm_district(x)) for x in s.get("dzielnice", [])):
+            return litera, s
     if t and t.get("blisko") is not None and t["blisko"] <= b.get("pieszo_m", 850):
         return "B", b
     return "C", STREFY.get("C", {})

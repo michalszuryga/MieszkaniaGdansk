@@ -9,11 +9,11 @@ Właściciel (Michał) kupuje mieszkanie w Gdańsku razem z partnerką. Aplikacj
 codziennie zbiera oferty, a on przegląda raport na telefonie i komputerze. **Rozmawiaj z nim po polsku**,
 prosto i konkretnie. Przy każdej ofercie, o której mówisz, podawaj **adres i link** do ogłoszenia.
 
-## Kryteria użytkownika (stan na 2026-12-17; aktualne liczby w `app/config.json`)
+## Kryteria użytkownika (stan na 2026-12-28; aktualne liczby w `app/config.json`)
 
 - Budżet zależy od **strefy** (`config.json` → `strefy`), koszt całkowity: najlepiej 600–700 tys.; 800 tys. tylko
   na **Dolnym Tarasie** (strefa A: Wrzeszcz, Oliwa, Przymorze, Zaspa, Żabianka, Strzyża, Śródmieście, Aniołki,
-  Siedlce, Brzeźno); do ok. 720 tys. do 10 min pieszo od tramwaju/SKM (B); reszta do ok. 650 tys. (C). Do ok. 17 000 zł/m²;
+  Siedlce); do ok. 720 tys. do 10 min pieszo od tramwaju/SKM oraz w całej Letnicy i Brzeźnie (B); reszta do ok. 650 tys. (C). Do ok. 17 000 zł/m²;
   wyjątek (rynek wtórny, od 2026-12-23): na Dolnym Tarasie do 19 000 zł/m² za naprawdę ładne mieszkanie, od 1. piętra,
   przy koszcie całkowitym do 800 tys. (`rynek_wtorny.wyjatek_zl_m2`).
 - Rynek wtórny tylko **ładnie urządzony** albo **wyraźnie tańszy** (zostają pieniądze na generalny remont).

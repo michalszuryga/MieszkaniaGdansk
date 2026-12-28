@@ -71,6 +71,16 @@ class Ranking(unittest.TestCase):
         self.assertGreater(wrzeszcz["score"], niepolomicka["score"])
         self.assertGreater(wrzeszcz["score"], lostowice["score"])
 
+    def test_letnica_i_brzezno_zawsze_w_strefie_b(self):
+        daleko, blisko = dict(blisko=1250), dict(blisko=300)
+        for d in ("Letnica", "Brzeźno"):
+            for t in (daleko, blisko, None):
+                self.assertEqual(ocena.strefa(d, t)[0], "B", (d, t))
+            self.assertEqual(ocena.strefa(d, daleko)[1]["cena_max"], 720000)
+        self.assertEqual(ocena.strefa("Jasień", daleko)[0], "C")
+        self.assertEqual(ocena.strefa("Oliwa", daleko)[0], "A")
+        self.assertEqual(ocena.strefa(None, daleko)[0], "C")
+
     def test_wykonczenie_przy_ofercie_dewelopera(self):
         opis = "Gotowe do odbioru. Kupujesz bezpośrednio od dewelopera – 0% prowizji i brak podatku PCC."
         r = ocen(oferta(year=2026, descr=opis))

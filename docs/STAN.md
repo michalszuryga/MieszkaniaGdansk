@@ -1,7 +1,7 @@
 # Stan projektu i dziennik decyzji
 
 Dokument przekazania dla nowych czatów i agentów. Czytaj po `AGENTS.md` i `README.md`. Aktualizuj go
-(sekcje „Co gdzie działa” i „Otwarte sprawy”) po każdej większej zmianie. Ostatnia aktualizacja: 2026-12-27 (zajęte lokale znikają).
+(sekcje „Co gdzie działa” i „Otwarte sprawy”) po każdej większej zmianie. Ostatnia aktualizacja: 2026-12-28 (Letnica i Brzeźno w strefie B).
 
 ## Co gdzie działa
 
@@ -263,7 +263,7 @@ Dokument przekazania dla nowych czatów i agentów. Czytaj po `AGENTS.md` i `REA
   Aplikacja nie szuka nowych inwestycji sama – lista jest ręczna (`config.json` → `deweloperuch`, `zrodla_inne.SOURCES`).
 
 - **2026-12-26 (nowe inwestycje, Warszawska, Orunia Park)** – decyzje właściciela:
-  - **Brzeźno liczone jako Dolny Taras** (strefa A, 800 tys.); dotyczy też rynku wtórnego. B 13: 50 → 64 pkt.
+  - **Brzeźno liczone jako Dolny Taras** (strefa A, 800 tys.; **nieaktualne od 2026-12-28 – strefa B**); dotyczy też rynku wtórnego. B 13: 50 → 64 pkt.
   - Nowe z deweloperucha: **Javorova II** (Bravo), **Wiszące Ogrody** (Hossa), **Pas Startowy bud. C** (Robyg).
     Położenie z deweloperucha (Wiszące Ogrody to duże osiedle – przybliżone).
   - **Osiedle Warszawska II–IV:** o dostępności, pokojach i cenie decyduje strona Euro Stylu (`zrodla_inne.potwierdz`),
@@ -340,3 +340,9 @@ Projekt ma własny folder `~/MieszkaniaGdansk` – nowe czaty Claude otwieraj w 
 Wyniki analiz (poza kodem): `Analiza RCN 2026-12.html` (poza repo; ile można urwać z ceny: typowo 1–3%,
 przy ofertach ≥10% ponad akty z ulicy 7–12%; hala w aktach ok. 30–40 tys.; u deweloperów cena aktu ≈ cennik),
 `docs/ANALIZA-INWESTYCJI-2026-12-17.md` (inwestycje w budżecie, m.in. Leśna Góra, Warszawska IV, Pas Startowy).
+
+- **2026-12-28 (Letnica i Brzeźno = strefa B)** – decyzja właściciela: obie dzielnice są w strefie B (720 tys., +5 pkt)
+  w całości, bez względu na odległość od tramwaju. `config.json` → `strefy.B.dzielnice`, `ocena.strefa` sprawdza
+  teraz listy dzielnic A i B. Wcześniej Letnica była w C (882–1252 m do przystanku Polsat Plus Arena), a Brzeźno w A.
+  - Skutek dla Brzeźna: niższy budżet (800 → 720 tys.) i koniec wyjątku 19 000 zł/m². Przystań Brzeźno B 13: 64 → 50 pkt,
+    pozostałe lokale tej inwestycji najwyżej 35 (koszt ponad 756 tys.). Letnica: Sucha (otodom 68342775) 35 → 40, reszta bez zmian.
