@@ -34,6 +34,7 @@ DANE_API = "https://api.dane.gov.pl/1.4"
 STALE_DAYS = 10  # warn when the newest dane.gov.pl resource is older than this
 
 ERRORS: list[str] = []
+BEZ_OFERTY: set[str] = set()   # źródło działa, ale inwestycja nie ma już żadnego mieszkania w ofercie
 
 
 # --------------------------------------------------------------------------- helpers
@@ -195,7 +196,7 @@ def parse_dane_csv(text):
     return list(latest.values())
 
 
-def _dane_rows(investment, developer, inst, kws, ds, page_url, keep, floor_from_name=False):
+def _dane_rows(investment, developer, inst, kws, ds, page_url, keep, floor_from_name=False, bez_oferty=None):
     res = dane_latest_resource(inst, kws, ds)
     recs = parse_dane_csv(_get(res["download_url"]))
     out = []
@@ -207,6 +208,8 @@ def _dane_rows(investment, developer, inst, kws, ds, page_url, keep, floor_from_
             floor = _floor_from_name(r["name"])
         out.append(_row(f"dane.gov.pl:{res['dataset_id']}@{res['data_date']}", investment, developer,
                         r["name"], r["size"], r["rooms"], floor, r["price"], None, page_url))
+    if not out and bez_oferty and bez_oferty(recs):
+        BEZ_OFERTY.add(investment)
     return out
 
 
@@ -298,11 +301,18 @@ def linea_web():
     return _allcon_web("linea", "Linea bud. A", building="A")
 
 
+def linea_bez_mieszkan(recs):
+    """Cennik działa (są w nim np. domy przy Kiedrowskiego), ale nie ma już ani jednego mieszkania. Gdy mieszkania są,
+    tylko pod innymi numerami niż „A.…”, to raczej zmiana formatu – zostaje błąd."""
+    ulica = [r for r in recs if "kiedrowskiego" in r["street"].lower()]
+    return bool(ulica) and not any("mieszk" in r["type"].lower() for r in ulica)
+
+
 def linea_dane():
     return _dane_rows("Linea bud. A", "Allcon Osiedla", 648, ["Allcon Osiedla 4"], 28171,
                       "https://www.allcon.pl/linea/oferta",
                       keep=lambda r: "kiedrowskiego" in r["street"].lower() and r["name"].startswith("A."),
-                      floor_from_name=True)
+                      floor_from_name=True, bez_oferty=linea_bez_mieszkan)
 
 
 def puenta_morena_web():
@@ -618,7 +628,7 @@ SOURCES = [
 def _safe(label, fn):
     try:
         rows = fn()
-        if not rows:
+        if not rows and label not in BEZ_OFERTY:
             ERRORS.append(f"{label}: {fn.__name__} returned no flats (format change?)")
         return rows
     except Exception as e:  # noqa: BLE001

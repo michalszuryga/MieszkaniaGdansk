@@ -9,7 +9,9 @@ Strony, których listy działają tylko w przeglądarce: `config.json` → `zaje
 import gzip
 import html
 import json
+import os
 import re
+import ssl
 import time
 import urllib.error
 import urllib.request
@@ -20,12 +22,21 @@ UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
 PRZERWA = 1.0            # s między stronami tego samego dewelopera
 MIN_UDZIAL = 0.4         # strona zna mniejszą część lokali niż tyle -> raczej zmiana jej budowy niż wyprzedaż
 
+_CERTY = os.path.join(os.path.dirname(os.path.abspath(__file__)), "certyfikaty_posrednie.pem")
+
+
+def tls():
+    """Zwykłe sprawdzanie certyfikatów plus pośrednie, których serwer dewelopera nie wysyła (budlex.pl)."""
+    ctx = ssl.create_default_context()
+    ctx.load_verify_locations(_CERTY)
+    return ctx
+
 
 def pobierz(url):
     req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept-Encoding": "gzip"})
     for proba in range(2):
         try:
-            with urllib.request.urlopen(req, timeout=40) as r:
+            with urllib.request.urlopen(req, timeout=40, context=tls()) as r:
                 b = r.read()
                 if r.headers.get("Content-Encoding") == "gzip":
                     b = gzip.decompress(b)

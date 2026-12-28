@@ -91,6 +91,7 @@ def collect(cfg):
             got = []
             errors.append(f"zrodla_inne: {e}")
         errors += [f"strony deweloperów: {e}" for e in getattr(zrodla_inne, "ERRORS", [])]
+        ok |= {("inne", inv) for inv in zrodla_inne.BEZ_OFERTY}     # wszystko sprzedane: znane lokale mają zniknąć
         for f in got:
             if f.get("status") == "sold":
                 continue

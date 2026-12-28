@@ -11,6 +11,8 @@ import re
 import urllib.parse
 import urllib.request
 
+from dostepnosc import tls
+
 UA = "MieszkaniaGdansk-monitor/1.0 (uzytek prywatny)"
 ODSWIEZ_DNI = 30
 LIMIT = 40                      # najwyżej tyle stron na jeden przebieg
@@ -44,7 +46,7 @@ def wybierz(page_html, base):
 
 def _pobierz(url):
     req = urllib.request.Request(url, headers={"User-Agent": UA})
-    with urllib.request.urlopen(req, timeout=20) as r:
+    with urllib.request.urlopen(req, timeout=20, context=tls()) as r:
         return r.read(800_000).decode("utf-8", "replace")
 
 

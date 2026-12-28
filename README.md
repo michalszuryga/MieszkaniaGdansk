@@ -9,7 +9,7 @@ liczy koszt całkowity, ratę kredytu i ocenę 0–100, i pokazuje wszystko w ra
 ## Jak to działa
 
 Pobieranie: laptop domowy albo Mac właściciela (launchd 8:00, `--chmura`) – tylko te maszyny pobierają
-trojmiasto.pl. **Stan na 2026-12-20: laptop domowy jeszcze nie działa, pobiera Mac** (aktualny stan: `docs/STAN.md`). GitHub Actions to zapas: `--pomin-jesli-zrobione` pomija przebieg, jeśli dziś było już
+trojmiasto.pl. **Od 2026-12-29 pobiera laptop domowy (cron 7:00), Mac zostaje na czas próby** (aktualny stan: `docs/STAN.md`). GitHub Actions to zapas: `--pomin-jesli-zrobione` pomija przebieg, jeśli dziś było już
 jakiekolwiek pobranie (crony GitHuba spóźniają się o wiele godzin i potrafią odpalić dwa razy).
 Ocena opisów ogłoszeń: w tym samym workflow, Claude Code (`anthropics/claude-code-action`, model Sonnet)
 z sekretem `CLAUDE_CODE_OAUTH_TOKEN` (token z `claude setup-token`, subskrypcja właściciela – nie płatne API);

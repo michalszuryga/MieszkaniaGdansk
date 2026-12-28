@@ -32,6 +32,7 @@ jest SMTP). Strona raportu pokaże nowe dane od razu (nie trzeba nic publikować
    SMTP_USER=<gmail właściciela>
    SMTP_PASSWORD=<hasło aplikacji Gmaila>
    SUMMARY_TO=<adres na podsumowania>
+   APP_URL=https://michalszuryga.github.io/MieszkaniaGdansk/
    ```
    Uprawnienia: tylko dla właściciela (`chmod 600 .env` na Linux/macOS).
 4. **Test ręczny:** `python3 -I app/monitor.py --chmura`. Oczekiwane na początku `pobrano db/mieszkania.db`,

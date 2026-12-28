@@ -1,7 +1,7 @@
 # Stan projektu i dziennik decyzji
 
 Dokument przekazania dla nowych czatów i agentów. Czytaj po `AGENTS.md` i `README.md`. Aktualizuj go
-(sekcje „Co gdzie działa” i „Otwarte sprawy”) po każdej większej zmianie. Ostatnia aktualizacja: 2026-12-28 (Letnica w strefie B).
+(sekcje „Co gdzie działa” i „Otwarte sprawy”) po każdej większej zmianie. Ostatnia aktualizacja: 2026-12-28 (Letnica w strefie B; laptop domowy, Linea, Platynowe).
 
 ## Co gdzie działa
 
@@ -18,7 +18,7 @@ Dokument przekazania dla nowych czatów i agentów. Czytaj po `AGENTS.md` i `REA
 | Ceny transakcyjne (RCN) | w każdym przebiegu pobierania (Mac, GitHub) – `app/rcn.py` | do 60 zapytań WFS na przebieg; co 7 dni 1 zapytanie o nowe dane (`rcn_stan`) | czy geoportal wpuszcza serwery GitHuba – nie sprawdzone; błąd trafia do „Problemy”, Mac i tak dociąga |
 | Mail z nowościami | tylko z GitHub Actions (SMTP jest w GitHub Secrets, nie w `.env` na Macu – właściciel dopisze sam); GitHub pomija przebieg, gdy Mac już pobrał → dziś zwykle **bez maila** | gdy są nowości w limicie | tabela HTML, każda oferta raz (`db/wyslane_mailem.json`, w chmurze od 20.12); zwykły parter nie idzie mailem |
 | Parter (rynek wtórny) | pobieranie (Otodom `GROUND`, trojmiasto bez filtra), ocena `rynek_wtorny.score`, raport | od 2026-12-21 | zwykły parter −15 pkt i poza limitem; „wysoki parter” (opis / Claude) bez kary; decyzja „Parter OK / nie” – wspólny klucz `parter` w `mieszkania_stan` |
-| Laptop domowy 24/7 | jeszcze nie skonfigurowany | — | ma przejąć pobieranie z trojmiasto.pl (`docs/LAPTOP.md`) |
+| Laptop domowy 24/7 | Ubuntu (WSL), `/home/michal/MieszkaniaGdansk`, cron użytkownika `michal` → `monitor.py --chmura` | 7:00, od 2026-12-29 | próba 28.12 udana (13 min, z trojmiasto.pl); log `dane/cron.log`; wysyła też maile (SMTP w `.env`) |
 
 ## Dziennik ważnych zmian
 
@@ -210,6 +210,15 @@ Dokument przekazania dla nowych czatów i agentów. Czytaj po `AGENTS.md` i `REA
   - Pozostałe zajęte: ręczna lista `config.json` → `zajete` (patrz Otwarte sprawy, pkt 9).
   - Javorova II: do kosztu całkowitego doliczane 50 tys. zł za obowiązkowe miejsce postojowe i komórkę
     (`inwestycje_info` → `obowiazkowe`); cena i zł/m² bez zmian. Testy: `tests/test_dostepnosc.py`.
+
+- **2026-12-28 (laptop domowy, Linea, Platynowe)**
+  - Laptop domowy skonfigurowany wg `docs/LAPTOP.md` (cron 7:00). Mac (8:00) zostaje do kilku udanych poranków laptopa.
+  - **Linea bud. A:** w cenniku dewelopera (dane.gov.pl) od połowy grudnia nie ma już żadnego mieszkania z budynku A, a pusty
+    wynik był błędem i lokal A.0.9 wisiał jako dostępny. Teraz, gdy cennik działa, ale nie ma w nim mieszkań
+    (`zrodla_inne.linea_bez_mieszkan`, `BEZ_OFERTY`), znane lokale znikają bez błędu. Pusty plik albo inne numery: nadal błąd.
+  - **Osiedle Platynowe:** serwer budlex.pl nie wysyła certyfikatu pośredniego i Python na laptopie odrzucał połączenie.
+    Certyfikat Certum jest w `app/certyfikaty_posrednie.pem` (`dostepnosc.tls`); sprawdzanie certyfikatów zostaje włączone.
+  - Testy: `tests/test_linea_certyfikat.py`.
 
 ## Znane pułapki
 
