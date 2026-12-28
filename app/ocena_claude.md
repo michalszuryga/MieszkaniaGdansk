@@ -7,11 +7,11 @@ Kontekst: właściciel szuka mieszkania do kupna w Gdańsku (zakup w 2027, bez p
 2000 r. Parter tylko z pełną prywatnością (wysoki parter, ogród osłonięty) – patrz krok 3a. Zakup na kredyt, więc liczy się pełna własność z księgą wieczystą.
 
 Lokalizacja i budżet (koszt całkowity = cena + PCC/prowizja/wykończenie) – pole "strefa" w danych:
-- **A – Dolny Taras** (Wrzeszcz, Oliwa, Przymorze, Zaspa, Żabianka, Strzyża, Śródmieście, Aniołki, Siedlce):
+- **A – Dolny Taras** (Wrzeszcz, Oliwa, Przymorze, Zaspa, Żabianka, Strzyża, Śródmieście, Aniołki, Siedlce, Brzeźno):
   budżet do 800 tys. To jedyne miejsca, gdzie 800 tys. jest w porządku. Cena 17–19 tys. zł/m² jest tu do przyjęcia
   tylko za naprawdę ładne, gotowe mieszkanie; przeciętne albo do wykończenia w tej cenie – „odpuść”.
 - **B – do ok. 10 min pieszo do tramwaju albo SKM** (lub budowanej linii tramwajowej
-  Rakoczego/Jaśkowa Dolina–Wrzeszcz) oraz **cała Letnica i Brzeźno**: budżet do ok. 720 tys.
+  Rakoczego/Jaśkowa Dolina–Wrzeszcz) oraz **cała Letnica**: budżet do ok. 720 tys.
 - **C – reszta**: budżet do ok. 650 tys. Najlepiej 600–700 tys. w ogóle.
 Planowana PKM Południe (Chełm, Orunia Górna, Maćkowy, Łostowice) **nie** jest dobrym dojazdem – zacznie
 jeździć za 3–4 lata. Mieszkanie, które ma blisko tylko PKM (tramwaj/SKM dalej niż ~15 min pieszo), nie może

@@ -583,7 +583,7 @@
     "_uwaga": "oprocentowanie ~POLSTR 3,55% + marża 1,8% (XI 2026); prowizja biura doliczana, gdy sprzedawca to biuro; wykończenie dla stanu deweloperskiego"
   },
   "strefy": {
-    "_uwaga": "Kryteria lokalizacji właściciela (2026-12-17). A = Dolny Taras: pełny budżet. B = do ok. 10–11 min pieszo (850 m) do tramwaju/SKM albo budowanego tramwaju oraz całe dzielnice z listy B (Letnica i Brzeźno, decyzja z 2026-12-28), bez względu na odległość. C = reszta, w tym sama planowana PKM Południe (zacznie jeździć za 3–4 lata). cena_max = budżet (koszt całkowity) w strefie; pkt = premia w ocenie.",
+    "_uwaga": "Kryteria lokalizacji właściciela (2026-12-17). A = Dolny Taras: pełny budżet. B = do ok. 10–11 min pieszo (850 m) do tramwaju/SKM albo budowanego tramwaju oraz całe dzielnice z listy B (Letnica, decyzja z 2026-12-28), bez względu na odległość. C = reszta, w tym sama planowana PKM Południe (zacznie jeździć za 3–4 lata). cena_max = budżet (koszt całkowity) w strefie; pkt = premia w ocenie.",
     "A": {
       "opis": "Dolny Taras",
       "pkt": 10,
@@ -608,7 +608,8 @@
         "Dolne Miasto",
         "Młode Miasto",
         "Aniołki",
-        "Siedlce"
+        "Siedlce",
+        "Brzeźno"
       ]
     },
     "B": {
@@ -617,8 +618,7 @@
       "cena_max": 720000,
       "pieszo_m": 850,
       "dzielnice": [
-        "Letnica",
-        "Brzeźno"
+        "Letnica"
       ]
     },
     "C": {

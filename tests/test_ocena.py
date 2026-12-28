@@ -71,12 +71,12 @@ class Ranking(unittest.TestCase):
         self.assertGreater(wrzeszcz["score"], niepolomicka["score"])
         self.assertGreater(wrzeszcz["score"], lostowice["score"])
 
-    def test_letnica_i_brzezno_zawsze_w_strefie_b(self):
+    def test_letnica_zawsze_w_strefie_b_brzezno_w_a(self):
         daleko, blisko = dict(blisko=1250), dict(blisko=300)
-        for d in ("Letnica", "Brzeźno"):
-            for t in (daleko, blisko, None):
-                self.assertEqual(ocena.strefa(d, t)[0], "B", (d, t))
-            self.assertEqual(ocena.strefa(d, daleko)[1]["cena_max"], 720000)
+        for t in (daleko, blisko, None):
+            self.assertEqual(ocena.strefa("Letnica", t)[0], "B", t)
+            self.assertEqual(ocena.strefa("Brzeźno", t)[0], "A", t)
+        self.assertEqual(ocena.strefa("Letnica", daleko)[1]["cena_max"], 720000)
         self.assertEqual(ocena.strefa("Jasień", daleko)[0], "C")
         self.assertEqual(ocena.strefa("Oliwa", daleko)[0], "A")
         self.assertEqual(ocena.strefa(None, daleko)[0], "C")

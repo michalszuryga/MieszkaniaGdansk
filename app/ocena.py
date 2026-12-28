@@ -68,7 +68,7 @@ def norm_district(s):
 
 def strefa(district, t):
     """Strefa lokalizacji: (litera, ustawienia). A = dzielnica z listy (Dolny Taras), B = dzielnica z listy B
-    (Letnica, Brzeźno) albo pieszo do tramwaju, SKM lub budowanego tramwaju w zasięgu strefy B (domyślnie
+    (Letnica) albo pieszo do tramwaju, SKM lub budowanego tramwaju w zasięgu strefy B (domyślnie
     850 m ≈ 11 min), C = reszta (w tym sama planowana PKM)."""
     if not STREFY:
         return None, {}
