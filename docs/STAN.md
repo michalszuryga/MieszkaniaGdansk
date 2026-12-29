@@ -238,8 +238,13 @@ Dokument przekazania dla nowych czatów i agentów. Czytaj po `AGENTS.md` i `REA
   - Skala 29.12: 54 z 404 aktywnych kart miało zły link (34 w limicie; 31 z Otodom, 23 z trojmiasto.pl); po poprawce 0.
     Z 225 aktywnych ogłoszeń trojmiasto.pl spoza listy wyników 9 było już zdjętych.
   - **Resztka starego błędu:** 5 z 45 sprawdzonych kart „zniknęło” w limicie jest nadal wystawionych. Wszystkie oznaczono przed 9.12, czyli
-    to resztka starego błędu, której nie objęła tamta naprawa. Właściciel zgodził się 29.12 na jednorazową
-    naprawę od 2026-11-16 (jak `napraw_znikniete`).
+    to resztka starego błędu, której nie objęła tamta naprawa. Naprawione 29.12 za zgodą właściciela:
+    z 1143 ogłoszeń zdjętych od 2026-11-16 przywrócono 347 nadal wystawionych (343 trojmiasto.pl, 4 Otodom). W raporcie to 9 nowych
+    aktywnych kart, 7 w limicie; reszta nie spełnia kryteriów albo była już na aktywnych kartach. Kopia bazy sprzed naprawy: na laptopie
+    `dane/kopie/mieszkania-przed-przywroceniem-2026-12-29.db`.
+  - **Otwarte – nieaktualne ceny:** codzienne sprawdzanie ogłoszeń spoza listy wyników (`still_live`) nie odświeża ceny. Z 9 nowych kart
+    3 mają starą cenę (jedna 749 tys. zamiast 949 tys.). W losowej próbie 70 aktywnych ogłoszeń w limicie inną cenę miały 3.
+  - Aktywnych ogłoszeń jest teraz 1197 (było 850), a limit sprawdzania to 150 dziennie, więc zdjęte wykryjemy do kilku dni później.
 
 ## Znane pułapki
 
