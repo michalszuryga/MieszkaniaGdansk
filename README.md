@@ -59,7 +59,7 @@ laptop domowy 24/7 (główne pobieranie, ok. 7:00)        GitHub Actions (zapas,
 | deweloperuch.pl | lokale deweloperów z historią cen | `app/zrodlo_deweloperuch.py` |
 | strony 12 inwestycji z deweloperucha | które lokale są już zajęte (deweloperuch ich nie usuwa) | `app/dostepnosc.py`; pozostałe inwestycje: ręczna lista `config.json` → `zajete` |
 | strony deweloperów + dane.gov.pl | inwestycje spoza deweloperucha (Quercus, Linea, Puenta Morena, K48, Madalińskiego…) | `app/zrodla_inne.py`; API Allcon zablokowane w robots.txt – nie używać |
-| Otodom | rynek wtórny | dane z `__NEXT_DATA__` na stronach ogłoszeń |
+| Otodom | rynek wtórny, także ogłoszenia bez podanego roku budowy | dane z `__NEXT_DATA__` na stronach ogłoszeń |
 | trojmiasto.pl | rynek wtórny (sporo ofert prywatnych, często tylko tam) | **tylko z domowego internetu** |
 | OpenStreetMap | przystanki, trasy piesze (routing.openstreetmap.de), Nominatim, Overpass | z pamięcią w bazie, z limitem zapytań |
 | Rejestr Cen Nieruchomości (RCN, geoportal) | ceny transakcyjne z aktów: transakcje w budynku oferty, cena sprzedaży zniknętych ogłoszeń | `app/rcn.py`; WFS, do 60 zapytań na przebieg; raz w tygodniu 1 zapytanie o ostatnie wgranie danych dla Gdańska – obszary pobierane ponownie dopiero, gdy urząd coś dograł (zapas: co 180 dni); **dane opóźnione** (2026-12: najnowszy akt 05.02.2026, ostatnie wgranie 27.02.2026) |

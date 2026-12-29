@@ -88,6 +88,7 @@ def init_db(con):
     -- ocena prywatności parteru od Claude (prywatny / widoczny / nie wiadomo); osobna tabela, bo starszy kod czyta
     -- wt_reviews przez SELECT * i nowa kolumna by go wywróciła (2026-12-21)
     CREATE TABLE IF NOT EXISTS wt_reviews_parter(key TEXT PRIMARY KEY, parter TEXT);
+    CREATE TABLE IF NOT EXISTS wt_stan(klucz TEXT PRIMARY KEY, wartosc TEXT);
     """)
     cols = [d[1] for d in con.execute("PRAGMA table_info(wt_listings)")]
     if "loc" not in cols:   # jakość położenia: dokladne / ulica / dzielnica / nieznane / brak
@@ -104,12 +105,13 @@ def init_db(con):
 
 
 # ----------------------------------------------------------------------------- Otodom
-def otodom_search(cfg):
+def _otodom_lista(cfg, filtr, strony, rynek="wtorny"):
+    """Ogłoszenia z wyników Otodom (najnowsze najpierw): wspólne kryteria ceny, metrażu i piętra + dodatkowy filtr."""
     c = cfg["rynek_wtorny"]
     out, page, total = [], 1, 1
-    while page <= min(total, c.get("otodom_strony_max", 6)):
-        url = ("https://www.otodom.pl/pl/wyniki/sprzedaz/mieszkanie,rynek-wtorny/pomorskie/gdansk/gdansk/gdansk"
-               f"?priceMax={c['obserwuj_do_ceny']}&areaMin={c['metraz_min']}&buildYearMin={c['rok_min']}"
+    while page <= min(total, strony):
+        url = (f"https://www.otodom.pl/pl/wyniki/sprzedaz/mieszkanie,rynek-{rynek}/pomorskie/gdansk/gdansk/gdansk"
+               f"?priceMax={c['obserwuj_do_ceny']}&areaMin={c['metraz_min']}{filtr}"
                f"&floors={OTO_FLOOR_PARAM}&limit=72&by=LATEST&direction=DESC&page={page}")
         t = _get(url)
         m = re.search(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', t, re.S)
@@ -140,6 +142,35 @@ def otodom_search(cfg):
         page += 1
         time.sleep(1.5)
     return out
+
+
+def otodom_search(cfg):
+    c = cfg["rynek_wtorny"]
+    return _otodom_lista(cfg, f"&buildYearMin={c['rok_min']}", c.get("otodom_strony_max", 6))
+
+
+BEZ_ROKU_MAX = 150      # więcej naraz = Otodom zmienił filtry, a nie nagły wysyp ogłoszeń bez roku
+
+
+def otodom_dodatkowe(cfg, con, today, znane):
+    """Ogłoszenia, które gubi filtr „rok od” (2026-12-29):
+    - bez podanego roku budowy: są na liście bez filtra, a nie ma ich ani wśród „od rok_min”, ani „do rok_min - 1”;
+    - prywatne wystawione jako rynek pierwotny.
+    Na co dzień po 2 najnowsze strony, raz na 7 dni wszystkie (wtedy dochodzą też starsze ogłoszenia)."""
+    c = cfg["rynek_wtorny"]
+    ost = con.execute("SELECT wartosc FROM wt_stan WHERE klucz='bez_roku_pelne'").fetchone()
+    pelne = not ost or (dt.date.fromisoformat(today) - dt.date.fromisoformat(ost[0])).days >= 7
+    strony = c.get("bez_roku_strony_pelne", 20) if pelne else c.get("bez_roku_strony", 2)
+    wszystkie = _otodom_lista(cfg, "", strony)
+    stare = _otodom_lista(cfg, f"&buildYearMax={c['rok_min'] - 1}", strony)
+    pomin = {_oto_kod(f["url"]) for f in znane} | {_oto_kod(f["url"]) for f in stare}
+    bez_roku = [f for f in wszystkie if _oto_kod(f["url"]) not in pomin]
+    if not stare or len(bez_roku) > BEZ_ROKU_MAX:
+        raise RuntimeError(f"ogłoszenia bez roku: {len(bez_roku)} z {len(wszystkie)}, starych {len(stare)} – zmienił się filtr roku?")
+    prywatne = [f for f in _otodom_lista(cfg, "&ownerTypeSingleSelect=PRIVATE", 1, "pierwotny") if f["seller"] == "prywatny"]
+    if pelne:
+        con.execute("INSERT OR REPLACE INTO wt_stan VALUES('bez_roku_pelne', ?)", (today,))
+    return bez_roku + prywatne
 
 
 FOTO_MAX = 4
@@ -213,6 +244,24 @@ def _otodom_ad_photos(ad):
                     if isinstance(i, dict) and not i.get("isFloorPlan")])
 
 
+# rok budowy z opisu – tylko gdy portal go nie podaje i zdanie mówi wprost o budynku
+ROK_OPIS = re.compile(r"(?:rok\w* budowy|(?:wy|z)budowan\w+|oddan\w+ do użyt\w+"
+                      r"|(?:budyn\w+|blok\w*|kamienic\w*) (?:pochodzi )?z)(?: w| z| na)?[^.|\d]{0,12}((?:19|20)\d\d)(?!\d)", re.I)
+STARY_OPIS = re.compile(r"wielk\w+ płyt|falowiec|falowc|przedwojenn|poniemieck"
+                        r"|(?:budyn\w+|blok\w*|kamienic\w*)[^.|\d]{0,20}\blat\w* (?:19)?[3-9]0", re.I)
+
+
+def rok_z_opisu(opis):
+    m = ROK_OPIS.search(opis or "")
+    rok = int(m.group(1)) if m else None
+    return rok if rok and rok <= dt.date.today().year + 5 else None
+
+
+def stary_bez_roku(r):
+    """Brak roku budowy, ale opis zdradza stary blok albo kamienicę."""
+    return r["year"] is None and bool(STARY_OPIS.search(f"{r.get('title') or ''} | {r.get('descr') or ''}"))
+
+
 def otodom_details(rec):
     t = _get(rec["url"])
     m = re.search(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', t, re.S)
@@ -222,7 +271,7 @@ def otodom_details(rec):
     tg = ad.get("target") or {}
     co = (ad.get("location") or {}).get("coordinates") or {}
     desc = _text(ad.get("description") or "")[:3000]
-    return dict(year=int(_num(tg.get("Build_year"))) if _num(tg.get("Build_year")) else None,
+    return dict(year=int(_num(tg.get("Build_year"))) if _num(tg.get("Build_year")) else rok_z_opisu(desc),
                 floors=int(_num(tg.get("Building_floors_num"))) if _num(tg.get("Building_floors_num")) else None,
                 lat=co.get("latitude"), lon=co.get("longitude"), olat=co.get("latitude"), olon=co.get("longitude"),
                 ownership=",".join(tg.get("Building_ownership") or []) or None,
@@ -562,6 +611,11 @@ def collect_and_store(con, cfg, today):
             ok_sources.add(name)
         except Exception as e:  # noqa: BLE001
             ERRORS.append(f"rynek wtórny / {name}: {type(e).__name__}: {e}")
+    if "otodom" in ok_sources:
+        try:
+            found += otodom_dodatkowe(cfg, con, today, [f for f in found if f["source"] == "otodom"])
+        except Exception as e:  # noqa: BLE001 – główna lista już jest, brakuje tylko dodatku
+            ERRORS.append(f"rynek wtórny / otodom bez roku: {type(e).__name__}: {e}")
     seen, kody = set(), {}
     details_budget = c.get("szczegoly_max_dziennie", 400)
     for f in found:
@@ -680,7 +734,11 @@ def still_live(source, url):
             return False
         return None
     if source == "trojmiasto":
-        return "zablokowane" not in final       # zdjęte ogłoszenie: 404 albo przekierowanie na …/zablokowane-ogl….html
+        # zdjęte ogłoszenie: 404, przekierowanie na …/zablokowane-ogl….html albo na stronę główną portalu (od 2026-12-29 wiemy)
+        if "zablokowane" in final or urllib.parse.urlsplit(final).path in ("", "/"):
+            return False
+        nr = re.search(r"ogl\d+", url)
+        return True if nr and nr.group(0) in final else None
     return None
 
 
@@ -840,6 +898,9 @@ def score(r, c, medians, stops, kc):
                       "ulica_dluga": "długa ulica – położenie niepewne"}[r["loc"]])
     parts["wielkosc"] = ocena.wielkosc_pts(r["rooms"], r["area"])
     y = r["year"]
+    if not y:
+        kam = re.search(r"kamienic", f"{r.get('title') or ''} {r.get('descr') or ''}", re.I)
+        notes.append("rok budowy nieznany, kamienica – pewnie stary budynek" if kam else "rok budowy nieznany – sprawdź")
     parts["wiek"] = 10 if y and y >= 2015 else 7 if y and y >= 2008 else 4 if y and y >= 2000 else 2
     # szukamy tylko względnie nowych budynków – winda jest standardem (portale często jej nie zaznaczają)
     dod = (2 if extras & {"balcony", "terrace"} else 0) + (3 if has_parking else 0) + 3 + \
@@ -920,7 +981,7 @@ def passes(r, c, hard=True):
         return False
     if hard and r["floor"] == 0 and r.get("parter") != "wysoki parter":
         return False                    # zwykły parter – poza limitem (i mailem), dopóki nie ma sygnału prywatności
-    if r["year"] is not None and r["year"] < c["rok_min"]:
+    if r["year"] is not None and r["year"] < c["rok_min"] or stary_bez_roku(r):
         return False
     if r["rooms"] is not None and r["rooms"] < 2:
         return False
@@ -1008,8 +1069,10 @@ def build_view(con, cfg, today):
             parter_kara=best.get("parter_kara") or 0,
             # w limicie po ręcznym „parter OK” w raporcie (dla zwykłego parteru; reszta = in_limit)
             in_limit_parter_ok=passes(dict(best, parter="wysoki parter"), c, hard=True), listed=listed, drop=drop, history=hist,
+            # najpierw aktywne: raport, mail i dziennik linkują do sources[0], a adres zdjętego ogłoszenia
+            # trojmiasto.pl przekierowuje na stronę główną portalu (zgłoszenie 2026-12-29)
             sources=[dict(source=r["source"], url=r["url"], price=r["price"], seller=r["seller"], active=bool(r["active"]))
-                     for r in sorted(g, key=lambda r: r["price"])],
+                     for r in sorted(g, key=lambda r: (not r["active"], r["price"]))],
             review=rv, descr=(best["descr"] or "")[:1200], pinned=any(r.get("pinned") for r in g),
             photos=next((json.loads(r["photos"]) for r in sorted(g, key=lambda r: (not r["active"], r["price"]))
                          if r.get("photos") and r["photos"] != "[]"), []),
@@ -1087,7 +1150,7 @@ def run_stats(con, cfg, view):
             why = "brak szczegółów ogłoszenia"
         elif r["floor"] is not None and r["floor"] < c["pietro_min"]:
             why = "parter" if r["floor"] == 0 else "suterena"
-        elif r["year"] is not None and r["year"] < c["rok_min"]:
+        elif r["year"] is not None and r["year"] < c["rok_min"] or stary_bez_roku(r):
             why = f"budynek sprzed {c['rok_min']}"
         elif not r["area"] or r["area"] < c["metraz_min"]:
             why = f"poniżej {c['metraz_min']} m²"

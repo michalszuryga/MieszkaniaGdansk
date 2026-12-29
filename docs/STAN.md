@@ -220,6 +220,27 @@ Dokument przekazania dla nowych czatów i agentów. Czytaj po `AGENTS.md` i `REA
     Certyfikat Certum jest w `app/certyfikaty_posrednie.pem` (`dostepnosc.tls`); sprawdzanie certyfikatów zostaje włączone.
   - Testy: `tests/test_linea_certyfikat.py`.
 
+- **2026-12-29 (Otodom: ogłoszenia bez roku budowy)** – filtr `buildYearMin` po cichu gubi ogłoszenia, w których sprzedający nie podał
+  roku. `rynek_wtorny.otodom_dodatkowe` porównuje listę bez filtra z listami „od 2000” i „do 1999” i dobiera resztę oraz prywatne
+  oferty wystawione jako rynek pierwotny. Codziennie po 2 najnowsze strony, co 7 dni wszystkie (`wt_stan.bez_roku_pelne`).
+  - Rok bierze się wtedy z opisu, jeśli jest tam wprost (`rok_z_opisu`). Gdy opis zdradza stary blok („wielka płyta”, „z lat 70.”),
+    oferta odpada (`stary_bez_roku`, dla obu portali). Reszta ma uwagę „rok budowy nieznany – sprawdź”,
+    a przy kamienicy „pewnie stary budynek” (nie odpada, bo bywają nowe).
+  - Próba 29.12 na kopii bazy: 57 nowych ogłoszeń, 38 w raporcie, 21 w limicie, bez błędów. Z dotychczasowych 532 reguła starego
+    bloku usuwa jedno (blok z lat 50.).
+  - Testy: `tests/test_otodom_bez_roku.py`.
+
+- **2026-12-29 (link prowadził do zdjętego ogłoszenia)** – zgłoszenie właściciela: `#o=w:trojmiasto|66587574`. Karta łączy kilka
+  ogłoszeń tego samego mieszkania, a `sources` były ułożone tylko według ceny, więc link karty (`sources[0]`) mógł prowadzić do
+  zdjętego. Teraz aktywne są pierwsze, a w „Źródłach” zdjęte mają dopisek zamiast linku. Identyfikator karty bez zmian.
+  - trojmiasto.pl odsyła ze zdjętych ogłoszeń także na stronę główną (`/?liczby`), co `still_live` brało za „nadal wystawione”.
+    Teraz to „zdjęte”, a nieznany adres po przekierowaniu to „nie wiadomo”. Testy: `tests/test_link_oferty.py`.
+  - Skala 29.12: 54 z 404 aktywnych kart miało zły link (34 w limicie; 31 z Otodom, 23 z trojmiasto.pl); po poprawce 0.
+    Z 225 aktywnych ogłoszeń trojmiasto.pl spoza listy wyników 9 było już zdjętych.
+  - **Resztka starego błędu:** 5 z 45 sprawdzonych kart „zniknęło” w limicie jest nadal wystawionych. Wszystkie oznaczono przed 9.12, czyli
+    to resztka starego błędu, której nie objęła tamta naprawa. Właściciel zgodził się 29.12 na jednorazową
+    naprawę od 2026-11-16 (jak `napraw_znikniete`).
+
 ## Znane pułapki
 
 - deweloperuch.pl zaniża liczbę pokoi (zgaduje z metrażu, niekonsekwentnie) – nie używać jej; patrz K7 w `docs/RECENZJA-2026-12.md`.
@@ -336,6 +357,9 @@ Dokument przekazania dla nowych czatów i agentów. Czytaj po `AGENTS.md` i `REA
    Rakoczego 17, Mäki, Skandinavia, Remedium, Żywiecka Vita, Dualis II.
 10. **Orunia Park:** gdy ruszy sprzedaż (napis w nagłówku raportu, „sprawdź” w zakładce Inwestycje) – dodać
    do śledzonych i usunąć z `czekamy_na_sprzedaz`.
+11. **Maile z OLX i z grup na Facebooku** (29.12, zgoda właściciela na budowę) – `docs/OCENA-GRUPY-FACEBOOK-2026-12.md`.
+   Czekamy, aż właściciel włączy powiadomienia mailowe i przyjdą pierwsze maile. Dopiero na prawdziwych mailach widać, czy są w nich
+   oferty (stare maile OLX z 2018–2019 miały sam licznik nowych ogłoszeń). Stron Facebooka i OLX automat nie czyta.
 
 ## Podział czatów (od 2026-12-17)
 
