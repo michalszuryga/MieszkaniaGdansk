@@ -675,22 +675,41 @@ def collect_and_store(con, cfg, today):
     uzupelnij_zdjecia(con, c.get("zdjecia_uzupelnij_max", 40), c["obserwuj_do_ceny"])
     # Ogłoszenie, którego nie ma w przejrzanych stronach wyników, NIE musi być zdjęte – starsze ogłoszenia
     # spadają poza limit stron. Zanim oznaczymy je jako zniknięte, otwieramy je i sprawdzamy (z limitem na przebieg).
-    budget = c.get("sprawdz_znikniete_max", 150)
-    rows = con.execute("SELECT key, source, url FROM wt_listings WHERE active=1 AND COALESCE(pinned, 0)=0 "
-                       "ORDER BY last_seen").fetchall()
-    for k, src, url in rows:
-        if k in seen or src not in ok_sources:
-            continue
-        if budget <= 0:
-            break                       # reszta zostaje aktywna i będzie sprawdzona przy kolejnym przebiegu
-        budget -= 1
-        live = still_live(src, url)
+    # Przy okazji odświeżamy cenę: na liście wyników jej nie zobaczymy (2026-12-29: 749 tys. zamiast 949 tys.).
+    # Reszta zostaje aktywna i będzie sprawdzona przy kolejnym przebiegu.
+    for k, src, url in kolejka_sprawdzenia(con, c, seen, ok_sources, c.get("sprawdz_znikniete_max", 250)):
+        live, cena = stan_ogloszenia(src, url)
         if live is False:
             con.execute("UPDATE wt_listings SET active=0, gone_date=? WHERE key=?", (today, k))
         elif live:
             con.execute("UPDATE wt_listings SET last_seen=? WHERE key=?", (today, k))
+            zapisz_cene(con, k, cena, today)
         time.sleep(1.0)
     con.commit()
+
+
+def kolejka_sprawdzenia(con, c, seen, ok_sources, limit):
+    """Ogłoszenia spoza dzisiejszej listy wyników, najdawniej widziane najpierw. 4/5 limitu dla tych, które widać
+    w raporcie; reszta (np. stare budynki) nie może ich opóźniać, ale też musi się kiedyś doczekać."""
+    cols = [d[1] for d in con.execute("PRAGMA table_info(wt_listings)")]
+    rows = [dict(zip(cols, x)) for x in con.execute("SELECT * FROM wt_listings WHERE active=1 AND COALESCE(pinned, 0)=0 "
+                                                    "ORDER BY last_seen, key")]
+    rows = [r for r in rows if r["key"] not in seen and r["source"] in ok_sources]
+    wazne = [r for r in rows if r["details_ok"] and passes(r, c, hard=False)]
+    klucze = {r["key"] for r in wazne}
+    inne = [r for r in rows if r["key"] not in klucze]
+    n_inne = min(len(inne), max(limit - len(wazne), limit // 5))
+    return [(r["key"], r["source"], r["url"]) for r in wazne[:limit - n_inne] + inne[:n_inne]]
+
+
+def zapisz_cene(con, key, cena, today):
+    """Nowa cena ogłoszenia + wpis w historii. Zmiana ponad dwukrotna to raczej błąd odczytu – pomijamy. True = zmieniona."""
+    stara = con.execute("SELECT price FROM wt_listings WHERE key=?", (key,)).fetchone()[0]
+    if not cena or cena == stara or (stara and not 0.5 <= cena / stara <= 2):
+        return False
+    con.execute("UPDATE wt_listings SET price=? WHERE key=?", (cena, key))
+    con.execute("INSERT OR REPLACE INTO wt_prices VALUES(?,?,?)", (key, today, cena))
+    return True
 
 
 def uzupelnij_zdjecia(con, limit, cena_max=850000):
@@ -716,16 +735,56 @@ def uzupelnij_zdjecia(con, limit, cena_max=850000):
     con.commit()
 
 
+def _cena_ze_strony(source, body):
+    """Cena w zł ze strony ogłoszenia (dane strukturalne); None, gdy jej nie ma albo jest w innej walucie."""
+    try:
+        if source == "otodom":
+            m = re.search(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', body, re.S)
+            ad = json.loads(m.group(1))["props"]["pageProps"].get("ad") or {} if m else {}
+            tg = ad.get("target") or {}
+            ch = next((x for x in ad.get("characteristics") or [] if x.get("key") == "price"), {})
+            if (ch.get("currency") or "PLN") != "PLN":
+                return None
+            return int(_num(tg.get("Price")) or _num(ch.get("value")) or 0) or None      # target bywa bez ceny
+        for m in re.finditer(r'<script type="application/ld\+json">(.*?)</script>', body, re.S):
+            try:
+                d = json.loads(m.group(1))
+            except ValueError:
+                continue
+            typ = d.get("@type") if isinstance(d, dict) else None
+            o = d.get("offers") if "Product" in (typ if isinstance(typ, list) else [typ]) else None
+            if isinstance(o, dict) and o.get("price") and o.get("priceCurrency", "PLN") == "PLN":
+                return int(float(o["price"])) or None
+    except (ValueError, KeyError, TypeError, AttributeError):
+        pass
+    return None
+
+
 def still_live(source, url):
-    """True = ogłoszenie nadal wystawione, False = zdjęte / sprzedane, None = nie wiadomo (błąd sieci, blokada)."""
+    return stan_ogloszenia(source, url)[0]
+
+
+def stan_ogloszenia(source, url):
+    """(stan, cena): True = ogłoszenie nadal wystawione, False = zdjęte / sprzedane, None = nie wiadomo (błąd sieci,
+    blokada). Cena tylko przy wystawionym i tylko, gdy da się ją pewnie odczytać."""
+    final, body = _otworz_ogloszenie(url)
+    live = body if final is None else _czy_wystawione(source, url, final, body)
+    return live, _cena_ze_strony(source, body) if live else None
+
+
+def _otworz_ogloszenie(url):
+    """(adres po przekierowaniach, treść) albo (None, False/None), gdy strony nie ma / nie da się pobrać."""
     req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept-Language": "pl-PL,pl;q=0.9"})
     try:
         with urllib.request.urlopen(req, timeout=40) as r:
-            final, body = r.geturl(), r.read().decode("utf-8", "replace")
+            return r.geturl(), r.read().decode("utf-8", "replace")
     except urllib.error.HTTPError as e:
-        return False if e.code in (404, 410) else None
+        return None, False if e.code in (404, 410) else None
     except OSError:
-        return None
+        return None, None
+
+
+def _czy_wystawione(source, url, final, body):
     if source == "otodom":
         # „zdjęte” tylko przy jawnym sygnale; strona zgody na cookies, antybot albo zmiana wyglądu = „nie wiadomo”
         if '"status":"active"' in body:
@@ -748,8 +807,10 @@ def napraw_znikniete(con, od, limit=600):
                           ORDER BY gone_date DESC LIMIT ?""", (od, limit)).fetchall()
     wrocilo = []
     for k, src, url in rows:
-        if still_live(src, url):
+        live, cena = stan_ogloszenia(src, url)
+        if live:
             con.execute("UPDATE wt_listings SET active=1, gone_date=NULL WHERE key=?", (k,))
+            zapisz_cene(con, k, cena, dt.date.today().isoformat())
             wrocilo.append(k)
         time.sleep(1.0)
     con.commit()
@@ -1016,9 +1077,13 @@ def build_view(con, cfg, today):
     reviews = {k: dict(date=d, verdict=v, text=t, parter=pa) for k, d, v, t, pa in
                con.execute("SELECT r.key, r.date, r.verdict, r.text, p.parter FROM wt_reviews r "
                            "LEFT JOIN wt_reviews_parter p ON p.key = r.key")}
-    rows = [r for r in rows if passes(r, c, hard=False) or r.get("pinned")]   # ręcznie dodane – zawsze widoczne
     for r in rows:
         r["history"] = con.execute("SELECT date, price FROM wt_prices WHERE key=? ORDER BY date", (r["key"],)).fetchall()
+    # ręcznie dodane – zawsze widoczne; oferta, która była w raporcie, zostaje w nim po podwyżce (poza limitem),
+    # żeby nie znikała z Mojej listy bez słowa
+    rows = [r for r in rows if r.get("pinned") or passes(r, c, hard=False)
+            or passes(dict(r, price=min([r["price"] or 0] + [h[1] for h in r["history"]])), c, hard=False)]
+    for r in rows:
         r.update(score(r, c, medians, stops, cfg.get("kredyt", {})))
     # łączenie duplikatów: ten sam metraż (±0,6 m²), piętro i ulica lub odległość < 250 m
     groups = []

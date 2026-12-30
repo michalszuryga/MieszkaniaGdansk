@@ -280,8 +280,10 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{ou
 
 <div id="view-fav" class="view" hidden>
 <h2>Moja lista</h2>
-<p class="mut">Ikona zakładki na zdjęciu oferty (albo „Na listę” w szczegółach) i przy inwestycji dodaje ją tutaj. Lista i notatki <span class="gdzieZapis">zapisują się w tej przeglądarce</span>. „Zmiana” = różnica ceny od dodania.</p>
+<p class="mut">Ikona zakładki na zdjęciu oferty (albo „Na listę” w szczegółach) i przy inwestycji dodaje ją tutaj. Lista i notatki <span class="gdzieZapis">zapisują się w tej przeglądarce</span>. Zmiany cen liczymy od dnia dodania do listy.</p>
 <div class="bar" id="bkBar"><button id="bkSave" type="button">Zapisz kopię listy</button><button id="bkLoad" type="button">Wczytaj kopię…</button><input type="file" id="bkFile" accept=".json,application/json" hidden><span class="mut" id="bkInfo"></span></div>
+<h2 id="favChgT">Zmiany cen</h2>
+<div class="k-list" id="tb-favchg"></div>
 <h2>Inwestycje</h2>
 <div class="tablebox"><table><thead><tr><th></th><th>Inwestycja</th><th class="n">Dostępne</th><th class="n">W kryteriach</th><th class="n">Najlepsza ocena</th><th class="n">Najtańsze</th><th class="n">Od zł/m²</th><th>Oddanie</th><th>Notatka</th></tr></thead><tbody id="tb-favinv"></tbody></table></div>
 <h2>Mieszkania</h2>
@@ -445,11 +447,20 @@ function ofSig(x){const d=disOf(x),uw=ofUwagi(x),u=uw.find(c=>c[0]==='uw'),l=uw.
  return d?`<div class="sig mu">Nie dla nas${d.why?': '+esc(d.why):''}</div>`
   :x.active===false?`<div class="sig mu">Zniknęło z oferty${x.gone_date?' '+fmtD(x.gone_date):''} ${soldTxt(x)}</div>`
   :(w?'<div class="sig good">Claude: warte obejrzenia</div>':'')+(u?`<div class="sig warn">${esc(cap(plain(u[1])))}</div>`:x.review&&VD(x.review.verdict)==='o'?'<div class="sig warn">Claude: odpuść</div>':!w&&l?`<div class="sig mu">${esc(cap(plain(l[1])))}</div>`:'')}
+const zmKw=v=>(v>0?'+':'−')+fmt(Math.abs(v))+' zł';
+// zmiany ceny oferty z Mojej listy od dnia dodania: kroki z historii, a gdy cena jest inna bez wpisu w historii
+// (np. najtańsze jest teraz ogłoszenie z drugiego portalu) – sama różnica. null = cena taka jak przy dodaniu, bez zmian po drodze
+function favZmiany(x,f){const kr=(x.history||[]).filter((h,i,a)=>i&&h[1]!==a[i-1][1]&&h[0]>f.added).map(h=>({d:h[0],p:h[1]}));
+ const od=f.price||(kr.length?(x.history||[]).filter(h=>h[0]<kr[0].d).pop()[1]:null);
+ return !od||!x.price||(!kr.length&&od===x.price)?null:{od,kr,d:kr.length?kr[kr.length-1].d:''}}
+const favZmHtml=(x,f,z)=>{const r=x.price-z.od,kl=r<0?'down':r>0?'up':'mut';
+ return `${r?`<s>${fmt(z.od)}</s> → `:''}<b>${fmt(x.price)} zł</b> <span class="${kl}">${r?`${zmKw(r)} (${pct(x.price/z.od-1)})`:'jak w dniu dodania, ale po drodze się zmieniała'}</span><br><span class="mut">na liście od ${fmtD(f.added)}${
+  z.kr.length?` · ${z.kr.length>1?'zmiany':'zmiana'}: ${z.kr.slice(-4).map(k=>`${fmtD(k.d)} na ${fmt(k.p)} zł`).join(', ')}`:''}</span>`};
 // o – dodatki z miejsca wywołania: {fav:wpis z Mojej listy, chg:zmiana od dodania, extra:html (np. zmiana ceny)}
 function oferta(x,lvl,o){o=o||{};const id=esc(x.id),a=x.area||x.size,pr=isInw(x)?x.netto:x.price;
  const fakty=`${a?a.toLocaleString('pl-PL',{maximumFractionDigits:1}):'?'} m²${x.rooms==null?'':` · ${x.rooms} pok.`} · ${pietroTxt(x)}`;
  const adrL=adrHtml(x);
- const meta=(o.extra?`<div class="sig">${o.extra}</div>`:'')+(o.fav?`<div class="sig mu">dodane ${fmtD(o.fav.added)}${o.chg!=null&&Math.abs(o.chg)>=1e-4?` · <span class="${o.chg<0?'down':'up'}">${pct(o.chg)}</span>`:''}${o.fav.note?' · jest notatka':''}</div>`:'');
+ const meta=(o.extra?`<div class="sig">${o.extra}</div>`:'')+(o.fav?`<div class="sig mu">dodane ${fmtD(o.fav.added)}${o.chg!=null&&Math.abs(o.chg)>=1e-4?` · <span class="${o.chg<0?'down':'up'}">${zmKw(x.price-o.fav.price)} (${pct(o.chg)})</span>`:''}${o.fav.note?' · jest notatka':''}</div>`:'');
  const at=`data-of="${id}" data-open="${id}" tabindex="0" role="button" aria-label="${esc(plain(ofAdr(x)))} – szczegóły"`;
  const img=ofImg(x,0),none=`<div class="none">${I('building')}<span>${x.kind==='p'?esc(x.investment||'inwestycja'):'brak zdjęć'}</span></div>`;
  if(lvl==='K')return `<div class="of k ${ofKlasy(x)}" ${at}><div class="ph${img?'':' nofot'}">${img||none}</div><div class="tx">
@@ -517,7 +528,7 @@ function closeDet(){if(!DET)return;const id=DET;DET=null;$('det').hidden=true;do
 function przejdz(v){if(DET&&history.state&&history.state.det)addEventListener('popstate',()=>setTimeout(()=>show(v),0),{once:true});else{closeDet();show(v);return}closeDet()}
 document.addEventListener('click',e=>{if(e.target.closest('[data-close]')){e.preventDefault();closeDet();return}
  if(e.target.closest('button,a,textarea,input,select,summary,label'))return;const c=e.target.closest('[data-open]');if(!c)return;e.preventDefault();otworz(c)});
-function otworz(c){const l=c.closest('#news')||c.closest('#today')||c.closest('.oflist');DETL=l?[...new Set([...l.querySelectorAll('[data-open]')].map(k=>k.dataset.open))]:[];openDet(c.dataset.open)}
+function otworz(c){const l=c.closest('#news')||c.closest('#today')||c.closest('#tb-favchg')||c.closest('.oflist');DETL=l?[...new Set([...l.querySelectorAll('[data-open]')].map(k=>k.dataset.open))]:[];openDet(c.dataset.open)}
 function krok(n){const id=DETL[DETL.indexOf(DET)+n];if(!DET||!DETL.includes(DET)||!id||!openDet(id))return;
  const b=$('det').querySelector(`[data-krok="${n}"]:not(:disabled)`)||$('det').querySelector('[data-krok]:not(:disabled)');if(b)b.focus({preventScroll:true});
  const c=document.querySelector(`.view:not([hidden]) .of[data-of="${CSS.escape(id)}"]`);if(c)c.scrollIntoView({block:'nearest'})}
@@ -844,6 +855,10 @@ function renderFav(){bkInfo();const fi=Object.entries(FAVI).sort((a,b)=>a[1].add
  const items=Object.entries(FAV).map(([id,f])=>({f,x:ALL().find(y=>y.id===id)||D.flats.map(r=>Object.assign({},r,{id:'p:'+r.key,title:r.investment+' – '+r.name,area:r.size,kind:'p',gone:true})).find(y=>y.id===id)||null,id}));
  items.forEach(it=>{const x=it.x;if(x&&!ALL().includes(x))FAVX[it.id]=x;it.chg=x&&it.f.price&&x.price?x.price/it.f.price-1:null;
   it.s={score:x&&x.score,price:x&&x.price,kosztT:x&&x.koszt?x.koszt.total:null,chg:it.chg,dist:x&&x.dist,added:it.f.added}});
+ const zm=items.map(it=>({it,z:it.x&&favZmiany(it.x,it.f)})).filter(o=>o.z).sort((a,b)=>b.z.d.localeCompare(a.z.d));
+ $('favChgT').innerHTML=`Zmiany cen <span class="mut">(${zm.length})</span>`;
+ $('tb-favchg').innerHTML=zm.length?zm.map(({it,z})=>oferta(it.x,'K',{extra:favZmHtml(it.x,it.f,z)})).join('')
+  :`<p class="mut">${items.length?'Żadna oferta z listy nie zmieniła ceny od dodania.':'Tu pojawią się zmiany cen ofert z Twojej listy.'}</p>`;
  {const {k,d}=sortState['tb-fav'];items.sort((A,B)=>{if(!A.x)return 1;if(!B.x)return -1;const p=A.s[k],q=B.s[k];if(p==null)return 1;if(q==null)return -1;return(typeof p==='string'?p.localeCompare(q,'pl'):p-q)*d})}
  const el=$('tb-fav'),n=PAGE.fav||40;
  el.innerHTML=items.length?items.slice(0,n).map(({f,x,id,chg})=>x?oferta(x,'P',{fav:f,chg})

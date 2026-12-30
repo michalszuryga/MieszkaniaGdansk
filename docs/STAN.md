@@ -242,9 +242,17 @@ Dokument przekazania dla nowych czatów i agentów. Czytaj po `AGENTS.md` i `REA
     z 1143 ogłoszeń zdjętych od 2026-11-16 przywrócono 347 nadal wystawionych (343 trojmiasto.pl, 4 Otodom). W raporcie to 9 nowych
     aktywnych kart, 7 w limicie; reszta nie spełnia kryteriów albo była już na aktywnych kartach. Kopia bazy sprzed naprawy: na laptopie
     `dane/kopie/mieszkania-przed-przywroceniem-2026-12-29.db`.
-  - **Otwarte – nieaktualne ceny:** codzienne sprawdzanie ogłoszeń spoza listy wyników (`still_live`) nie odświeża ceny. Z 9 nowych kart
-    3 mają starą cenę (jedna 749 tys. zamiast 949 tys.). W losowej próbie 70 aktywnych ogłoszeń w limicie inną cenę miały 3.
-  - Aktywnych ogłoszeń jest teraz 1197 (było 850), a limit sprawdzania to 150 dziennie, więc zdjęte wykryjemy do kilku dni później.
+  - Aktywnych ogłoszeń jest teraz ok. 1200 (było 850), więc zdjęte wykrywamy z opóźnieniem (patrz wpis z 31.12).
+
+- **2026-12-31 (nieaktualne ceny, zmiany cen w Mojej liście)** – ogłoszenia, które spadły z listy wyników, miały cenę z dnia, w którym
+  były na niej ostatnio (przykład: 749 tys. zamiast 949 tys.). Codzienne sprawdzanie (`stan_ogloszenia`) czyta teraz także cenę ze strony
+  i zapisuje ją w historii (`zapisz_cene`; zmianę ponad dwukrotną pomija jako błąd odczytu, inną walutę też).
+  - Limit sprawdzania podniesiony ze 150 do 250 dziennie. 4/5 limitu dostają oferty widoczne w raporcie (`kolejka_sprawdzenia`), więc
+    ich ceny odświeżają się co ok. 2 dni.
+  - Data zmiany to dzień, w którym ją zauważyliśmy. Sprzedający mógł zmienić cenę wcześniej.
+  - Oferta, która podrożała ponad próg obserwacji, zostaje w raporcie poza limitem, żeby nie znikała z Mojej listy.
+  - Moja lista: rubryka „Zmiany cen” (`favZmiany`) – cena z dnia dodania → obecna, różnica w zł i %, daty kolejnych zmian. Karta oferty
+    pokazuje też różnicę w zł. Testy: `tests/test_odswiezanie_cen.py`.
 
 ## Znane pułapki
 

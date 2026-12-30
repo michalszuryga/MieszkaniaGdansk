@@ -18,7 +18,7 @@ Po kroku z Claude workflow sprawdza, że zmienił się tylko `dane/oceny_claude.
 format (`app/sprawdz_oceny.py`); inaczej przerywa przebieg. Strona Pages jest budowana w osobnym jobie ze świeżego checkoutu.
 Zniknięcie ogłoszenia: brak w przejrzanych stronach wyników nie wystarcza (starsze ogłoszenia spadają poza
 limit stron) – skrypt otwiera ogłoszenie i oznacza je jako zniknięte dopiero przy 404/410/„zablokowane”
-(`rynek_wtorny.still_live`, limit `sprawdz_znikniete_max` na przebieg).
+(`rynek_wtorny.stan_ogloszenia`, limit `sprawdz_znikniete_max` na przebieg). Przy okazji odświeża jego cenę.
 Mail: krótka tabela HTML, tylko oferty w limicie (nowe i obniżki), każda wysłana raz. Parter: pobierany, ale
 zwykły parter ma karę (`config.json` → `rynek_wtorny.parter.kara_pkt`) i jest poza limitem (bez maila); „wysoki
 parter” (sygnał w opisie albo ocena Claude) – bez kary. W raporcie przycisk „Parter OK / nie” (wspólny klucz `parter`)
