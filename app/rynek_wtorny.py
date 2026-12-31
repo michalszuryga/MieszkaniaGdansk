@@ -695,7 +695,8 @@ def kolejka_sprawdzenia(con, c, seen, ok_sources, limit):
     rows = [dict(zip(cols, x)) for x in con.execute("SELECT * FROM wt_listings WHERE active=1 AND COALESCE(pinned, 0)=0 "
                                                     "ORDER BY last_seen, key")]
     rows = [r for r in rows if r["key"] not in seen and r["source"] in ok_sources]
-    wazne = [r for r in rows if r["details_ok"] and passes(r, c, hard=False)]
+    najn = dict(con.execute("SELECT key, MIN(price) FROM wt_prices GROUP BY key"))
+    wazne = [r for r in rows if r["details_ok"] and w_raporcie(r, c, najn.get(r["key"]))]
     klucze = {r["key"] for r in wazne}
     inne = [r for r in rows if r["key"] not in klucze]
     n_inne = min(len(inne), max(limit - len(wazne), limit // 5))
@@ -1049,6 +1050,13 @@ def passes(r, c, hard=True):
     return r["price"] / r["area"] <= (c["limit_zl_m2"] if hard else c["obserwuj_do_zl_m2"]) or wyjatek_zl_m2(r, c, hard)
 
 
+def w_raporcie(r, c, najnizsza=None):
+    """Czy ogłoszenie pokazujemy (w limicie albo wyszarzone). Ręcznie dodane zawsze; oferta, która już była w raporcie,
+    zostaje w nim po podwyżce (poza limitem), żeby nie znikała z Mojej listy bez słowa – stąd najniższa cena z historii."""
+    return bool(r.get("pinned") or passes(r, c, hard=False)
+                or najnizsza and r["price"] and passes(dict(r, price=min(najnizsza, r["price"])), c, hard=False))
+
+
 def mediany_ofert(con, min_n=8):
     """Mediana zł/m² ogłoszeń z budynków od 2000 r. (aktywnych i zniknętych) wg dzielnicy; „_gdansk” = całe miasto.
     Porównanie z ofertami w nowszych budynkach, a nie z medianą transakcji całej dzielnicy (głównie stare bloki)."""
@@ -1079,10 +1087,7 @@ def build_view(con, cfg, today):
                            "LEFT JOIN wt_reviews_parter p ON p.key = r.key")}
     for r in rows:
         r["history"] = con.execute("SELECT date, price FROM wt_prices WHERE key=? ORDER BY date", (r["key"],)).fetchall()
-    # ręcznie dodane – zawsze widoczne; oferta, która była w raporcie, zostaje w nim po podwyżce (poza limitem),
-    # żeby nie znikała z Mojej listy bez słowa
-    rows = [r for r in rows if r.get("pinned") or passes(r, c, hard=False)
-            or passes(dict(r, price=min([r["price"] or 0] + [h[1] for h in r["history"]])), c, hard=False)]
+    rows = [r for r in rows if w_raporcie(r, c, min((h[1] for h in r["history"]), default=None))]
     for r in rows:
         r.update(score(r, c, medians, stops, cfg.get("kredyt", {})))
     # łączenie duplikatów: ten sam metraż (±0,6 m²), piętro i ulica lub odległość < 250 m

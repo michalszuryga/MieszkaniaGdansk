@@ -90,6 +90,8 @@ class PrzebiegTest(unittest.TestCase):
         self.assertEqual(q[:8], [f"otodom|{i}" for i in range(21, 29)])
         self.assertEqual(len(q), 10)
         self.assertEqual(len(w.kolejka_sprawdzenia(self.con, C, set(), {"otodom"}, 100)), 40)
+        self.con.execute("UPDATE wt_listings SET price=990000 WHERE key='otodom|21'")       # podrożała ponad próg: dalej w raporcie
+        self.assertEqual(w.kolejka_sprawdzenia(self.con, C, {"otodom|20"}, {"otodom"}, 10)[0][0], "otodom|21")
         self.assertEqual(w.kolejka_sprawdzenia(self.con, C, set(), {"trojmiasto"}, 100), [])
 
 
