@@ -257,6 +257,13 @@
         "Sprzedaż nie została jeszcze rozpoczęta",
         "ceny nie zostały ustalone"
       ]
+    },
+    "Alfa": {
+      "url": "https://www.eurostyl.com.pl/pl-pl/trojmiasto/lista-inwestycji/alfa",
+      "opis": "Euro Styl, ul. Kołobrzeska (Przymorze Małe), ok. 700 mieszkań w miejscu Alfa Centrum",
+      "frazy": [
+        "Inwestycja w przygotowaniu"
+      ]
     }
   },
   "rynek_wtorny": {

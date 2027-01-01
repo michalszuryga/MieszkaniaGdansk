@@ -244,6 +244,10 @@ Dokument przekazania dla nowych czatów i agentów. Czytaj po `AGENTS.md` i `REA
     `dane/kopie/mieszkania-przed-przywroceniem-2026-12-29.db`.
   - Aktywnych ogłoszeń jest teraz ok. 1200 (było 850), więc zdjęte wykrywamy z opóźnieniem (patrz wpis z 31.12).
 
+- **2026-12-31 (Alfa w zapowiedziach)** – na prośbę właściciela do `config.json` → `czekamy_na_sprzedaz` doszła **Alfa**
+  (Euro Styl, ul. Kołobrzeska, Przymorze Małe, ok. 700 mieszkań w miejscu Alfa Centrum). Fraza: „Inwestycja w przygotowaniu”
+  (stron inwestycji Euro Stylu w sprzedaży nie ma). Cen i terminu sprzedaży brak, pozwolenie na budowę w toku.
+
 - **2026-12-31 (nieaktualne ceny, zmiany cen w Mojej liście)** – ogłoszenia, które spadły z listy wyników, miały cenę z dnia, w którym
   były na niej ostatnio (przykład: 749 tys. zamiast 949 tys.). Codzienne sprawdzanie (`stan_ogloszenia`) czyta teraz także cenę ze strony
   i zapisuje ją w historii (`zapisz_cene`; zmianę ponad dwukrotną pomija jako błąd odczytu, inną walutę też).
