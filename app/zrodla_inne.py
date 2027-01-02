@@ -435,10 +435,13 @@ def stoczniova_web():
             ppm = [float(x.replace(",", "")) for x in re.findall(r"([\d,]+\.\d\d) PLN/m", before_low)]  # format 15,460.00
             price = int(round(ppm[-1] * size)) if ppm and size else None
             slug = name.lower().replace(".", "-")
+            niska = re.search(r"The lowest price from 30 days before the reduction: ([\d,]+\.\d\d) PLN/m", txt)
             out.append(_row("murapol.pl", f"Murapol Stoczniova bud. {m.group(1)}", "Murapol", name, size,
                             _int(rooms.group(1)) if rooms else None,
                             int(fl.group(1)) if fl else (0 if "Ground" in txt else None), price, status,
                             f"https://murapol.pl/oferta/gdansk/murapol-stoczniova/{slug}"))
+            if niska and size:          # promocja: cena „przed” jest katalogowa, a w ostatnich 30 dniach bywało taniej
+                out[-1]["min30"] = int(round(float(niska.group(1).replace(",", "")) * size))
         if new == 0:
             break
         time.sleep(1)

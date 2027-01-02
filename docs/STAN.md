@@ -244,6 +244,14 @@ Dokument przekazania dla nowych czatów i agentów. Czytaj po `AGENTS.md` i `REA
     `dane/kopie/mieszkania-przed-przywroceniem-2026-12-29.db`.
   - Aktywnych ogłoszeń jest teraz ok. 1200 (było 850), więc zdjęte wykrywamy z opóźnieniem (patrz wpis z 31.12).
 
+- **2027-01-02 (próg obniżki, najniższa cena z 30 dni)** – na prośbę właściciela:
+  - Obniżka (zakładka Nowe, KPI, powiadomienia, mail) liczy się od 0,5% (`dashboard.PROG_OBNIZKI`, na stronie `D.progObn`). Listy zmian
+    cen i „Moja lista” pomijają też tak małe podwyżki. Powód: 8 lokali Sky Point „0 tys. taniej” (−162 zł, najpewniej korekta metrażu
+    o 0,01 m²). Pełna historia zostaje w bazie i w szczegółach oferty.
+  - Apartamenty inwestycyjne: „było…” i kwoty zmian na kartach są netto, jak cena (wcześniej brutto). Mail zostaje brutto.
+  - Murapol Stoczniova: z karty promocji czytamy „najniższą cenę z 30 dni przed obniżką” (tabela `flats_min30`, pole `min30`) i pokazujemy
+    przy obniżce, w szczegółach i w mailu. Cena „przed” jest katalogowa: w styczniu −20% w bud. 3, a w ostatnich 30 dniach było
+    o 29–59 tys. taniej. Nasza historia tych niższych cen nie ma; przyczyna nieustalona.
 - **2026-12-31 (Alfa w zapowiedziach)** – na prośbę właściciela do `config.json` → `czekamy_na_sprzedaz` doszła **Alfa**
   (Euro Styl, ul. Kołobrzeska, Przymorze Małe, ok. 700 mieszkań w miejscu Alfa Centrum). Fraza: „Inwestycja w przygotowaniu”
   (stron inwestycji Euro Stylu w sprzedaży nie ma). Cen i terminu sprzedaży brak, pozwolenie na budowę w toku.

@@ -59,7 +59,8 @@ class PotwierdzTest(unittest.TestCase):
         con.executescript("""CREATE TABLE flats(key TEXT PRIMARY KEY, source TEXT, investment TEXT, developer TEXT, name TEXT,
             size REAL, rooms INTEGER, floor INTEGER, url TEXT, status TEXT, first_seen TEXT, last_seen TEXT, gone_date TEXT,
             active INTEGER DEFAULT 1); CREATE TABLE prices(key TEXT, date TEXT, price INTEGER, PRIMARY KEY(key, date));
-            CREATE TABLE runs(date TEXT, finished TEXT, flats INTEGER, errors TEXT);""")
+            CREATE TABLE runs(date TEXT, finished TEXT, flats INTEGER, errors TEXT);
+            CREATE TABLE flats_min30(key TEXT PRIMARY KEY, price INTEGER, date TEXT);""")
         lokal = [dict(source="deweloperuch", investment="W", name=f"A{i}", size=40.0, price=500) for i in range(10)]
         si = ("deweloperuch", "W")
         m.store(con, lokal, {si}, "2026-12-26", [])

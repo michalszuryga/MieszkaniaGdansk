@@ -315,6 +315,8 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{ou
 <script>
 const D=__DATA__;
 const $=id=>document.getElementById(id);
+// mniejsza zmiana ceny to zwykle korekta metrażu o 0,01 m² (Sky Point 2.01.2027: −162 zł), nie obniżka
+const PROG=D.progObn||0.005, spadek=(prev,now)=>!!prev&&!!now&&now<=prev*(1-PROG), zmiana=(prev,now)=>spadek(prev,now)||(!!prev&&now>=prev*(1+PROG));
 const fmt=x=>x==null||isNaN(x)?'–':Math.round(x).toLocaleString('pl-PL'), pct=x=>(x>0?'+':'')+(x*100).toFixed(1)+'%';
 const day=s=>new Date(s+'T00:00:00'), ago=(s,n)=>s&&(day(D.today)-day(s))/864e5<=n;
 const addOk=(x,v)=>!v||(v==='n'?(isNew(x)||isCheaper(x)):(ago(x.first_seen,+v)&&x.first_seen!==D.wtFirst&&!(x.kind==='p'&&x.first_seen<=(INVFIRST[x.investment]||''))));
@@ -347,6 +349,8 @@ const tlink=x=>x.kind==='p'?`<a href="${uu(x.url)}" target="_blank"><b>${esc(adr
 const fotki=x=>x.photos&&x.photos.length?`<div class="fot">${x.photos.slice(0,3).map(u=>`<a href="${uu(x.url||(x.sources&&x.sources[0].url))}" target="_blank"><img src="${uu(/olxcdn\.com\/.*\/image$/.test(u)?u+';s=276x200':u)}" loading="lazy" referrerpolicy="no-referrer" alt="" onerror="this.parentNode.remove()"></a>`).join('')}</div>`:'';
 const recalc=()=>{P.concat(W).forEach(x=>{x.rata=x.koszt?rata(x.koszt.total):null;x.kosztT=x.koszt?x.koszt.total:null})};recalc();
 const isInw=r=>r.typ==='inwestycyjny';
+// kwota w tej samej postaci co cena na karcie: apartamenty inwestycyjne netto, reszta brutto
+const kw=(x,v)=>v==null?v:isInw(x)?v/1.23:v, kwJ=x=>isInw(x)?'zł netto':'zł';
 const devRows=P.filter(r=>!isInw(r)), inwRows=P.filter(isInw), wtAct=W.filter(x=>x.active);
 const GD=(D.mediany||{})._gdansk;
 // pierwszy dzień śledzenia inwestycji – lokale z tego dnia to nie „nowości na rynku”
@@ -409,7 +413,7 @@ function ofUwagi(x){const u=[],pa=paOf(x);
  if(x.status==='reserved')u.push(['uw','rezerwacja']);
  if(x.kind==='p'&&x.chg!=null&&x.chg>=0.05)u.push(['uw','podwyżka '+pct(x.chg)+' od 1. ceny']);
  if(x.kind==='p'&&x.chg!=null&&x.chg<=-0.02)u.push(['dn','obniżka '+pct(x.chg)+' od 1. ceny']);
- if(x.drop&&x.drop.now<x.drop.prev)u.push(['dn','obniżka '+pct(x.drop.now/x.drop.prev-1)]);
+ if(x.drop&&spadek(x.drop.prev,x.drop.now))u.push(['dn','obniżka '+pct(x.drop.now/x.drop.prev-1)]);
  const s=x.listed||x.listedPre;if(x.kind==='p'&&s&&(day(D.today)-day(s))/864e5>180)u.push(['mu','długo w ofercie – negocjuj']);
  if(x.pinned)u.push(['mu','dodane ręcznie']);
  if(x.in_limit===false)u.push(['mu','poza kryteriami']);
@@ -435,7 +439,7 @@ function brakFoto(i){const d=document.createElement('div');d.className='none';d.
 // adres na karcie: bez ulicy najpierw dzielnica, potem tytuł ogłoszenia (inaczej długi tytuł zasłania dzielnicę)
 const adrHtml=x=>x.kind==='w'&&!x.street&&x.district?`${esc(x.district)}<span> · ${esc((x.title||'').slice(0,60))}</span>`:`${ofAdr(x)}${x.district?`<span>, ${esc(x.district)}</span>`:''}`;
 const ofCena=x=>isInw(x)?`${fmt(x.netto)} zł netto`:`${fmt(x.price)} zł`;
-const ofBadge=x=>isNew(x)?'<span class="bdg">Nowe</span>':isCheaper(x)?`<span class="bdg cheap">${tys(SEEN[x.id]-x.price)} taniej</span>`:x.active===false?'<span class="bdg gone">Zniknęło</span>':'';
+const ofBadge=x=>isNew(x)?'<span class="bdg">Nowe</span>':isCheaper(x)?`<span class="bdg cheap">${tys(kw(x,SEEN[x.id]-x.price))} taniej</span>`:x.active===false?'<span class="bdg gone">Zniknęło</span>':'';
 const favIc=x=>`<button class="fav ${FAV[x.id]?'on':''}" data-fav="${esc(x.id)}" title="${FAV[x.id]?'Na Mojej liście – kliknij, żeby usunąć':'Dodaj do Mojej listy'}" aria-label="Moja lista">${I('bookmark')}</button>`;
 const scTxt=x=>x.score==null?'':`<span class="sc ${x.score>=75?'hi':x.score<45?'lo':''}" title="ocena ${x.score} na 100 pkt">${x.score}<small> pkt</small></span>`;
 const pietroTxt=x=>x.floor==null?'piętro ?':x.floor===0?'parter':x.floor+'. piętro';
@@ -448,19 +452,21 @@ function ofSig(x){const d=disOf(x),uw=ofUwagi(x),u=uw.find(c=>c[0]==='uw'),l=uw.
   :x.active===false?`<div class="sig mu">Zniknęło z oferty${x.gone_date?' '+fmtD(x.gone_date):''} ${soldTxt(x)}</div>`
   :(w?'<div class="sig good">Claude: warte obejrzenia</div>':'')+(u?`<div class="sig warn">${esc(cap(plain(u[1])))}</div>`:x.review&&VD(x.review.verdict)==='o'?'<div class="sig warn">Claude: odpuść</div>':!w&&l?`<div class="sig mu">${esc(cap(plain(l[1])))}</div>`:'')}
 const zmKw=v=>(v>0?'+':'−')+fmt(Math.abs(v))+' zł';
-// zmiany ceny oferty z Mojej listy od dnia dodania: kroki z historii, a gdy cena jest inna bez wpisu w historii
+// zmiany ceny oferty z Mojej listy od dnia dodania (drobne, poniżej progu PROG, pomijamy): kroki z historii, a gdy cena jest inna bez wpisu w historii
 // (np. najtańsze jest teraz ogłoszenie z drugiego portalu) – sama różnica. null = cena taka jak przy dodaniu, bez zmian po drodze
 function favZmiany(x,f){const kr=(x.history||[]).filter((h,i,a)=>i&&h[1]!==a[i-1][1]&&h[0]>f.added).map(h=>({d:h[0],p:h[1]}));
  const od=f.price||(kr.length?(x.history||[]).filter(h=>h[0]<kr[0].d).pop()[1]:null);
- return !od||!x.price||(!kr.length&&od===x.price)?null:{od,kr,d:kr.length?kr[kr.length-1].d:''}}
-const favZmHtml=(x,f,z)=>{const r=x.price-z.od,kl=r<0?'down':r>0?'up':'mut';
- return `${r?`<s>${fmt(z.od)}</s> → `:''}<b>${fmt(x.price)} zł</b> <span class="${kl}">${r?`${zmKw(r)} (${pct(x.price/z.od-1)})`:'jak w dniu dodania, ale po drodze się zmieniała'}</span><br><span class="mut">na liście od ${fmtD(f.added)}${
-  z.kr.length?` · ${z.kr.length>1?'zmiany':'zmiana'}: ${z.kr.slice(-4).map(k=>`${fmtD(k.d)} na ${fmt(k.p)} zł`).join(', ')}`:''}</span>`};
+ return !od||!x.price||(!zmiana(od,x.price)&&!kr.some((k,i)=>zmiana(i?kr[i-1].p:od,k.p)))?null:{od,kr,d:kr.length?kr[kr.length-1].d:''}}
+const favZmHtml=(x,f,z)=>{const r=kw(x,x.price-z.od),kl=r<0?'down':r>0?'up':'mut';
+ return `${r?`<s>${fmt(kw(x,z.od))}</s> → `:''}<b>${fmt(kw(x,x.price))} ${kwJ(x)}</b> <span class="${kl}">${r?`${zmKw(r)} (${pct(x.price/z.od-1)})`:'jak w dniu dodania, ale po drodze się zmieniała'}</span><br><span class="mut">na liście od ${fmtD(f.added)}${
+  z.kr.length?` · ${z.kr.length>1?'zmiany':'zmiana'}: ${z.kr.slice(-4).map(k=>`${fmtD(k.d)} na ${fmt(kw(x,k.p))} zł`).join(', ')}`:''}</span>${r<0?min30Html(x):''}`};
+// promocja u dewelopera: najniższa cena z 30 dni przed obniżką (podaje ją sam deweloper) – cena „przed” bywa katalogowa
+const min30Html=x=>!x.min30?'':`<br><span class="${x.min30<x.price?'up':'mut'}">najniższa cena z 30 dni przed obniżką: ${fmt(kw(x,x.min30))} ${kwJ(x)}${x.min30<x.price?` – teraz o ${fmt(kw(x,x.price-x.min30))} zł drożej`:''}</span>`;
 // o – dodatki z miejsca wywołania: {fav:wpis z Mojej listy, chg:zmiana od dodania, extra:html (np. zmiana ceny)}
 function oferta(x,lvl,o){o=o||{};const id=esc(x.id),a=x.area||x.size,pr=isInw(x)?x.netto:x.price;
  const fakty=`${a?a.toLocaleString('pl-PL',{maximumFractionDigits:1}):'?'} m²${x.rooms==null?'':` · ${x.rooms} pok.`} · ${pietroTxt(x)}`;
  const adrL=adrHtml(x);
- const meta=(o.extra?`<div class="sig">${o.extra}</div>`:'')+(o.fav?`<div class="sig mu">dodane ${fmtD(o.fav.added)}${o.chg!=null&&Math.abs(o.chg)>=1e-4?` · <span class="${o.chg<0?'down':'up'}">${zmKw(x.price-o.fav.price)} (${pct(o.chg)})</span>`:''}${o.fav.note?' · jest notatka':''}</div>`:'');
+ const meta=(o.extra?`<div class="sig">${o.extra}</div>`:'')+(o.fav?`<div class="sig mu">dodane ${fmtD(o.fav.added)}${o.chg!=null&&Math.abs(o.chg)>=PROG?` · <span class="${o.chg<0?'down':'up'}">${zmKw(kw(x,x.price-o.fav.price))} (${pct(o.chg)})</span>`:''}${o.fav.note?' · jest notatka':''}</div>`:'');
  const at=`data-of="${id}" data-open="${id}" tabindex="0" role="button" aria-label="${esc(plain(ofAdr(x)))} – szczegóły"`;
  const img=ofImg(x,0),none=`<div class="none">${I('building')}<span>${x.kind==='p'?esc(x.investment||'inwestycja'):'brak zdjęć'}</span></div>`;
  if(lvl==='K')return `<div class="of k ${ofKlasy(x)}" ${at}><div class="ph${img?'':' nofot'}">${img||none}</div><div class="tx">
@@ -495,7 +501,7 @@ function ofDet(x){const p=x.parts||{},k=x.koszt,f=FAV[x.id],a=x.area||x.size,ph=
  const pl=ofAtuty(x).map(([,t,pk])=>`<div class="li">${I('check')}<span>${esc(cap(plain(t)))}${pk?` <span class="m">+${pk} pkt</span>`:''}</span></div>`).join('');
  const src=x.kind==='w'?(x.sources||[]).map(s=>`${s.active===false?`<span class="mut">${esc(s.source)} (zdjęte)</span>`:`<a href="${uu(s.url)}" target="_blank" rel="noopener">${esc(s.source)}</a>`} · ${fmt(s.price)} zł${s.seller?' · '+esc(String(s.seller).slice(0,30)):''}`).join('<br>')
   :`<a href="${uu(x.url)}" target="_blank" rel="noopener">strona lokalu</a>${x.dev_url?` · <a href="${uu(x.dev_url)}" target="_blank" rel="noopener">strona inwestycji</a>`:''}${x.history_url?` · <a href="${uu(x.history_url)}" target="_blank" rel="noopener">historia ceny (deweloperuch)</a>`:''}`;
- const hist=x.history&&x.history.length>1?`${spark(x.history)} <span class="mut">${x.history.map(h=>fmtD(h[0])+': '+fmt(h[1])).slice(-4).join(' → ')}</span>`:'<span class="mut">Bez zmian ceny.</span>';
+ const hist=x.history&&x.history.length>1?`${spark(x.history)} <span class="mut">${x.history.map(h=>fmtD(h[0])+': '+fmt(h[1])).slice(-4).join(' → ')}${isInw(x)?' (brutto)':''}</span>`:'<span class="mut">Bez zmian ceny.</span>';
  const ix=DETL.indexOf(x.id),nav=ix>=0&&DETL.length>1?`<div class="dnav"><button class="icb" data-krok="-1" ${ix?'':'disabled'} title="Poprzednia (←)" aria-label="Poprzednia oferta">${I('chev')}</button><span>${ix+1} z ${DETL.length}</span><button class="icb" data-krok="1" ${ix<DETL.length-1?'':'disabled'} title="Następna (→)" aria-label="Następna oferta"><svg class="i nx" aria-hidden="true"><use href="#i-chev"/></svg></button></div>`:'';
  return `<div class="dbar"><button class="icb" data-close title="Zamknij (Esc)" aria-label="Zamknij">${I('x')}</button>${nav}
   <a class="icb" href="#o=${encodeURIComponent(x.id)}" data-link="${esc(x.id)}" title="Skopiuj link do tej oferty">${I('link')}</a></div>${gal}
@@ -510,7 +516,7 @@ function ofDet(x){const p=x.parts||{},k=x.koszt,f=FAV[x.id],a=x.area||x.size,ph=
  <div class="sec"><h3>Dojazd i okolica</h3>${st||'<p>Daleko od tramwaju i SKM.</p>'}${z}</div>
  ${uw||pl?`<div class="sec"><h3>Uwagi i plusy</h3>${uw}${pl}</div>`:''}
  ${x.review?`<div class="sec"><h3>Ocena Claude <span>${fmtD(x.review.date)}</span></h3><p><span class="vd ${VD(x.review.verdict)}">${esc(cap(x.review.verdict||'ocena'))}.</span> ${esc(x.review.text||'')}</p></div>`:''}
- <div class="sec"><h3>Historia ceny</h3><div>${hist}</div><div class="src" style="margin-top:6px">${ofSince(x)}</div>${rcnBox(x)}
+ <div class="sec"><h3>Historia ceny</h3><div>${hist}${min30Html(x)}</div><div class="src" style="margin-top:6px">${ofSince(x)}</div>${rcnBox(x)}
   ${x.active===false?`<p style="margin-top:6px"><b>Zniknęło z oferty</b>${x.gone_date?' '+fmtD(x.gone_date):''} ${soldTxt(x)}</p>`:''}</div>
  <div class="sec"><h3>Źródła</h3><div class="srcs">${src}</div></div>
  <div class="sec"><h3>Nasza notatka</h3>${f?`<textarea class="note" data-note="${esc(x.id)}" rows="3" placeholder="np. obejrzane, zadzwonić w poniedziałek…">${esc(f.note||'')}</textarea>`:'<p class="mut">Dodaj ofertę do Mojej listy („Na listę”), żeby zapisać notatkę.</p>'}</div>`}
@@ -560,9 +566,9 @@ const watched=()=>P.filter(r=>r.score!=null).concat(W.filter(x=>x.active&&!(paOf
 if(!SEEN){SEEN={};const y=new Date(Date.parse(D.today+'T12:00:00Z')-864e5).toISOString().slice(0,10);
  watched().forEach(x=>{if((x.first_seen||'')<y)SEEN[x.id]=x.price});LS.set('seen',SEEN);LS.set('lastVisit',y)}
 const isNew=x=>x&&x.id&&x.score!=null&&!(x.id in SEEN);
-const isCheaper=x=>x&&x.id&&(x.id in SEEN)&&SEEN[x.id]&&x.price&&x.price<SEEN[x.id];
+const isCheaper=x=>x&&x.id&&(x.id in SEEN)&&SEEN[x.id]&&spadek(SEEN[x.id],x.price);
 const newBadge=x=>isNew(x)?`<span class="newb" data-seen="${esc(x.id)}" title="Nowe od Twojej ostatniej wizyty – kliknij, żeby oznaczyć jako przejrzane">NOWE</span>`
- :isCheaper(x)?`<span class="newb cheap" data-seen="${esc(x.id)}" title="Taniej niż przy Twojej ostatniej wizycie (było ${fmt(SEEN[x.id])} zł) – kliknij, żeby oznaczyć jako przejrzane">TANIEJ</span>`:'';
+ :isCheaper(x)?`<span class="newb cheap" data-seen="${esc(x.id)}" title="Taniej niż przy Twojej ostatniej wizycie (było ${fmt(kw(x,SEEN[x.id]))} ${kwJ(x)}) – kliknij, żeby oznaczyć jako przejrzane">TANIEJ</span>`:'';
 // zmień i pozwól cofnąć: zapamiętuje poprzednie wartości tylko tych wpisów, które zmieniła funkcja f
 const STAN={seen:()=>SEEN,dislike:()=>DIS,wtHidden:()=>HID,parter:()=>PA,fav:()=>FAV,favInv:()=>FAVI,wnetrze:()=>WN};let _toT=null;
 function zCofnij(txt,f){const kop=o=>JSON.parse(JSON.stringify(o)),przed={};Object.keys(STAN).forEach(n=>przed[n]=kop(STAN[n]()));const lv=LS.get('lastVisit',null);
@@ -589,7 +595,7 @@ function renderNews(){const nw=watched().filter(isNew),ch=watched().filter(isChe
  if(!all.length){const rs=rsHtml();box.hidden=!NEWONLY&&!rs;box.innerHTML=(NEWONLY||rs?'<b>Nie ma nic nowego od Twojej ostatniej wizyty.</b> ':'')+rs+(NEWONLY?'<button id="nwOnly" class="on">Pokaż wszystko</button>':'');const b=$('nwOnly');if(b)b.onclick=()=>{NEWONLY=false;renderAll()};return}
  box.hidden=false;const lim=all.filter(x=>x.in_limit).sort((a,b)=>b.score-a.score);
  // ta sama karta co w pozostałych zakładkach; przy TANIEJ – o ile spadła cena
- const li=x=>oferta(x,'P',{extra:isCheaper(x)?` <span class="down">było ${fmt(SEEN[x.id])}, ${pct(x.price/SEEN[x.id]-1)}</span>`:''});
+ const li=x=>oferta(x,'P',{extra:isCheaper(x)?` <span class="down">było ${fmt(kw(x,SEEN[x.id]))} ${kwJ(x)}, ${pct(x.price/SEEN[x.id]-1)}</span>${min30Html(x)}`:''});
  const DN=['niedziela','poniedziałek','wtorek','środa','czwartek','piątek','sobota'];
  const dl=d=>{const t=D.today,y=new Date(Date.parse(t+'T12:00:00Z')-864e5).toISOString().slice(0,10);return (d===t?'dziś, ':d===y?'wczoraj, ':'')+DN[new Date(d+'T12:00:00Z').getUTCDay()]+' '+fmtD(d)};
  const G={};lim.forEach(x=>{const k=isNew(x)?'n'+(x.first_seen||''):'c';(G[k]=G[k]||[]).push(x)});
@@ -677,9 +683,9 @@ $('critText').innerHTML=`<b>Mieszkania:</b> od ${C.metraz_min} m², od ${C.pietr
 // „Od wczoraj”: tylko to, czego nie ma w nowościach (zmiany cen, obniżki, nowe oceny Claude, zniknięcia) – zwinięte
 function renderToday(){const y=new Date(Date.parse(D.today+'T12:00:00Z')-864e5).toISOString().slice(0,10),since=d=>d&&d>=y;
  const sec=(t,arr)=>arr.length?`<h4 style="margin:10px 0 4px">${t} <span class="mut">(${arr.length})</span></h4><div class="k-list">${arr.slice(0,10).join('')}</div>${arr.length>10?`<p class="mut">i ${arr.length-10} więcej…</p>`:''}`:'';
- const zm=(a,b,d)=>` <span class="${b<a?'down':'up'}">${fmt(a)} → ${fmt(b)} (${pct(b/a-1)})</span>`;
- const pChg=P.filter(r=>r.last&&since(r.last.d)).map(r=>oferta(r,'K',{extra:zm(r.last.prev,r.last.p)}));
- const wDrop=W.filter(x=>x.active&&x.drop&&since(x.drop.date)&&x.drop.now<x.drop.prev).map(x=>oferta(x,'K',{extra:zm(x.drop.prev,x.drop.now)}));
+ const zm=(x,a,b)=>` <span class="${b<a?'down':'up'}">${fmt(kw(x,a))} → ${fmt(kw(x,b))} (${pct(b/a-1)})</span>${b<a?min30Html(x):''}`;
+ const pChg=P.filter(r=>r.last&&since(r.last.d)&&zmiana(r.last.prev,r.last.p)).map(r=>oferta(r,'K',{extra:zm(r,r.last.prev,r.last.p)}));
+ const wDrop=W.filter(x=>x.active&&x.drop&&since(x.drop.date)&&spadek(x.drop.prev,x.drop.now)).map(x=>oferta(x,'K',{extra:zm(x,x.drop.prev,x.drop.now)}));
  const rev=W.filter(x=>x.active&&x.review&&since(x.review.date)&&!isNew(x)).sort((a,b)=>(b.score??0)-(a.score??0)).map(x=>oferta(x,'K',{extra:VD(x.review.verdict)?'':` <span class="sub">Claude: ${esc(x.review.verdict||'')}</span>`}));
  const gone=D.flats.filter(r=>!r.active&&since(r.gone_date)).map(r=>`<li>${esc(r.investment)} – ${esc(r.name)} · ${fmt(r.price)} zł</li>`).concat(W.filter(x=>!x.active&&since(x.gone_date)).map(x=>`<li><a href="${uu(x.url)}" target="_blank" rel="noopener">${esc(x.street||x.title)}</a>${x.district?', '+esc(x.district):''} · ${fmt(x.price)} zł</li>`));
  const n=pChg.length+wDrop.length+rev.length+gone.length;
@@ -697,7 +703,7 @@ function kpis(){
   kpi('Z oceną 70+',all.filter(x=>x.score>=70).length,'warte uwagi wg oceny')+
   kpi('Najwyższa ocena',b?b.score:'–',b?esc(b.title).slice(0,60):'')+
   kpi('Najniższa rata',cheapR?fmt(cheapR.rata)+' zł':'–',cheapR?esc(cheapR.title).slice(0,60)+` · wkład ${fmt(K.wk)} zł`:'');
- const ch7=devRows.filter(r=>r.last&&ago(r.last.d,7)), cp=pl.slice().sort((a,b)=>a.price-b.price)[0];
+ const ch7=devRows.filter(r=>r.last&&ago(r.last.d,7)&&zmiana(r.last.prev,r.last.p)), cp=pl.slice().sort((a,b)=>a.price-b.price)[0];
  $('kpi-dev').innerHTML=kpi('Mieszkań w limicie',`${pl.length} z ${devRows.length}`,`w ${new Set(pl.map(r=>r.investment)).size} inwestycjach; reszta śledzona (wyszarzona)`)+
   kpi('Najtańsze w limicie',cp?fmt(cp.price)+' zł':'–',cp?`${esc(cp.investment)}, ${cp.size.toFixed(0)} m², ${cp.rooms??'?'} pok.`:'')+
   kpi('Mediana zł/m² (w limicie)',fmt(median(pl.map(r=>r.ppm))),`transakcje w Gdańsku: ${fmt(GD)} zł/m²`)+
@@ -706,7 +712,7 @@ function kpis(){
  $('kpi-inw').innerHTML=kpi('Apartamentów w limicie',`${il.length} z ${inwRows.length}`,'limit liczony od ceny netto')+
   kpi('Najtańszy (netto)',ci?fmt(ci.netto)+' zł':'–',ci?`${esc(ci.investment)}, ${ci.size.toFixed(0)} m²`:'')+
   kpi('Mediana netto zł/m²',fmt(median(il.map(r=>r.ppmn))),'w limicie');
- const n7=wtAct.filter(x=>ago(x.first_seen,7)&&x.first_seen!==D.wtFirst&&x.in_limit), d7=wtAct.filter(x=>x.drop&&ago(x.drop.date,7)&&x.drop.now<x.drop.prev);
+ const n7=wtAct.filter(x=>ago(x.first_seen,7)&&x.first_seen!==D.wtFirst&&x.in_limit), d7=wtAct.filter(x=>x.drop&&ago(x.drop.date,7)&&spadek(x.drop.prev,x.drop.now));
  $('kpi-wt').innerHTML=kpi('Ogłoszeń w limicie',`${wl.length} z ${wtAct.length}`,'aktywne, po połączeniu duplikatów')+
   kpi('Z oceną 70+',wl.filter(x=>x.score>=70).length,`60+: ${wl.filter(x=>x.score>=60).length}`)+
   kpi('Nowe w limicie (7 dni)',n7.length,`obniżki (7 dni): ${d7.length}`)+
@@ -774,7 +780,7 @@ function fillSel(id,vals){vals.forEach(i=>{const o=document.createElement('optio
 fillSel('dInv',[...new Set(devRows.map(r=>r.investment))].sort((a,b)=>a.localeCompare(b,'pl')));
 fillSel('aInv',[...new Set(inwRows.map(r=>r.investment))].sort((a,b)=>a.localeCompare(b,'pl')));
 // zmiany i zniknięte (deweloperzy + apartamenty)
-(function(){const ev=[];P.forEach(r=>{const h=r.history;for(let i=1;i<h.length;i++)if(h[i][1]!==h[i-1][1]&&ago(h[i][0],30))ev.push({r,d:h[i][0],p:h[i][1],prev:h[i-1][1]})});
+(function(){const ev=[];P.forEach(r=>{const h=r.history;for(let i=1;i<h.length;i++)if(zmiana(h[i-1][1],h[i][1])&&ago(h[i][0],30))ev.push({r,d:h[i][0],p:h[i][1],prev:h[i-1][1]})});
  ev.sort((a,b)=>b.d.localeCompare(a.d));
  $('dChanges').innerHTML=ev.slice(0,80).map(e=>`<li><span class="mut">${e.d}</span> · <a href="${uu(e.r.url)}" target="_blank">${esc(e.r.title)}</a> · ${e.r.size.toFixed(1)} m² · ${fmt(e.prev)} → <b>${fmt(e.p)} zł</b> <span class="${e.p<e.prev?'down':'up'}">${pct(e.p/e.prev-1)}</span></li>`).join('')||'<li class="mut">Brak zmian.</li>';
  const g=D.flats.filter(r=>!r.active&&r.gone_date&&ago(r.gone_date,90)).sort((a,b)=>b.gone_date.localeCompare(a.gone_date));
@@ -787,19 +793,19 @@ function obnizka(h){const u=(h||[]).filter((x,i)=>!i||x[1]!==h[i-1][1]),n=u.leng
  const [d,now]=u[n-1],prev=u[n-2][1],pr=now/prev-1;if(pr>OBN_MIN||!ago(d,OBN_DNI))return null;
  const wcz=u.slice(0,-2).filter(x=>x[1]<prev).sort((a,b)=>a[1]-b[1])[0];return {d,now,prev,pr,wcz:wcz||null}}
 P.concat(W).forEach(x=>{x.obn=obnizka(x.history);x.obnP=x.obn?x.obn.pr:null;x.obnD=x.obn?x.obn.d:null});
-const obnHtml=o=>`<s>${fmt(o.prev)}</s> → <b>${fmt(o.now)} zł</b> <span class="down">${pct(o.pr)}</span> <span class="mut">od ${fmtD(o.d)}</span>`+
- (o.wcz?`<br><span class="up">${o.now>=o.wcz[1]?'wcześniej było taniej lub tak samo':'wcześniej cena wzrosła'}: ${fmt(o.wcz[1])} zł (${fmtD(o.wcz[0])})</span>`:'');
+const obnHtml=x=>{const o=x.obn;return `<s>${fmt(kw(x,o.prev))}</s> → <b>${fmt(kw(x,o.now))} ${kwJ(x)}</b> <span class="down">${pct(o.pr)}</span> <span class="mut">od ${fmtD(o.d)}</span>`+
+ (o.wcz?`<br><span class="up">${o.now>=o.wcz[1]?'wcześniej było taniej lub tak samo':'wcześniej cena wzrosła'}: ${fmt(kw(x,o.wcz[1]))} ${kwJ(x)} (${fmtD(o.wcz[0])})</span>`:'')+min30Html(x)};
 const AKCJE=((D.promocje||{}).lista||[]).filter(a=>!a.do||a.do>=D.today).sort((a,b)=>(a.do||'9').localeCompare(b.do||'9'));
 $('pAkc').textContent=AKCJE.length?`Akcje deweloperów (${AKCJE.length}) są niżej ↓`:'';
 function renderPromo(){const ry=$('pRyn').value,lim=$('pLim').checked;
  let v=devRows.concat(wtAct.filter(x=>!ukryte(x))).filter(x=>x.obn&&(!ry||x.kind===ry)&&(!lim||x.in_limit));
- v=doSort(v,'tb-promo');$('pCount').textContent=ofert(v.length);ofList($('tb-promo'),v,'P','promo',x=>({extra:obnHtml(x.obn)}));
+ v=doSort(v,'tb-promo');$('pCount').textContent=ofert(v.length);ofList($('tb-promo'),v,'P','promo',x=>({extra:obnHtml(x)}));
  $('akcje').innerHTML=AKCJE.map(a=>{const i=(D.invs||[]).find(i=>i.name===a.sledzona);
   return `<div class="card" style="margin-bottom:8px"><b>${esc(a.inwestycja)}</b> <span class="mut">${a.do?'do '+fmtD(a.do):'do odwołania'}</span><div>${esc(a.opis)}</div>${a.uwaga?`<div class="mut">${esc(a.uwaga)}</div>`:''}<div><a href="${uu(a.url)}" target="_blank" rel="noopener">strona promocji</a>${i?` · <a href="#" data-akc="${esc(i.name)}" data-typ="${i.typ}">pokaż mieszkania</a>`:''}</div></div>`}).join('')||'<p class="mut">Brak trwających akcji.</p>';
  $('akcje').querySelectorAll('[data-akc]').forEach(a=>a.onclick=e=>{e.preventDefault();pokazInw(a.dataset.akc,a.dataset.typ==='inwestycyjny')})}
 
 // ---------- inwestycje
-const chg30={};P.forEach(r=>{const h=r.history;for(let i=1;i<h.length;i++)if(h[i][1]!==h[i-1][1]&&ago(h[i][0],30))chg30[r.investment]=(chg30[r.investment]||0)+1});
+const chg30={};P.forEach(r=>{const h=r.history;for(let i=1;i<h.length;i++)if(zmiana(h[i-1][1],h[i][1])&&ago(h[i][0],30))chg30[r.investment]=(chg30[r.investment]||0)+1});
 const IVL=(D.invs||[]).map(v=>Object.assign(v,{soldpct:v.total?1-(v.available+v.reserved)/v.total:null,chg30:chg30[v.name]||0,
  best:(best(P.filter(r=>r.investment===v.name&&r.in_limit))||{}).score??null,oddanie:((D.info||{})[v.name]||{}).oddanie||''}));
 const ZAP=D.zapowiedzi||[];
@@ -960,12 +966,15 @@ $('health').innerHTML=`<b>Stan źródeł:</b> ostatnie pobranie ${D.lastRun?fmtD
 </script></body></html>"""
 
 
+PROG_OBNIZKI = 0.005     # od jakiego spadku ceny (0,5%) strona i mail mówią o obniżce
+
+
 def write(rows, crit, today, errors, path, investments=None, crit_inw=None, wt=None, wt_cfg=None, extra=None):
     """rows: mieszkania od deweloperów (r["watch"] z monitor.annotate); wt: widok rynku wtórnego; extra: kredyt, mediany, stops, info, lastRun."""
     flats = [{k: v for k, v in dict(r, history=[[d, p] for d, p in r["history"]]).items() if k != "crit"}
              for r in rows if r.get("watch")]
     first_run = min((r["first_seen"] for r in rows), default=today)
-    data = dict(today=today, crit=crit, critInw=crit_inw or crit, errors=errors, flats=flats, firstRun=first_run,
+    data = dict(today=today, progObn=PROG_OBNIZKI, crit=crit, critInw=crit_inw or crit, errors=errors, flats=flats, firstRun=first_run,
                 invs=investments or [], wt=wt or [], wtCfg=wt_cfg or {},
                 wtFirst=min((v["first_seen"] for v in (wt or [])), default=today))
     data.update(extra or {})

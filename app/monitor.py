@@ -55,6 +55,7 @@ def connect():
         key TEXT, date TEXT, price INTEGER, PRIMARY KEY(key, date));
     CREATE TABLE IF NOT EXISTS runs(date TEXT, finished TEXT, flats INTEGER, errors TEXT);
     CREATE TABLE IF NOT EXISTS investments(name TEXT PRIMARY KEY, total INTEGER, updated TEXT);
+    CREATE TABLE IF NOT EXISTS flats_min30(key TEXT PRIMARY KEY, price INTEGER, date TEXT);
     """)
     return con
 
@@ -123,6 +124,14 @@ def room_hints():
 ZNIKNIECIA_MIN_UDZIAL = 0.6     # źródło zwróciło < 60% wczorajszych lokali -> raczej zepsuty parser, nie wyprzedaż
 
 
+def zapisz_min30(con, k, f, today):
+    """Najniższa cena z 30 dni przed obniżką, którą deweloper podaje przy promocji; po promocji znika."""
+    if f.get("min30"):
+        con.execute("INSERT OR REPLACE INTO flats_min30 VALUES(?,?,?)", (k, f["min30"], today))
+    else:
+        con.execute("DELETE FROM flats_min30 WHERE key=?", (k,))
+
+
 def store(con, flats, ok, today, errors=None):
     # „Pierwszy dzień” = brak uruchomień z wcześniejszych dni; wtedy nic nie jest „nowe”.
     first_day = con.execute("SELECT MIN(date) FROM runs").fetchone()[0]
@@ -154,6 +163,7 @@ def store(con, flats, ok, today, errors=None):
                         (f["size"], f.get("rooms"), f.get("floor"), f.get("url"), f.get("status"), today, k))
         if f.get("price") and last_price(con, k) != f["price"]:
             con.execute("INSERT OR REPLACE INTO prices VALUES(?,?,?)", (k, today, f["price"]))
+        zapisz_min30(con, k, f, today)
     # Lokale, których dziś nie było, a ich źródło zadziałało -> zniknęły z oferty.
     # Bezpiecznik: gdy źródło zwróciło dużo mniej lokali niż wczoraj (zmiana HTML strony dewelopera, połowa
     # tabeli), nie oznaczamy zniknięć – lepiej dzień zwłoki niż setki fałszywych „sprzedanych”.
@@ -194,12 +204,13 @@ def in_watch(r, crit, limit_key="obserwuj_do_zl_m2"):
 
 def flats_view(con):
     rows = []
+    min30 = dict(con.execute("SELECT key, price FROM flats_min30"))
     for (k, src, inv, dev, name, size, rooms, floor, url, status, first, last, gone, active) in con.execute(
             "SELECT * FROM flats"):
         hist = con.execute("SELECT date, price FROM prices WHERE key=? ORDER BY date", (k,)).fetchall()
         rows.append(dict(key=k, source=src, investment=inv, developer=dev, name=name, size=size, rooms=rooms,
                          floor=floor, url=url, status=status, first_seen=first, last_seen=last, gone_date=gone,
-                         active=bool(active), price=hist[-1][1] if hist else None, history=hist))
+                         active=bool(active), price=hist[-1][1] if hist else None, history=hist, min30=min30.get(k)))
     return rows
 
 
@@ -307,6 +318,11 @@ def same_as_developer(view, rows, cfg=None, today=None):
         x["notes"] = [f"to samo co {r['investment']} {r['name']} od dewelopera – ocena jak tam"] + list(r.get("snotes") or [])
 
 
+def spadek(prev, now):
+    """Obniżka warta pokazania: od PROG_OBNIZKI. Mniejsze to zwykle korekta metrażu o 0,01 m² (Sky Point, 2.01.2027)."""
+    return now <= prev * (1 - dashboard.PROG_OBNIZKI)
+
+
 def changes(rows, crit, today, first_run):
     out = dict(crossed=[], drops=[], rises=[], new=[], gone=[])
     for r in rows:
@@ -323,7 +339,8 @@ def changes(rows, crit, today, first_run):
         if r["active"] and len(h) >= 2 and h[-1][0] == today:
             prev, cur = h[-2][1], h[-1][1]
             if cur < prev:
-                out["drops"].append((r, prev))
+                if spadek(prev, cur):
+                    out["drops"].append((r, prev))
                 if eff_ppm(r, prev) > r["crit"]["limit_zl_m2"] >= eff_ppm(r, cur):
                     out["crossed"].append(r)
             elif cur > prev:
@@ -451,7 +468,8 @@ def mail_podsumowanie(today, ch, view, wt_drops, app_url):
         if r.get("in_limit"):
             wiersze.append(("Obniżki u deweloperów", (r["price"] - prev) / prev, f"p:{r['key']}:{r['price']}", r.get("score", ""),
                             r["url"], f"{r['investment']} – {r['name']}", f"{r['size']:.0f} m², p. {r['floor']} · {dojazd(r)}",
-                            f"{zl(prev)} → <b>{zl(r['price'])}</b> zł ({(r['price'] - prev) / prev * 100:+.1f}%)"))
+                            f"{zl(prev)} → <b>{zl(r['price'])}</b> zł ({(r['price'] - prev) / prev * 100:+.1f}%)"
+                            + (f"<br><span style='color:#666;font-size:12px'>najniższa z 30 dni: {zl(r['min30'])} zł</span>" if r.get("min30") else "")))
     wiersze = [w for w in wiersze if w[2] not in sent]
     if not wiersze:
         return False
@@ -538,7 +556,7 @@ def merge_reviews(con):
 
 def wt_changes(view, today, c):
     new = [v for v in view if v["active"] and v["first_seen"] == today and v["in_limit"]]
-    drops = [v for v in view if v["active"] and v["drop"] and v["drop"]["date"] == today and v["drop"]["now"] < v["drop"]["prev"]]
+    drops = [v for v in view if v["active"] and v["drop"] and v["drop"]["date"] == today and spadek(v["drop"]["prev"], v["drop"]["now"])]
     good_new = [v for v in new if v["score"] >= c.get("powiadom_od_oceny", 65)]
     return new, drops, good_new
 

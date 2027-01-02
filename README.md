@@ -74,7 +74,7 @@ Duplikaty tego samego mieszkania z kilku portali są łączone w jedną ofertę 
 | `app/rynek_wtorny.py` | Otodom + trojmiasto.pl, łączenie duplikatów, statystyki przebiegu |
 | `app/ocena.py` | ocena 0–100 (strefa A/B/C, cena = kwota + zł/m², dojazd, wielkość, wiek, dodatki, atuty, okolica), koszt całkowity, rata; strefy i budżety w `config.json` → `strefy` |
 | `app/sprawdz_oceny.py` | walidacja wyniku Claude w Actions |
-| `tests/` | testy: ocena i bezpieczniki, parter (`test_parter.py`), blokada przebiegu i pobieranie bazy, zdjęcia inwestycji, łączenie z lokalami deweloperów, numery Otodom – `python3 -I -m unittest discover -s tests` |
+| `tests/` | testy: ocena i bezpieczniki, parter (`test_parter.py`), próg obniżki (`test_obnizki.py`), blokada przebiegu i pobieranie bazy, zdjęcia inwestycji, łączenie z lokalami deweloperów, numery Otodom – `python3 -I -m unittest discover -s tests` |
 | `app/rcn.py` | ceny transakcyjne z RCN: pobieranie (tabele `rcn_lokale`, `rcn_zapytania`), dopasowanie budynku i sprzedaży |
 | `app/foto_inwestycji.py` | zdjęcie inwestycji do kart lokali deweloperów (`og:image` strony inwestycji, tabela `inv_foto`, ręczne nadpisanie `inwestycje_info.foto`) |
 | `app/zycie.py` | „życie okolicy” z OpenStreetMap (sypialnia / spokojnie / żywo / tętniąco) |
